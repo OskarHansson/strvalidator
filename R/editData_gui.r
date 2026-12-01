@@ -47,7 +47,7 @@ edit_data_gui <- function(env = parent.frame(), savegui = NULL, data = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "edit_data_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -371,7 +371,7 @@ edit_data_gui <- function(env = parent.frame(), savegui = NULL, data = NULL,
 
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, label = fnc,
+        obj = datanew, metadata = list(data = .gDataName), label = fnc,
         arguments = FALSE, package = "strvalidator"
       )
 

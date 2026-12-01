@@ -28,7 +28,7 @@ calculate_result_type_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_result_type_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -357,20 +357,19 @@ calculate_result_type_gui <- function(env = parent.frame(), savegui = NULL,
       # Add attributes to result.
       attr(datanew, which = "kit") <- val_kit
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "add_missing_marker", "threshold", "mixture_limits",
-        "partial_limits", "subset_name", "marker_subset"
-      )
-
-      values <- list(
-        val_name_data, val_add, val_threshold, val_mix,
-        val_par, val_subkit, val_marker
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          kit = val_kit,
+          add_missing_marker = val_add,
+          threshold = val_threshold,
+          mixture_limits = val_mix,
+          partial_limits = val_par,
+          subset_name = val_subkit,
+          marker_subset = val_marker
+        ),
         label = fnc,
         arguments = FALSE, package = "strvalidator"
       )

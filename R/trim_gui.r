@@ -32,7 +32,7 @@ trim_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "trim_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -513,22 +513,21 @@ trim_gui <- function(env = parent.frame(), savegui = NULL,
         rm_na_col = na_val, rm_empty_col = empty_val, missing = na_edt_val, debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "samples", "columns", "word", "ignore_case",
-        "invert_s", "invert_c", "rm_na_col", "rm_empty_col",
-        "missing"
-      )
-
-      values <- list(
-        val_data_name, sample_val, column_val, word_val, case_val,
-        sample_opt_val, column_opt_val, na_val, empty_val,
-        na_edt_val
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_data_name,
+          samples = sample_val,
+          columns = column_val,
+          word = word_val,
+          ignore_case = case_val,
+          invert_s = sample_opt_val,
+          invert_c = column_opt_val,
+          rm_na_col = na_val,
+          rm_empty_col = empty_val,
+          missing = na_edt_val
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

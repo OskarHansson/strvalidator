@@ -37,7 +37,7 @@ add_size_gui <- function(env = parent.frame(),
   # LANGUAGE STRINGS
   # ---------------------------------------------------------------------------
   
-  fnc <- get_gui_scope()
+  fnc <- "add_size_gui"
   
   if (debug) {
     print(paste("IN:", fnc))
@@ -225,14 +225,10 @@ add_size_gui <- function(env = parent.frame(),
       debug       = debug
     )
     
-    # Audit trail
-    keys   <- list("data", "kit")
-    values <- list(val_data_name, val_kit)
-    
+    # Update audit trail.
     datanew <- audit_trail(
       obj       = datanew,
-      key       = keys,
-      value     = values,
+      metadata  = list(data = val_data_name, kit = val_kit, ignore_case = TRUE),
       label     = fnc,
       arguments = FALSE,
       package   = "strvalidator"

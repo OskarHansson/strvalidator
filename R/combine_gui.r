@@ -31,7 +31,7 @@ combine_gui <- function(env = parent.frame(), debug = FALSE, parent = NULL) {
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "combine_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -234,14 +234,10 @@ combine_gui <- function(env = parent.frame(), debug = FALSE, parent = NULL) {
       # Combine the datasets.
       datanew <- plyr::rbind.fill(.gData1, .gData2)
 
-      # Create key-value pairs to log.
-      keys <- list("data1", "data2")
-
-      values <- list(val_data_1, val_data_2)
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(data1 = val_data_1, data2 = val_data_2),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

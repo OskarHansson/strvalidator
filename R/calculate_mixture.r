@@ -332,7 +332,7 @@ calculate_mixture <- function(
 
   # If no results, return an empty data.frame with correct structure
   if (nrow(res) == 0) {
-    return(data.frame(
+    res <- data.frame(
       Sample.Name = character(),
       Marker = character(),
       Style = character(),
@@ -344,16 +344,15 @@ calculate_mixture <- function(
       Profile = numeric(),
       Dropin = integer(),
       stringsAsFactors = FALSE
-    ))
+    )
+  } else {
+    # Maintain marker order and sample sorting.
+    res <- res %>%
+      dplyr::mutate(Marker = factor(.data$Marker, levels = marker_order)) %>%
+      dplyr::arrange(.data$Sample.Name, .data$Marker)
+    res <- as.data.frame(res, stringsAsFactors = FALSE)
   }
 
-  # Maintain marker order and sample sorting
-  res <- res %>%
-    dplyr::mutate(Marker = factor(.data$Marker, levels = marker_order)) %>%
-    dplyr::arrange(.data$Sample.Name, .data$Marker)
-
-  # Ensure pure data.frame output (not tibble)
-  res <- as.data.frame(res, stringsAsFactors = FALSE)
-  return(res)
+  audit_trail(res, match.call(), package = "strvalidator")
 }
 

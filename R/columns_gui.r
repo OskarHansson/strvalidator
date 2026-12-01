@@ -27,7 +27,7 @@ columns_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, par
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "columns_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -311,20 +311,19 @@ columns_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, par
       debug = debug
     )
 
-    # Create key-value pairs to log.
-    keys <- list(
-      "data", "col1", "col2", "action", "target",
-      "fixed", "start", "stop"
-    )
-
-    values <- list(
-      val_data_name, val_col1, val_col2, val_action, val_target,
-      val_fixed, val_start, val_stop
-    )
-
     # Update audit trail.
     datanew <- audit_trail(
-      obj = datanew, key = keys, value = values,
+      obj = datanew,
+      metadata = list(
+        data = val_data_name,
+        col1 = val_col1,
+        col2 = val_col2,
+        operator = val_action,
+        target = val_target,
+        fixed = val_fixed,
+        start = val_start,
+        stop = val_stop
+      ),
       label = fnc, arguments = FALSE,
       package = "strvalidator"
     )

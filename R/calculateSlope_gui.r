@@ -27,7 +27,7 @@ calculate_slope_gui <- function(env = parent.frame(), savegui = NULL, debug = FA
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_slope_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -401,20 +401,19 @@ calculate_slope_gui <- function(env = parent.frame(), savegui = NULL, debug = FA
         word = val_word, debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "ref", "conf", "kit", "auto",
-        "ignore_case", "word", "exact"
-      )
-
-      values <- list(
-        val_name_data, val_name_ref, val_conf, val_kit, val_auto,
-        val_ignore, val_word, val_exact
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          ref = val_name_ref,
+          conf = val_conf,
+          kit = val_kit,
+          auto = val_auto,
+          ignore_case = val_ignore,
+          word = val_word,
+          exact = val_exact
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

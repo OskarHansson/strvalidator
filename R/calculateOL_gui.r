@@ -27,7 +27,7 @@ calculate_ol_gui <- function(env = parent.frame(), savegui = NULL, debug = TRUE,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_ol_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -241,14 +241,15 @@ calculate_ol_gui <- function(env = parent.frame(), savegui = NULL, debug = TRUE,
         debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list("kit", "db", "virtual", "limit")
-
-      values <- list(val_kits, val_db_selected, val_virtual, val_limit)
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          kit = val_kits,
+          db = val_db_selected,
+          virtual = val_virtual,
+          limit = val_limit
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

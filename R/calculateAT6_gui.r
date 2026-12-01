@@ -32,7 +32,7 @@ calculate_at6_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_at6_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -401,20 +401,17 @@ calculate_at6_gui <- function(env = parent.frame(), savegui = NULL,
         debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "ref", "amount",
-        "weighted", "alpha", "ignore_case"
-      )
-
-      values <- list(
-        val_name_data, val_name_ref, val_name_amount,
-        val_weighted, val_alpha, val_ignore_case
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          ref = val_name_ref,
+          amount = val_name_amount,
+          weighted = val_weighted,
+          alpha = val_alpha,
+          ignore_case = val_ignore_case
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

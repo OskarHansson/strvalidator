@@ -23,7 +23,7 @@ calculate_spike_gui <- function(env = parent.frame(), savegui = NULL, debug = FA
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_spike_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -253,20 +253,16 @@ calculate_spike_gui <- function(env = parent.frame(), savegui = NULL, debug = FA
       # Add attributes to result.
       attr(datanew, which = "kit") <- val_kit
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "threshold", "tolerance",
-        "quick", "kit"
-      )
-
-      values <- list(
-        val_name_data, val_threshold, val_tolerance,
-        val_quick, val_kit
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          threshold = val_threshold,
+          tolerance = val_tolerance,
+          quick = val_quick,
+          kit = val_kit
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

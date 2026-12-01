@@ -40,7 +40,7 @@ calculate_at_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_at_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -799,36 +799,38 @@ calculate_at_gui <- function(env = parent.frame(), savegui = NULL,
       )
 
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "ref", "k", "rank_t", "alpha",
-        "mask_height", "height", "mask", "range_sample",
-        "mask_ils", "range_ils", "per_dye", "ignore_case",
-        "word"
-      )
-
-      values <- list(
-        val_name_data, val_name_ref, val_k, val_t,
-        val_a, val_mask_h, val_height, val_mask, val_range,
-        val_mask_ils, val_range_ils, val_mask_d, val_ignore,
-        val_word
+      metadata <- list(
+        data = val_name_data,
+        ref = val_name_ref,
+        k = val_k,
+        rank_t = val_t,
+        alpha = val_a,
+        mask_height = val_mask_h,
+        height = val_height,
+        mask_sample = val_mask,
+        range_sample = val_range,
+        mask_ils = val_mask_ils,
+        range_ils = val_range_ils,
+        per_dye = val_mask_d,
+        ignore_case = val_ignore,
+        word = val_word
       )
 
       # Update audit trail.
       datanew[[1]] <- audit_trail(
-        obj = datanew[[1]], key = keys, value = values,
+        obj = datanew[[1]], metadata = metadata,
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )
 
       datanew[[2]] <- audit_trail(
-        obj = datanew[[2]], key = keys, value = values,
+        obj = datanew[[2]], metadata = metadata,
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )
 
       datanew[[3]] <- audit_trail(
-        obj = datanew[[3]], key = keys, value = values,
+        obj = datanew[[3]], metadata = metadata,
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

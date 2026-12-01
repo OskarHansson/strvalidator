@@ -36,7 +36,7 @@ import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pare
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "import_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -480,24 +480,27 @@ import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pare
         unblockHandlers(import_btn)
         enabled(import_btn) <- TRUE
       } else {
-        # Create key-value pairs to log.
-        keys <- list(
-          "folder", "extension", "suffix", "prefix",
-          "import_file", "folder_name", "file_name", "time_stamp",
-          "ignore_case", "auto_trim", "trim_samples", "trim_invert",
-          "auto_slim", "slim_na", "separator", "na_strings"
-        )
-
-        values <- list(
-          folder_opt_val, extension_val, suffix_val, prefix_val,
-          file_val, folder_val, get_file_val, get_time_val,
-          ignore_val, trim_val, trim_what_val, trim_invert_val,
-          slim_val, slim_fix_val, val_delimiter, val_na
-        )
-
         # Update audit trail.
         datanew <- audit_trail(
-          obj = datanew, key = keys, value = values,
+          obj = datanew,
+          metadata = list(
+            folder = folder_opt_val,
+            extension = extension_val,
+            suffix = suffix_val,
+            prefix = prefix_val,
+            import_file = file_val,
+            folder_name = folder_val,
+            file_name = get_file_val,
+            time_stamp = get_time_val,
+            ignore_case = ignore_val,
+            auto_trim = trim_val,
+            trim_samples = trim_what_val,
+            trim_invert = trim_invert_val,
+            auto_slim = slim_val,
+            slim_na = slim_fix_val,
+            separator = val_delimiter,
+            na_strings = val_na
+          ),
           label = fnc, arguments = FALSE,
           package = "strvalidator"
         )

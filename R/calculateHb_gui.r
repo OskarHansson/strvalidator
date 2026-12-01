@@ -30,7 +30,7 @@ calculate_hb_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_hb_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -383,20 +383,21 @@ calculate_hb_gui <- function(env = parent.frame(), savegui = NULL,
       # Add attributes to result.
       attr(datanew, which = "kit") <- val_kit
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "ref", "sex_rm", "qs_rm", "hb",
-        "kit", "ignore_case", "word", "exact", "calculate.h"
-      )
-
-      values <- list(
-        val_name_data, val_name_ref, val_sex, val_qs, val_hb,
-        val_kit, val_ignore, val_word, val_exact, val_h
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          ref = val_name_ref,
+          sex_rm = val_sex,
+          qs_rm = val_qs,
+          hb = val_hb,
+          kit = val_kit,
+          ignore_case = val_ignore,
+          word = val_word,
+          exact = val_exact,
+          calculate_height = val_h
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

@@ -36,7 +36,7 @@ add_dye_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, par
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "add_dye_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -299,20 +299,18 @@ add_dye_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, par
     # Add attributes to result.
     attr(datanew, which = "kit") <- val_kit
 
-    # Create key-value pairs to log.
-    keys <- list(
-      "data", "kit", "ignore_case", "dye", "color",
-      "r.color", "order"
-    )
-
-    values <- list(
-      val_data_name, val_kit, val_ignore, val_dye, val_color,
-      val_r, val_order
-    )
-
     # Update audit trail.
     datanew <- audit_trail(
-      obj = datanew, key = keys, value = values,
+      obj = datanew,
+      metadata = list(
+        data = val_data_name,
+        kit = val_kit,
+        ignore_case = val_ignore,
+        dye = val_dye,
+        color = val_color,
+        r_color = val_r,
+        order = val_order
+      ),
       label = fnc, arguments = FALSE,
       package = "strvalidator"
     )

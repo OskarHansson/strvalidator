@@ -276,5 +276,9 @@ calculate_precision <- function(data,
   }
   
   # ---- 7. Return ----------------------------------------------------------
-  list(within = within, across = across)
+  f_call <- match.call()
+  list(
+    within = audit_trail(within, f_call, package = "strvalidator"),
+    across = audit_trail(across, f_call, package = "strvalidator")
+  )
 }

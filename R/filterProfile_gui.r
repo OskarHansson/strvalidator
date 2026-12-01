@@ -32,7 +32,7 @@ filter_profile_gui <- function(env = parent.frame(), savegui = NULL, debug = FAL
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "filter_profile_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -470,22 +470,22 @@ filter_profile_gui <- function(env = parent.frame(), savegui = NULL, debug = FAL
       # Add attributes to result.
       attr(datanew, which = "kit") <- val_kit
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "ref", "add_missing_loci",
-        "keep_na", "ignore_case", "exact", "word",
-        "invert", "sex", "qs", "kit"
-      )
-
-      values <- list(
-        val_name_data, val_name_ref, val_add_missing_loci,
-        val_keep_na, val_ignore_case, val_exact, val_word,
-        val_invert, val_sex, val_qs, val_kit
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          ref = val_name_ref,
+          add_missing_loci = val_add_missing_loci,
+          keep_na = val_keep_na,
+          ignore_case = val_ignore_case,
+          exact = val_exact,
+          word = val_word,
+          invert = val_invert,
+          sex_rm = val_sex,
+          qs_rm = val_qs,
+          kit = val_kit
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )
