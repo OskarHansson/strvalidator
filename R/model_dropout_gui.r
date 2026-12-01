@@ -108,7 +108,7 @@
 #' @importFrom utils help str head
 #' @importFrom grDevices palette
 #' @importFrom stats glm binomial fitted predict plogis qnorm
-#' @importFrom ggplot2 ggplot aes_string geom_line geom_point position_jitter
+#' @importFrom ggplot2 ggplot aes geom_line geom_point position_jitter
 #'  geom_ribbon geom_segment geom_text coord_cartesian theme element_text labs
 #'  xlab ylab
 #'
@@ -1062,14 +1062,14 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
       # Plotting global dropout probability.
       gp <- ggplot(
         data = predictionDf,
-        aes_string(y = "Prob", x = "Exp")
+        aes(y = .data$Prob, x = .data$Exp)
       ) +
         geom_line()
 
       # Plot observed data points (heterozygotes).
       if (val_points) {
         gp <- gp + geom_point(
-          data = obsData, aes_string(x = "Exp", y = "Dep"),
+          data = obsData, aes(x = .data$Exp, y = .data$Dep),
           shape = val_shape, alpha = val_alpha,
           position = position_jitter(
             width = val_jitterh,
@@ -1082,7 +1082,7 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
       if (val_prediction_interval) {
         gp <- gp + geom_ribbon(
           data = predictionDf,
-          aes_string(y = "Prob", ymin = "ylower", ymax = "yupper"),
+          aes(y = .data$Prob, ymin = .data$ylower, ymax = .data$yupper),
           fill = val_interval_col,
           alpha = val_interval_alpha
         )
@@ -1145,11 +1145,8 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
           # Add horizontal threshold line.
           gp <- gp + geom_segment(
             data = thresholdLabel,
-            aes_string(
-              x = xtemp, y = "Prob",
-              xend = "Exp",
-              yend = "Prob"
-            ),
+            aes(y = .data$Prob, xend = .data$Exp, yend = .data$Prob),
+            x = xtemp,
             color = val_predcol,
             linetype = val_predline
           )
@@ -1168,11 +1165,8 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
           # Add vertical threshold line.
           gp <- gp + geom_segment(
             data = thresholdLabel,
-            aes_string(
-              x = "Exp", y = ytemp,
-              xend = "Exp",
-              yend = "Prob"
-            ),
+            aes(x = .data$Exp, xend = .data$Exp, yend = .data$Prob),
+            y = ytemp,
             color = val_predcol,
             linetype = val_predline
           )
@@ -1186,7 +1180,7 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
         if (val_threshold_print) {
           gp <- gp + geom_text(
             data = thresholdLabel,
-            aes_string(x = "Exp", y = "Prob", label = "label"),
+            aes(x = .data$Exp, y = .data$Prob, label = .data$label),
             hjust = 0, vjust = 0
           )
           if (debug) {
@@ -1210,7 +1204,7 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
         )
         # Add model text.
         gp <- gp + geom_text(
-          data = modelLabel, aes_string(x = Inf, y = Inf, label = "label"),
+          data = modelLabel, aes(label = .data$label), x = Inf, y = Inf,
           hjust = 1, vjust = 1
         )
       }
