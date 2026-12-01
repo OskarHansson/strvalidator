@@ -31,7 +31,7 @@ calculate_overlap_gui <- function(env = parent.frame(), savegui = NULL, debug = 
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_overlap_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -419,14 +419,15 @@ calculate_overlap_gui <- function(env = parent.frame(), savegui = NULL, debug = 
         debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list("data", "db", "penalty", "virtual")
-
-      values <- list(val_kits, val_db_selected, val_penalty, val_virtual)
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_kits,
+          db = if (val_db_chk) val_db_selected else NULL,
+          penalty = val_penalty,
+          virtual = val_virtual
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

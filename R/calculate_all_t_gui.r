@@ -29,7 +29,7 @@ calculate_all_t_gui <- function(env = parent.frame(), savegui = NULL, debug = FA
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_all_t_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -267,14 +267,16 @@ calculate_all_t_gui <- function(env = parent.frame(), savegui = NULL, debug = FA
     # Add attributes to result.
     attr(datanew, which = "kit") <- val_kit
 
-    # Create key-value pairs to log.
-    keys <- list("data", "kit", "p_dropout", "p_conservative", "rm_sex")
-
-    values <- list(val_data_name, val_kit, val_p, val_pcons, val_sex)
-
     # Update audit trail.
     datanew <- audit_trail(
-      obj = datanew, key = keys, value = values,
+      obj = datanew,
+      metadata = list(
+        data = val_data_name,
+        kit = val_kit,
+        p_dropout = val_p,
+        p_conservative = val_pcons,
+        rm_sex = val_sex
+      ),
       label = fnc, arguments = FALSE,
       package = "strvalidator"
     )

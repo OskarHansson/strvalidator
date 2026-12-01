@@ -29,7 +29,7 @@ calculate_copies_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_copies_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -218,14 +218,15 @@ calculate_copies_gui <- function(env = parent.frame(), savegui = NULL,
         debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list("data", "observed", "copies", "heterozygous")
-
-      values <- list(val_data_name, val_obs, val_cop, val_het)
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_data_name,
+          observed = val_obs,
+          copies = val_cop,
+          heterozygous = val_het
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

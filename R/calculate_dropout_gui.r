@@ -27,7 +27,7 @@ calculate_dropout_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_dropout_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -452,20 +452,20 @@ calculate_dropout_gui <- function(env = parent.frame(), savegui = NULL,
       # Add attributes to result.
       attr(datanew, which = "kit") <- val_kit
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "ref", "threshold", "method",
-        "ignore_case", "sex_rm", "qs_rm", "kit", "calculate.h"
-      )
-
-      values <- list(
-        val_name_data, val_name_ref, val_threshold, val_method,
-        val_ignore_case, val_sex, val_qs, val_kit, val_h
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          ref = val_name_ref,
+          threshold = val_threshold,
+          method = val_method,
+          ignore_case = val_ignore_case,
+          sex_rm = val_sex,
+          qs_rm = val_qs,
+          kit = val_kit,
+          calculate_height = val_h
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

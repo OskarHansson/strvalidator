@@ -29,7 +29,7 @@ remove_spike_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "remove_spike_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -248,14 +248,14 @@ remove_spike_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE
         invert = val_invert, debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list("data", "spike", "invert")
-
-      values <- list(val_name_data, val_name_spike, val_invert)
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          spike = val_name_spike,
+          invert = val_invert
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

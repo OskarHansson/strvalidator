@@ -29,7 +29,7 @@ add_marker_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, 
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "add_marker_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -238,14 +238,10 @@ add_marker_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, 
     # Add attributes to result.
     attr(datanew, which = "kit") <- val_kit
 
-    # Create key-value pairs to log.
-    keys <- list("data", "kit", "ignore_case")
-
-    values <- list(val_data_name, val_kit, val_ignore)
-
     # Update audit trail.
     datanew <- audit_trail(
-      obj = datanew, key = keys, value = values,
+      obj = datanew,
+      metadata = list(data = val_data_name, kit = val_kit, ignore_case = val_ignore),
       label = fnc, arguments = FALSE,
       package = "strvalidator"
     )

@@ -29,7 +29,7 @@ slim_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "slim_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -431,14 +431,15 @@ slim_gui <- function(env = parent.frame(), savegui = NULL,
         keep_na = keep_val, debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list("data", "fix", "stack", "keep_na")
-
-      values <- list(val_data_name, fix_val, stack_val, keep_val)
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_data_name,
+          fix = fix_val,
+          stack = stack_val,
+          keep_na = keep_val
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

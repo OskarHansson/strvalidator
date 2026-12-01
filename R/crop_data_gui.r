@@ -34,7 +34,7 @@ crop_data_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, p
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "crop_data_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -520,20 +520,19 @@ crop_data_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, p
         }
       }
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "column", "na", "task", "operator",
-        "target", "value", "type"
-      )
-
-      values <- list(
-        .gDataName, val_column, val_na_rm, val_task, val_operator,
-        val_target, val_new, val_type
-      )
-
       # Update audit trail.
       .gData <- audit_trail(
-        obj = .gData, key = keys, value = values,
+        obj = .gData,
+        metadata = list(
+          data = .gDataName,
+          column = val_column,
+          na = val_na_rm,
+          task = val_task,
+          operator = val_operator,
+          target = val_target,
+          value = val_new,
+          type = val_type
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

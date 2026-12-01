@@ -31,7 +31,7 @@ calculate_stutter_gui <- function(env = parent.frame(), savegui = NULL, debug = 
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_stutter_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -439,20 +439,19 @@ calculate_stutter_gui <- function(env = parent.frame(), savegui = NULL, debug = 
       # Add attributes to result.
       attr(datanew, which = "kit") <- val_kit
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "ref", "back", "forward",
-        "interference", "replace_val", "by_val"
-      )
-
-      values <- list(
-        val_name_data, val_name_ref, val_back, val_forward,
-        val_interference, val_replace, val_by
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          ref = val_name_ref,
+          back = val_back,
+          forward = val_forward,
+          interference = val_interference,
+          replace_val = val_replace,
+          by_val = val_by,
+          kit = val_kit
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

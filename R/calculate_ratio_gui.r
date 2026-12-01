@@ -32,7 +32,7 @@ calculate_ratio_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_ratio_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -478,22 +478,20 @@ calculate_ratio_gui <- function(env = parent.frame(), savegui = NULL,
         exact = val_exact, debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "ref", "numerator",
-        "denominator", "group", "ol", "ignore_case", "word",
-        "exact"
-      )
-
-      values <- list(
-        val_name_data, val_name_ref, val_numerator,
-        val_denominator, val_group, val_ol, val_ignore, val_word,
-        val_exact
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          ref = val_name_ref,
+          numerator = val_numerator,
+          denominator = val_denominator,
+          group = val_group,
+          ol_rm = val_ol,
+          ignore_case = val_ignore,
+          word = val_word,
+          exact = val_exact
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

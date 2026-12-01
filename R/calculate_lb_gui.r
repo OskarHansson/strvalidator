@@ -33,7 +33,7 @@ calculate_lb_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_lb_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -535,22 +535,24 @@ calculate_lb_gui <- function(env = parent.frame(), savegui = NULL,
         # Add attributes to result.
         attr(datanew, which = "kit") <- val_kit
 
-        # Create key-value pairs to log.
-        keys <- list(
-          "data", "ref", "option", "by_dye",
-          "ol_rm", "sex_rm", "qs_rm", "na", "kit", "ignore_case",
-          "word", "exact", "calculate.h"
-        )
-
-        values <- list(
-          val_data_name, val_ref_name, val_option, val_dye,
-          val_ol, val_sex, val_qs, val_na, val_kit, val_ignore,
-          val_word, val_exact, val_h
-        )
-
         # Update audit trail.
         datanew <- audit_trail(
-          obj = datanew, key = keys, value = values,
+          obj = datanew,
+          metadata = list(
+            data = val_data_name,
+            ref = val_ref_name,
+            option = val_option,
+            by_dye = val_dye,
+            ol_rm = val_ol,
+            sex_rm = val_sex,
+            qs_rm = val_qs,
+            na = val_na,
+            kit = val_kit,
+            ignore_case = val_ignore,
+            word = val_word,
+            exact = val_exact,
+            calculate_height = val_h
+          ),
           label = fnc, arguments = FALSE,
           package = "strvalidator"
         )

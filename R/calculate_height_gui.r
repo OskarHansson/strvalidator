@@ -38,7 +38,7 @@ calculate_height_gui <- function(env = parent.frame(), savegui = NULL, debug = F
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_height_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -429,20 +429,21 @@ calculate_height_gui <- function(env = parent.frame(), savegui = NULL, debug = F
       # Add attributes to result.
       attr(datanew, which = "kit") <- val_kit
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "ref", "na_replace", "add", "sex_rm",
-        "qs_rm", "kit", "exclude", "ignore_case", "exact"
-      )
-
-      values <- list(
-        val_data_name, val_ref_name, val_na, val_add, val_sex,
-        val_qs, val_kit, val_ex, val_ignore, val_exact
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_data_name,
+          ref = val_ref_name,
+          na_replace = val_na,
+          add = val_add,
+          sex_rm = val_sex,
+          qs_rm = val_qs,
+          kit = val_kit,
+          exclude = val_ex,
+          ignore_case = val_ignore,
+          exact = val_exact
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )
