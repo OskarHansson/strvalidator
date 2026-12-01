@@ -225,23 +225,14 @@ test_that("calculateStatistics", {
   expect_that(res$Lb.Mean[17], equals(0.070339746))
 
   # Check result: Inter-locus balance standard deviation.
-  expect_that(res$Lb.Sd[1], equals(0.003277776))
-  expect_that(res$Lb.Sd[2], equals(0.008279161))
-  expect_that(res$Lb.Sd[3], equals(0.004423236))
-  expect_that(res$Lb.Sd[4], equals(0.005637513))
-  expect_that(res$Lb.Sd[5], equals(0.005354049))
-  expect_that(res$Lb.Sd[6], equals(0.00613077))
-  expect_that(res$Lb.Sd[7], equals(0.007031517))
-  expect_that(res$Lb.Sd[8], equals(0.006103916))
-  expect_that(res$Lb.Sd[9], equals(0.005214698))
-  expect_that(res$Lb.Sd[10], equals(0.004914415))
-  expect_that(res$Lb.Sd[11], equals(0.005110143))
-  expect_that(res$Lb.Sd[12], equals(0.004469587))
-  expect_that(res$Lb.Sd[13], equals(0.005841286))
-  expect_that(res$Lb.Sd[14], equals(0.018571829))
-  expect_that(res$Lb.Sd[15], equals(0.00769572))
-  expect_that(res$Lb.Sd[16], equals(0.009962088))
-  expect_that(res$Lb.Sd[17], equals(0.009275144))
+  # Compare against the precision of the rounded reference values.
+  expected <- c(
+    0.003277776, 0.008279161, 0.004423236, 0.005637513, 0.005354049,
+    0.00613077, 0.007031517, 0.006103916, 0.005214698, 0.004914415,
+    0.005110143, 0.004469587, 0.005841286, 0.018571829, 0.00769572,
+    0.009962088, 0.009275144
+  )
+  expect_lte(max(abs(res$Lb.Sd - expected)), 5e-10)
 
   # Check result: Max inter-locus balance.
   expect_that(res$Lb.Max[1], equals(0.057763768))
@@ -263,23 +254,14 @@ test_that("calculateStatistics", {
   expect_that(res$Lb.Max[17], equals(0.085363181))
 
   # Check result: 50 percentile for inter-locus balance.
-  expect_that(res$Lb.Perc.50[1], equals(0.05109985))
-  expect_that(res$Lb.Perc.50[2], equals(0.05865409))
-  expect_that(res$Lb.Perc.50[3], equals(0.05626877))
-  expect_that(res$Lb.Perc.50[4], equals(0.03965191))
-  expect_that(res$Lb.Perc.50[5], equals(0.03881472))
-  expect_that(res$Lb.Perc.50[6], equals(0.04511564))
-  expect_that(res$Lb.Perc.50[7], equals(0.05743930))
-  expect_that(res$Lb.Perc.50[8], equals(0.05567573))
-  expect_that(res$Lb.Perc.50[9], equals(0.04520154))
-  expect_that(res$Lb.Perc.50[10], equals(0.04158521))
-  expect_that(res$Lb.Perc.50[11], equals(0.03812017))
-  expect_that(res$Lb.Perc.50[12], equals(0.05022724))
-  expect_that(res$Lb.Perc.50[13], equals(0.05062542))
-  expect_that(res$Lb.Perc.50[14], equals(0.14312375))
-  expect_that(res$Lb.Perc.50[15], equals(0.06942801))
-  expect_that(res$Lb.Perc.50[16], equals(0.09111388))
-  expect_that(res$Lb.Perc.50[17], equals(0.06878986))
+  # Compare against the precision of the rounded reference values.
+  expected <- c(
+    0.05109985, 0.05865409, 0.05626877, 0.03965191, 0.03881472,
+    0.04511564, 0.05743930, 0.05567573, 0.04520154, 0.04158521,
+    0.03812017, 0.05022724, 0.05062542, 0.14312375, 0.06942801,
+    0.09111388, 0.06878986
+  )
+  expect_lte(max(abs(res$Lb.Perc.50 - expected)), 5e-9)
 
   # TEST 04 -------------------------------------------------------------------
 

@@ -9,9 +9,9 @@ trim(
   samples = NULL,
   columns = NULL,
   word = FALSE,
-  ignore.case = TRUE,
-  invert.s = FALSE,
-  invert.c = FALSE,
+  ignore_case = TRUE,
+  invert_s = FALSE,
+  invert_c = FALSE,
   rm_na_col = TRUE,
   rm_empty_col = TRUE,
   missing = NA,
@@ -28,12 +28,12 @@ trim(
 \item{word}{logical indicating if a word boundary should be added to
 \code{samples} and \code{columns}.}
 
-\item{ignore.case}{logical, TRUE ignore case in sample names.}
+\item{ignore_case}{logical, TRUE ignore case in sample names.}
 
-\item{invert.s}{logical, TRUE to remove matching samples from 'data',
+\item{invert_s}{logical, TRUE to remove matching samples from 'data',
 FALSE to remove samples NOT matching (i.e. keep matching samples).}
 
-\item{invert.c}{logical, TRUE to remove matching columns from 'data',
+\item{invert_c}{logical, TRUE to remove matching columns from 'data',
 FALSE to remove columns NOT matching (i.e. keep matching columns).
 while TRUE will remove columns NOT given.}
 
