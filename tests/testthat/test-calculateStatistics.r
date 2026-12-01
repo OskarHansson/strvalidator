@@ -1,5 +1,3 @@
-context("calculateStatistics")
-
 ################################################################################
 # CHANGE LOG
 # 10.08.2024: Updated test 4 to match strvalidator > 2.4.1 
@@ -36,10 +34,10 @@ test_that("calculateStatistics", {
   # TEST 01 -------------------------------------------------------------------
 
   # Analyse dataframe.
-  tmp <- calculateHb(data = set2, ref = ref2, hb = 3, kit = "SGMPlus", ignore.case = TRUE)
+  tmp <- calculate_hb(data = set2, ref = ref2, hb = 3, kit = "SGMPlus", ignore_case = TRUE)
 
   # Calculate summary statistics.
-  res <- calculateStatistics(
+  res <- calculate_statistics(
     data = tmp, target = "Hb",
     quant = 0.05, group = c("Marker")
   )
@@ -64,41 +62,41 @@ test_that("calculateStatistics", {
   expect_false(any(is.na(res$Hb.Perc.5)))
 
   # Check result: number of values for heterozygous balance.
-  expect_that(res$Hb.n[1], equals(2))
-  expect_that(res$Hb.n[2], equals(2))
-  expect_that(res$Hb.n[3], equals(2))
-  expect_that(res$Hb.n[4], equals(2))
-  expect_that(res$Hb.n[5], equals(2))
+  expect_equal(res$Hb.n[1], 2)
+  expect_equal(res$Hb.n[2], 2)
+  expect_equal(res$Hb.n[3], 2)
+  expect_equal(res$Hb.n[4], 2)
+  expect_equal(res$Hb.n[5], 2)
 
   # Check result: Mean heterozygous balance.
-  expect_that(res$Hb.Mean[1], equals(mean(c(402 / 460, 215 / 225))))
-  expect_that(res$Hb.Mean[2], equals(mean(c(423 / 491, 198 / 241))))
-  expect_that(res$Hb.Mean[3], equals(mean(c(587 / 632, 312 / 326))))
-  expect_that(res$Hb.Mean[4], equals(mean(c(361 / 398, 195 / 206))))
-  expect_that(res$Hb.Mean[5], equals(mean(c(359 / 384, 179 / 183))))
+  expect_equal(res$Hb.Mean[1], mean(c(402 / 460, 215 / 225)))
+  expect_equal(res$Hb.Mean[2], mean(c(423 / 491, 198 / 241)))
+  expect_equal(res$Hb.Mean[3], mean(c(587 / 632, 312 / 326)))
+  expect_equal(res$Hb.Mean[4], mean(c(361 / 398, 195 / 206)))
+  expect_equal(res$Hb.Mean[5], mean(c(359 / 384, 179 / 183)))
 
   # Check result: Heterozygous balance standard deviation.
-  expect_that(res$Hb.Sd[1], equals(sd(c(402 / 460, 215 / 225))))
-  expect_that(res$Hb.Sd[2], equals(sd(c(423 / 491, 198 / 241))))
-  expect_that(res$Hb.Sd[3], equals(sd(c(587 / 632, 312 / 326))))
-  expect_that(res$Hb.Sd[4], equals(sd(c(361 / 398, 195 / 206))))
-  expect_that(res$Hb.Sd[5], equals(sd(c(359 / 384, 179 / 183))))
+  expect_equal(res$Hb.Sd[1], sd(c(402 / 460, 215 / 225)))
+  expect_equal(res$Hb.Sd[2], sd(c(423 / 491, 198 / 241)))
+  expect_equal(res$Hb.Sd[3], sd(c(587 / 632, 312 / 326)))
+  expect_equal(res$Hb.Sd[4], sd(c(361 / 398, 195 / 206)))
+  expect_equal(res$Hb.Sd[5], sd(c(359 / 384, 179 / 183)))
 
   # Check result: 5 percentile for heterozygous balance.
-  expect_that(res$Hb.Perc.5[1], equals(as.numeric(quantile(c(402 / 460, 215 / 225), 0.05))))
-  expect_that(res$Hb.Perc.5[2], equals(as.numeric(quantile(c(423 / 491, 198 / 241), 0.05))))
-  expect_that(res$Hb.Perc.5[3], equals(as.numeric(quantile(c(587 / 632, 312 / 326), 0.05))))
-  expect_that(res$Hb.Perc.5[4], equals(as.numeric(quantile(c(361 / 398, 195 / 206), 0.05))))
-  expect_that(res$Hb.Perc.5[5], equals(as.numeric(quantile(c(359 / 384, 179 / 183), 0.05))))
+  expect_equal(res$Hb.Perc.5[1], as.numeric(quantile(c(402 / 460, 215 / 225), 0.05)))
+  expect_equal(res$Hb.Perc.5[2], as.numeric(quantile(c(423 / 491, 198 / 241), 0.05)))
+  expect_equal(res$Hb.Perc.5[3], as.numeric(quantile(c(587 / 632, 312 / 326), 0.05)))
+  expect_equal(res$Hb.Perc.5[4], as.numeric(quantile(c(361 / 398, 195 / 206), 0.05)))
+  expect_equal(res$Hb.Perc.5[5], as.numeric(quantile(c(359 / 384, 179 / 183), 0.05)))
 
 
   # TEST 02 -------------------------------------------------------------------
 
   # Analyse dataframe.
-  tmp <- calculateHb(data = set2, ref = ref2, hb = 3, kit = "SGMPlus", ignore.case = TRUE)
+  tmp <- calculate_hb(data = set2, ref = ref2, hb = 3, kit = "SGMPlus", ignore_case = TRUE)
 
   # Calculate summary statistics.
-  res <- calculateStatistics(
+  res <- calculate_statistics(
     data = tmp, target = "Hb",
     quant = 0.10, group = NULL
   )
@@ -123,43 +121,43 @@ test_that("calculateStatistics", {
   expect_false(any(is.na(res$Hb.Perc.10)))
 
   # Check result: number of values for heterozygous balance.
-  expect_that(res$Hb.n[1], equals(10))
+  expect_equal(res$Hb.n[1], 10)
 
   # Check result: Mean heterozygous balance.
-  expect_that(res$Hb.Mean[1], equals(mean(c(
+  expect_equal(res$Hb.Mean[1], mean(c(
     402 / 460, 215 / 225,
     423 / 491, 198 / 241,
     587 / 632, 312 / 326,
     361 / 398, 195 / 206,
     359 / 384, 179 / 183
-  ))))
+  )))
 
   # Check result: Heterozygous balance standard deviation.
-  expect_that(res$Hb.Sd[1], equals(sd(c(
+  expect_equal(res$Hb.Sd[1], sd(c(
     402 / 460, 215 / 225,
     423 / 491, 198 / 241,
     587 / 632, 312 / 326,
     361 / 398, 195 / 206,
     359 / 384, 179 / 183
-  ))))
+  )))
 
   # Check result: 10 percentile for heterozygous balance.
-  expect_that(res$Hb.Perc.10[1], equals(as.numeric(quantile(c(
+  expect_equal(res$Hb.Perc.10[1], as.numeric(quantile(c(
     402 / 460, 215 / 225,
     423 / 491, 198 / 241,
     587 / 632, 312 / 326,
     361 / 398, 195 / 206,
     359 / 384, 179 / 183
-  ), 0.10))))
+  ), 0.10)))
 
 
   # TEST 03 -------------------------------------------------------------------
 
   # Analyse dataframe.
-  tmp <- calculateLb(data = set1, ref = ref1, option = "prop", kit = "ESX17", ignore.case = TRUE)
+  tmp <- calculate_lb(data = set1, ref = ref1, option = "prop", kit = "ESX17", ignore_case = TRUE)
 
   # Calculate summary statistics.
-  res <- calculateStatistics(
+  res <- calculate_statistics(
     data = tmp, target = "Lb",
     quant = 0.50, group = c("Marker")
   )
@@ -187,42 +185,42 @@ test_that("calculateStatistics", {
   expect_true(all(res$Lb.n == 8))
 
   # Check result: Min inter-locus balance.
-  expect_that(res$Lb.Min[1], equals(0.048600544))
-  expect_that(res$Lb.Min[2], equals(0.048662025))
-  expect_that(res$Lb.Min[3], equals(0.049292203))
-  expect_that(res$Lb.Min[4], equals(0.037338186))
-  expect_that(res$Lb.Min[5], equals(0.03024454))
-  expect_that(res$Lb.Min[6], equals(0.039394177))
-  expect_that(res$Lb.Min[7], equals(0.048654504))
-  expect_that(res$Lb.Min[8], equals(0.041719227))
-  expect_that(res$Lb.Min[9], equals(0.037007766))
-  expect_that(res$Lb.Min[10], equals(0.034652096))
-  expect_that(res$Lb.Min[11], equals(0.032356098))
-  expect_that(res$Lb.Min[12], equals(0.042946988))
-  expect_that(res$Lb.Min[13], equals(0.04126255))
-  expect_that(res$Lb.Min[14], equals(0.107477969))
-  expect_that(res$Lb.Min[15], equals(0.058938857))
-  expect_that(res$Lb.Min[16], equals(0.080518159))
-  expect_that(res$Lb.Min[17], equals(0.059245481))
+  expect_equal(res$Lb.Min[1], 0.048600544)
+  expect_equal(res$Lb.Min[2], 0.048662025)
+  expect_equal(res$Lb.Min[3], 0.049292203)
+  expect_equal(res$Lb.Min[4], 0.037338186)
+  expect_equal(res$Lb.Min[5], 0.03024454)
+  expect_equal(res$Lb.Min[6], 0.039394177)
+  expect_equal(res$Lb.Min[7], 0.048654504)
+  expect_equal(res$Lb.Min[8], 0.041719227)
+  expect_equal(res$Lb.Min[9], 0.037007766)
+  expect_equal(res$Lb.Min[10], 0.034652096)
+  expect_equal(res$Lb.Min[11], 0.032356098)
+  expect_equal(res$Lb.Min[12], 0.042946988)
+  expect_equal(res$Lb.Min[13], 0.04126255)
+  expect_equal(res$Lb.Min[14], 0.107477969)
+  expect_equal(res$Lb.Min[15], 0.058938857)
+  expect_equal(res$Lb.Min[16], 0.080518159)
+  expect_equal(res$Lb.Min[17], 0.059245481)
 
   # Check result: Mean inter-locus balance.
-  expect_that(res$Lb.Mean[1], equals(0.052283019))
-  expect_that(res$Lb.Mean[2], equals(0.058387614))
-  expect_that(res$Lb.Mean[3], equals(0.055042658))
-  expect_that(res$Lb.Mean[4], equals(0.042483131))
-  expect_that(res$Lb.Mean[5], equals(0.038350197))
-  expect_that(res$Lb.Mean[6], equals(0.04650999))
-  expect_that(res$Lb.Mean[7], equals(0.058029856))
-  expect_that(res$Lb.Mean[8], equals(0.053037101))
-  expect_that(res$Lb.Mean[9], equals(0.045257733))
-  expect_that(res$Lb.Mean[10], equals(0.041672006))
-  expect_that(res$Lb.Mean[11], equals(0.037998933))
-  expect_that(res$Lb.Mean[12], equals(0.050232335))
-  expect_that(res$Lb.Mean[13], equals(0.050088299))
-  expect_that(res$Lb.Mean[14], equals(0.138718137))
-  expect_that(res$Lb.Mean[15], equals(0.069514774))
-  expect_that(res$Lb.Mean[16], equals(0.092054472))
-  expect_that(res$Lb.Mean[17], equals(0.070339746))
+  expect_equal(res$Lb.Mean[1], 0.052283019)
+  expect_equal(res$Lb.Mean[2], 0.058387614)
+  expect_equal(res$Lb.Mean[3], 0.055042658)
+  expect_equal(res$Lb.Mean[4], 0.042483131)
+  expect_equal(res$Lb.Mean[5], 0.038350197)
+  expect_equal(res$Lb.Mean[6], 0.04650999)
+  expect_equal(res$Lb.Mean[7], 0.058029856)
+  expect_equal(res$Lb.Mean[8], 0.053037101)
+  expect_equal(res$Lb.Mean[9], 0.045257733)
+  expect_equal(res$Lb.Mean[10], 0.041672006)
+  expect_equal(res$Lb.Mean[11], 0.037998933)
+  expect_equal(res$Lb.Mean[12], 0.050232335)
+  expect_equal(res$Lb.Mean[13], 0.050088299)
+  expect_equal(res$Lb.Mean[14], 0.138718137)
+  expect_equal(res$Lb.Mean[15], 0.069514774)
+  expect_equal(res$Lb.Mean[16], 0.092054472)
+  expect_equal(res$Lb.Mean[17], 0.070339746)
 
   # Check result: Inter-locus balance standard deviation.
   # Compare against the precision of the rounded reference values.
@@ -235,23 +233,23 @@ test_that("calculateStatistics", {
   expect_lte(max(abs(res$Lb.Sd - expected)), 5e-10)
 
   # Check result: Max inter-locus balance.
-  expect_that(res$Lb.Max[1], equals(0.057763768))
-  expect_that(res$Lb.Max[2], equals(0.069457361))
-  expect_that(res$Lb.Max[3], equals(0.061920789))
-  expect_that(res$Lb.Max[4], equals(0.051510603))
-  expect_that(res$Lb.Max[5], equals(0.048600544))
-  expect_that(res$Lb.Max[6], equals(0.059365188))
-  expect_that(res$Lb.Max[7], equals(0.068569997))
-  expect_that(res$Lb.Max[8], equals(0.05912144))
-  expect_that(res$Lb.Max[9], equals(0.052885888))
-  expect_that(res$Lb.Max[10], equals(0.049457177))
-  expect_that(res$Lb.Max[11], equals(0.046060889))
-  expect_that(res$Lb.Max[12], equals(0.0559448))
-  expect_that(res$Lb.Max[13], equals(0.057138451))
-  expect_that(res$Lb.Max[14], equals(0.157758543))
-  expect_that(res$Lb.Max[15], equals(0.079043085))
-  expect_that(res$Lb.Max[16], equals(0.112178367))
-  expect_that(res$Lb.Max[17], equals(0.085363181))
+  expect_equal(res$Lb.Max[1], 0.057763768)
+  expect_equal(res$Lb.Max[2], 0.069457361)
+  expect_equal(res$Lb.Max[3], 0.061920789)
+  expect_equal(res$Lb.Max[4], 0.051510603)
+  expect_equal(res$Lb.Max[5], 0.048600544)
+  expect_equal(res$Lb.Max[6], 0.059365188)
+  expect_equal(res$Lb.Max[7], 0.068569997)
+  expect_equal(res$Lb.Max[8], 0.05912144)
+  expect_equal(res$Lb.Max[9], 0.052885888)
+  expect_equal(res$Lb.Max[10], 0.049457177)
+  expect_equal(res$Lb.Max[11], 0.046060889)
+  expect_equal(res$Lb.Max[12], 0.0559448)
+  expect_equal(res$Lb.Max[13], 0.057138451)
+  expect_equal(res$Lb.Max[14], 0.157758543)
+  expect_equal(res$Lb.Max[15], 0.079043085)
+  expect_equal(res$Lb.Max[16], 0.112178367)
+  expect_equal(res$Lb.Max[17], 0.085363181)
 
   # Check result: 50 percentile for inter-locus balance.
   # Compare against the precision of the rounded reference values.
@@ -266,13 +264,13 @@ test_that("calculateStatistics", {
   # TEST 04 -------------------------------------------------------------------
 
   # Analyse dataframe.
-  tmp <- calculateLb(
-    data = set1, ref = ref1, option = "peak", by.dye = TRUE,
-    kit = "ESX17", ignore.case = TRUE
+  tmp <- calculate_lb(
+    data = set1, ref = ref1, option = "peak", by_dye = TRUE,
+    kit = "ESX17", ignore_case = TRUE
   )
 
   # Calculate summary statistics.
-  res <- calculateStatistics(
+  res <- calculate_statistics(
     data = tmp, target = "Lb",
     quant = 0.75, group = c("Dye")
   )

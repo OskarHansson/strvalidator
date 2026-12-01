@@ -1,5 +1,3 @@
-context("calculateConcordance")
-
 ################################################################################
 # CHANGE LOG
 # 31.10.2024: Replaced misspelled delimeter with delimiter.
@@ -45,7 +43,7 @@ test_that("calculateConcordance", {
   dataList <- list(x1, x2, x3, x4)
 
   # Analyse dataframe.
-  resList <- calculateConcordance(data = dataList, debug = FALSE)
+  resList <- calculate_concordance(data = dataList, debug = FALSE)
 
   # Extract result tables.
   res1 <- resList[[1]]
@@ -172,9 +170,9 @@ test_that("calculateConcordance", {
   dataList <- list(x1, x2, x3, x4)
 
   # Analyse dataframe.
-  resList <- calculateConcordance(
-    data = dataList, kit.name = kitVector,
-    no.marker = "M", no.sample = "S", delimiter = "|",
+  resList <- calculate_concordance(
+    data = dataList, kit_name = kitVector,
+    no_marker = "M", no_sample = "S", delimiter = "|",
     debug = FALSE
   )
 
@@ -303,7 +301,7 @@ test_that("calculateConcordance", {
   dataList <- list(x1, x1)
 
   # Analyse dataframe.
-  resList <- calculateConcordance(data = dataList, debug = FALSE)
+  resList <- calculate_concordance(data = dataList, debug = FALSE)
 
   # Extract result tables.
   res1 <- resList[[1]]
@@ -346,7 +344,7 @@ test_that("calculateConcordance", {
   dataList <- list(x1, x2, x3, x4)
 
   # Analyse dataframe.
-  resList <- calculateConcordance(data = dataList, list.all = TRUE, debug = FALSE)
+  resList <- calculate_concordance(data = dataList, list_all = TRUE, debug = FALSE)
 
   # Extract result tables.
   res1 <- resList[[1]]

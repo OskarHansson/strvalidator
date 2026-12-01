@@ -101,8 +101,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Dye)))
 
   # Check result.
-  expect_that(ncol(res), equals(5))
-  expect_that(nrow(res), equals(31))
+  expect_equal(ncol(res), 5)
+  expect_equal(nrow(res), 31)
 
   # TEST 02 -------------------------------------------------------------------
   # Test that adding missing loci work.
@@ -134,8 +134,8 @@ test_that("filterProfile", {
   expect_true(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(6))
-  expect_that(nrow(res), equals(30))
+  expect_equal(ncol(res), 6)
+  expect_equal(nrow(res), 30)
 
   # TEST 03 -------------------------------------------------------------------
   # Test that keep NA loci work.
@@ -167,8 +167,8 @@ test_that("filterProfile", {
   expect_true(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(6))
-  expect_that(nrow(res), equals(32))
+  expect_equal(ncol(res), 6)
+  expect_equal(nrow(res), 32)
 
   # TEST 04 -------------------------------------------------------------------
   # Test that ignore case = FALSE work.
@@ -200,46 +200,43 @@ test_that("filterProfile", {
   expect_true(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(6))
-  expect_that(nrow(res), equals(32))
+  expect_equal(ncol(res), 6)
+  expect_equal(nrow(res), 32)
 
   # TEST 05 -------------------------------------------------------------------
   # Test that 'fat' data gives error.
 
   # Test using 'fat' data.
-  expect_that(
+  expect_error(
     filter_profile(
       data = set1, ref = ref2,
       add_missing_loci = FALSE,
       keep_na = TRUE,
       ignore_case = FALSE,
       debug = FALSE
-    ),
-    throws_error()
+    )
   )
 
   # Test using 'fat' ref.
-  expect_that(
+  expect_error(
     filter_profile(
       data = set2, ref = ref1,
       add_missing_loci = FALSE,
       keep_na = TRUE,
       ignore_case = FALSE,
       debug = FALSE
-    ),
-    throws_error()
+    )
   )
 
   # Test using 'fat' data and ref.
-  expect_that(
+  expect_error(
     filter_profile(
       data = set1, ref = ref1,
       add_missing_loci = FALSE,
       keep_na = TRUE,
       ignore_case = FALSE,
       debug = FALSE
-    ),
-    throws_error()
+    )
   )
 
   # TEST 06 -------------------------------------------------------------------
@@ -270,8 +267,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(264))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 264)
 
   # Check success of filtering.
   expect_true(all(unique(res$Allele[res$Marker == "AMEL"]) == c("X", "Y")))
@@ -320,8 +317,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(264))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 264)
 
   # Check success of filtering.
   expect_true(all(unique(res$Allele[res$Marker == "AMEL"]) == c("X", "Y")))
@@ -370,8 +367,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(270))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 270)
 
   # Check that 'Ladder' is in result.
   expect_true("Ladder" %in% res$Sample.Name)
@@ -424,8 +421,8 @@ test_that("filterProfile", {
   expect_true(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(240))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 240)
 
   # Check success of filtering.
   expect_false(all(unique(res$Allele[res$Marker == "AMEL"]) %in% c("X", "Y")))
@@ -476,8 +473,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(71))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 71)
 
   # Check if filtered profile equals reference.
   expect_false(is.logical(all.equal(res[res$Sample.Name == "NOPC15", ],
@@ -515,8 +512,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(66))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 66)
 
   # Check if filtered profile equals reference.
   expect_true(is.logical(all.equal(res[res$Sample.Name == "NOPC15", ],
@@ -554,8 +551,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(105))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 105)
 
   # Check if filtered profile equals reference.
   expect_false(is.logical(all.equal(res[res$Sample.Name == "NOPC15", ],
@@ -593,8 +590,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(66))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 66)
 
   # Check if filtered profile equals reference.
   expect_true(is.logical(all.equal(res[res$Sample.Name == "NOPC15", ],
@@ -640,8 +637,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Data.Point)))
 
   # Check result.
-  expect_that(ncol(res), equals(7))
-  expect_that(nrow(res), equals(42))
+  expect_equal(ncol(res), 7)
+  expect_equal(nrow(res), 42)
 
   # Check markers.
   expect_false("QS1" %in% res$Marker)
@@ -744,8 +741,8 @@ test_that("filterProfile", {
   expect_true("FGA" %in% res$Marker)
 
   # Check result.
-  expect_that(ncol(res), equals(7))
-  expect_that(nrow(res), equals(42))
+  expect_equal(ncol(res), 7)
+  expect_equal(nrow(res), 42)
 
   # Check success of filtering.
   expect_true(all(c("Q") %in% res$Allele[res$Marker == "QS1"]))
@@ -827,8 +824,8 @@ test_that("filterProfile", {
   expect_true("FGA" %in% res$Marker)
 
   # Check result.
-  expect_that(ncol(res), equals(7))
-  expect_that(nrow(res), equals(40))
+  expect_equal(ncol(res), 7)
+  expect_equal(nrow(res), 40)
 
   # Check success of filtering.
   expect_false(all(c("Q") %in% res$Allele[res$Marker == "QS1"]))
@@ -909,8 +906,8 @@ test_that("filterProfile", {
   expect_true("FGA" %in% res$Marker)
 
   # Check result.
-  expect_that(ncol(res), equals(7))
-  expect_that(nrow(res), equals(31))
+  expect_equal(ncol(res), 7)
+  expect_equal(nrow(res), 31)
 
   # Check success of filtering.
   expect_false(all(c("Q") %in% res$Allele[res$Marker == "QS1"]))

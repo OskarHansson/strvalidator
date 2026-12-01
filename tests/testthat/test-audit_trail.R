@@ -3,7 +3,10 @@ test_that("audit trails preserve names and settings through legacy calls", {
   kit_sizes <- data.frame(Marker = "TH01", Allele = "9.3", Size = 155.25)
   attr(peaks, "audit trail") <- "Previous audit entry."
 
-  result <- suppressWarnings(addSize(data = peaks, kit = kit_sizes, ignore.case = TRUE))
+  expect_warning(
+    result <- addSize(data = peaks, kit = kit_sizes, ignore.case = TRUE),
+    class = "deprecatedWarning"
+  )
   trail <- attr(result, "audit trail", exact = TRUE)
 
   expect_match(trail, "Previous audit entry.", fixed = TRUE)
@@ -48,7 +51,10 @@ test_that("audit logging keeps caller expressions, labels and metadata options",
   expect_null(attr(result, "timestamp", exact = TRUE))
   expect_null(attr(audit_trail(result, remove = TRUE), "audit trail", exact = TRUE))
 
-  legacy <- suppressWarnings(auditTrail(data.frame(), label = "legacy", rversion = FALSE))
+  expect_warning(
+    legacy <- auditTrail(data.frame(), label = "legacy", rversion = FALSE),
+    class = "deprecatedWarning"
+  )
   expect_false(grepl("R version", attr(legacy, "audit trail"), fixed = TRUE))
 })
 

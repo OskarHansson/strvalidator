@@ -1,3 +1,11 @@
+Version 2.5.0.9008
+------------------------------------------------------------------------------
+* Reject invalid stochastic-threshold probabilities before fitting the model.
+  Return NA when no value in the observed range meets the conservative risk
+  criterion.
+* Update regression tests to use current testthat and STR-validator APIs.
+  Check expected input coercion and account for known benchmark diagnostics.
+
 Version 2.5.0.9007
 ------------------------------------------------------------------------------
 * Fixed electropherogram peak aggregation and boxplots, including off-ladder
