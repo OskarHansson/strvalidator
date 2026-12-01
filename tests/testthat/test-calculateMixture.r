@@ -1,5 +1,3 @@
-context("calculateMixture")
-
 ################################################################################
 # CHANGE LOG
 # 13.04.2025: Added test 05 to ensure dropin count handles NA correctly.
@@ -253,9 +251,9 @@ test_that("calculateMixture", {
   # Remove off-ladder alleles, ignore drop-outs.
 
   # Analyse dataframe.
-  res <- calculateMixture(
-    data = mixture, ref1 = major, ref2 = minor,
-    ol.rm = TRUE, ignore.dropout = TRUE
+  res <- calculate_mixture(
+    data = mixture, ref_profiles_df = rbind(major, minor),
+    ol_rm = TRUE, include_dropout = TRUE
   )
 
   # Check return class.
@@ -286,125 +284,125 @@ test_that("calculateMixture", {
   expect_false(any(is.na(res$Dropin)))
 
   # Check result: sample name.
-  expect_that(
+  expect_equal(
     unique(res$Sample.Name),
-    equals(c("major_minor_1", "major_minor_2"))
+    c("major_minor_1", "major_minor_2")
   )
 
   # Check result: average Mx.
-  expect_that(
+  expect_equal(
     round(unique(res$Average), 4),
-    equals(c(0.2552, 0.1603))
+    c(0.2552, 0.1603)
   )
 
   # Check result: profile.
-  expect_that(
+  expect_equal(
     round(unique(res$Profile), 2),
-    equals(c(100.00, 68.42))
+    c(100.00, 68.42)
   )
 
   # Check result: Mx.
-  expect_that(res$Mx[1], equals((2 * 1503) / (1503 + 7533)))
-  expect_that(res$Mx[2], equals((1000 + 1100) / (1000 + 1100 + 4500 + 4200)))
-  expect_that(res$Mx[3], equals((2 * 1200) / (1200 + 9300)))
-  expect_that(res$Mx[4], equals(as.numeric(NA)))
-  expect_that(res$Mx[5], equals((1500) / (1500 + 1700)))
-  expect_that(res$Mx[6], equals((7000 - 3000) / (7000 + 3000)))
-  expect_that(res$Mx[7], equals(1300 / (1300 + 3800)))
-  expect_that(res$Mx[8], equals((2 * 1200) / (1200 + 8500)))
-  expect_that(res$Mx[9], equals((1600 + 1600) / (1600 + 1600 + 3500 + 3400)))
-  expect_that(res$Mx[10], equals((1200 + 900) / (1200 + 900 + 8600)))
-  expect_that(res$Mx[11], equals(1900 / (1900 + 8200)))
-  expect_that(res$Mx[12], equals((1200 + 1400) / (1200 + 1400 + 5000 + 4600)))
-  expect_that(res$Mx[13], equals(2100 / (2100 + 7800)))
-  expect_that(res$Mx[14], equals((8000 - 6000) / (8000 + 6000)))
-  expect_that(res$Mx[15], equals((900 + 1200) / (900 + 1200 + 3400 + 3800)))
-  expect_that(res$Mx[16], equals(as.numeric(NA)))
-  expect_that(res$Mx[17], equals((1000 + 1100) / (1000 + 1100 + 4000 + 4100)))
+  expect_equal(res$Mx[1], (2 * 1503) / (1503 + 7533))
+  expect_equal(res$Mx[2], (1000 + 1100) / (1000 + 1100 + 4500 + 4200))
+  expect_equal(res$Mx[3], (2 * 1200) / (1200 + 9300))
+  expect_equal(res$Mx[4], as.numeric(NA))
+  expect_equal(res$Mx[5], (1500) / (1500 + 1700))
+  expect_equal(res$Mx[6], (7000 - 3000) / (7000 + 3000))
+  expect_equal(res$Mx[7], 1300 / (1300 + 3800))
+  expect_equal(res$Mx[8], (2 * 1200) / (1200 + 8500))
+  expect_equal(res$Mx[9], (1600 + 1600) / (1600 + 1600 + 3500 + 3400))
+  expect_equal(res$Mx[10], (1200 + 900) / (1200 + 900 + 8600))
+  expect_equal(res$Mx[11], 1900 / (1900 + 8200))
+  expect_equal(res$Mx[12], (1200 + 1400) / (1200 + 1400 + 5000 + 4600))
+  expect_equal(res$Mx[13], 2100 / (2100 + 7800))
+  expect_equal(res$Mx[14], (8000 - 6000) / (8000 + 6000))
+  expect_equal(res$Mx[15], (900 + 1200) / (900 + 1200 + 3400 + 3800))
+  expect_equal(res$Mx[16], as.numeric(NA))
+  expect_equal(res$Mx[17], (1000 + 1100) / (1000 + 1100 + 4000 + 4100))
 
-  expect_that(res$Mx[18], equals(0 / 7533))
-  expect_that(res$Mx[19], equals((1000 + 1100) / (1000 + 1100 + 4500 + 4200)))
-  expect_that(res$Mx[20], equals(0 / 9300))
-  expect_that(res$Mx[21], equals(as.numeric(NA)))
-  expect_that(res$Mx[22], equals(0 / 1700))
-  expect_that(res$Mx[23], equals((7000 - 3000) / (7000 + 3000)))
-  expect_that(res$Mx[24], equals(1300 / (1300 + 3800)))
-  expect_that(res$Mx[25], equals((2 * 1200) / (1200 + 8500)))
-  expect_that(res$Mx[26], equals((1600 + 1600) / (1600 + 1600 + 3500 + 3400)))
-  expect_that(res$Mx[27], equals((1200 + 900) / (1200 + 900 + 8600)))
-  expect_that(res$Mx[28], equals(1900 / (1900 + 8200)))
-  expect_that(res$Mx[29], equals(1400 / (1400 + 5000 + 4600)))
-  expect_that(res$Mx[30], equals(0 / 7800))
-  expect_that(res$Mx[31], equals((8000 - 6000) / (8000 + 6000)))
-  expect_that(res$Mx[32], equals((900 + 1200) / (900 + 1200 + 3400 + 3800)))
-  expect_that(res$Mx[33], equals(as.numeric(NA)))
-  expect_that(res$Mx[34], equals(1000 / (1000 + 4000 + 4100)))
+  expect_equal(res$Mx[18], 0 / 7533)
+  expect_equal(res$Mx[19], (1000 + 1100) / (1000 + 1100 + 4500 + 4200))
+  expect_equal(res$Mx[20], 0 / 9300)
+  expect_equal(res$Mx[21], as.numeric(NA))
+  expect_equal(res$Mx[22], 0 / 1700)
+  expect_equal(res$Mx[23], (7000 - 3000) / (7000 + 3000))
+  expect_equal(res$Mx[24], 1300 / (1300 + 3800))
+  expect_equal(res$Mx[25], (2 * 1200) / (1200 + 8500))
+  expect_equal(res$Mx[26], (1600 + 1600) / (1600 + 1600 + 3500 + 3400))
+  expect_equal(res$Mx[27], (1200 + 900) / (1200 + 900 + 8600))
+  expect_equal(res$Mx[28], 1900 / (1900 + 8200))
+  expect_equal(res$Mx[29], 1400 / (1400 + 5000 + 4600))
+  expect_equal(res$Mx[30], 0 / 7800)
+  expect_equal(res$Mx[31], (8000 - 6000) / (8000 + 6000))
+  expect_equal(res$Mx[32], (900 + 1200) / (900 + 1200 + 3400 + 3800))
+  expect_equal(res$Mx[33], as.numeric(NA))
+  expect_equal(res$Mx[34], 1000 / (1000 + 4000 + 4100))
 
   # Check result: Style.
-  expect_that(res$Style[1], equals("AB:AA"))
-  expect_that(res$Style[2], equals("AB:CD"))
-  expect_that(res$Style[3], equals("AB:AA"))
-  expect_that(res$Style[4], equals("AB:AB"))
-  expect_that(res$Style[5], equals("AB:AC"))
-  expect_that(res$Style[6], equals("AA:AB"))
-  expect_that(res$Style[7], equals("AB:AC"))
-  expect_that(res$Style[8], equals("AB:AA"))
-  expect_that(res$Style[9], equals("AB:CD"))
-  expect_that(res$Style[10], equals("AB:CC"))
-  expect_that(res$Style[11], equals("AA:BB"))
-  expect_that(res$Style[12], equals("AB:CD"))
-  expect_that(res$Style[13], equals("AA:BB"))
-  expect_that(res$Style[14], equals("AA:AB"))
-  expect_that(res$Style[15], equals("AB:CD"))
-  expect_that(res$Style[16], equals("AA:AA"))
-  expect_that(res$Style[17], equals("AB:CD"))
+  expect_equal(res$Style[1], "AB:AA")
+  expect_equal(res$Style[2], "AB:CD")
+  expect_equal(res$Style[3], "AB:AA")
+  expect_equal(res$Style[4], "AB:AB")
+  expect_equal(res$Style[5], "AB:AC")
+  expect_equal(res$Style[6], "AA:AB")
+  expect_equal(res$Style[7], "AB:AC")
+  expect_equal(res$Style[8], "AB:AA")
+  expect_equal(res$Style[9], "AB:CD")
+  expect_equal(res$Style[10], "AB:CC")
+  expect_equal(res$Style[11], "AA:BB")
+  expect_equal(res$Style[12], "AB:CD")
+  expect_equal(res$Style[13], "AA:BB")
+  expect_equal(res$Style[14], "AA:AB")
+  expect_equal(res$Style[15], "AB:CD")
+  expect_equal(res$Style[16], "AA:AA")
+  expect_equal(res$Style[17], "AB:CD")
 
-  expect_that(res$Style[18], equals("AB:AA"))
-  expect_that(res$Style[19], equals("AB:CD"))
-  expect_that(res$Style[20], equals("AB:AA"))
-  expect_that(res$Style[21], equals("AB:AB"))
-  expect_that(res$Style[22], equals("AB:AC"))
-  expect_that(res$Style[23], equals("AA:AB"))
-  expect_that(res$Style[24], equals("AB:AC"))
-  expect_that(res$Style[25], equals("AB:AA"))
-  expect_that(res$Style[26], equals("AB:CD"))
-  expect_that(res$Style[27], equals("AB:CC"))
-  expect_that(res$Style[28], equals("AA:BB"))
-  expect_that(res$Style[29], equals("AB:CD"))
-  expect_that(res$Style[30], equals("AA:BB"))
-  expect_that(res$Style[31], equals("AA:AB"))
-  expect_that(res$Style[32], equals("AB:CD"))
-  expect_that(res$Style[33], equals("AA:AA"))
-  expect_that(res$Style[34], equals("AB:CD"))
+  expect_equal(res$Style[18], "AB:AA")
+  expect_equal(res$Style[19], "AB:CD")
+  expect_equal(res$Style[20], "AB:AA")
+  expect_equal(res$Style[21], "AB:AB")
+  expect_equal(res$Style[22], "AB:AC")
+  expect_equal(res$Style[23], "AA:AB")
+  expect_equal(res$Style[24], "AB:AC")
+  expect_equal(res$Style[25], "AB:AA")
+  expect_equal(res$Style[26], "AB:CD")
+  expect_equal(res$Style[27], "AB:CC")
+  expect_equal(res$Style[28], "AA:BB")
+  expect_equal(res$Style[29], "AB:CD")
+  expect_equal(res$Style[30], "AA:BB")
+  expect_equal(res$Style[31], "AA:AB")
+  expect_equal(res$Style[32], "AB:CD")
+  expect_equal(res$Style[33], "AA:AA")
+  expect_equal(res$Style[34], "AB:CD")
 
   # Check result: Observed.
-  expect_that(
+  expect_equal(
     res$Observed[res$Sample.Name == "major_minor_1"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
-  expect_that(
+  expect_equal(
     res$Observed[res$Sample.Name == "major_minor_2"],
-    equals(c(0, 2, 0, 0, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 2, 0, 1))
+    c(0, 2, 0, 0, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 2, 0, 1)
   )
 
   # Check result: Expected.
-  expect_that(
+  expect_equal(
     res$Expected[res$Sample.Name == "major_minor_1"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
-  expect_that(
+  expect_equal(
     res$Expected[res$Sample.Name == "major_minor_2"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
 
   # Check result: Dropin.
-  expect_that(
+  expect_equal(
     res$Dropin[res$Sample.Name == "major_minor_1"],
-    equals(c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+    c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
   )
-  expect_that(
+  expect_equal(
     res$Dropin[res$Sample.Name == "major_minor_2"],
-    equals(c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0))
+    c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0)
   )
 
 
@@ -412,9 +410,9 @@ test_that("calculateMixture", {
   # Count OL as dropin, ignore drop-outs.
 
   # Analyse dataframe.
-  res <- calculateMixture(
-    data = mixture, ref1 = major, ref2 = minor,
-    ol.rm = FALSE, ignore.dropout = TRUE
+  res <- calculate_mixture(
+    data = mixture, ref_profiles_df = rbind(major, minor),
+    ol_rm = FALSE, include_dropout = TRUE
   )
 
   # Check return class.
@@ -445,134 +443,134 @@ test_that("calculateMixture", {
   expect_false(any(is.na(res$Dropin)))
 
   # Check result: sample name.
-  expect_that(
+  expect_equal(
     unique(res$Sample.Name),
-    equals(c("major_minor_1", "major_minor_2"))
+    c("major_minor_1", "major_minor_2")
   )
 
   # Check result: average Mx.
-  expect_that(
+  expect_equal(
     round(unique(res$Average), 4),
-    equals(c(0.2552, 0.1603))
+    c(0.2552, 0.1603)
   )
 
   # Check result: profile.
-  expect_that(
+  expect_equal(
     round(unique(res$Profile), 2),
-    equals(c(100.00, 68.42))
+    c(100.00, 68.42)
   )
 
   # Check result: Mx.
-  expect_that(res$Mx[1], equals((2 * 1503) / (1503 + 7533)))
-  expect_that(res$Mx[2], equals((1000 + 1100) / (1000 + 1100 + 4500 + 4200)))
-  expect_that(res$Mx[3], equals((2 * 1200) / (1200 + 9300)))
-  expect_that(res$Mx[4], equals(as.numeric(NA)))
-  expect_that(res$Mx[5], equals((1500) / (1500 + 1700)))
-  expect_that(res$Mx[6], equals((7000 - 3000) / (7000 + 3000)))
-  expect_that(res$Mx[7], equals(1300 / (1300 + 3800)))
-  expect_that(res$Mx[8], equals((2 * 1200) / (1200 + 8500)))
-  expect_that(res$Mx[9], equals((1600 + 1600) / (1600 + 1600 + 3500 + 3400)))
-  expect_that(res$Mx[10], equals((1200 + 900) / (1200 + 900 + 8600)))
-  expect_that(res$Mx[11], equals(1900 / (1900 + 8200)))
-  expect_that(res$Mx[12], equals((1200 + 1400) / (1200 + 1400 + 5000 + 4600)))
-  expect_that(res$Mx[13], equals(2100 / (2100 + 7800)))
-  expect_that(res$Mx[14], equals((8000 - 6000) / (8000 + 6000)))
-  expect_that(res$Mx[15], equals((900 + 1200) / (900 + 1200 + 3400 + 3800)))
-  expect_that(res$Mx[16], equals(as.numeric(NA)))
-  expect_that(res$Mx[17], equals((1000 + 1100) / (1000 + 1100 + 4000 + 4100)))
+  expect_equal(res$Mx[1], (2 * 1503) / (1503 + 7533))
+  expect_equal(res$Mx[2], (1000 + 1100) / (1000 + 1100 + 4500 + 4200))
+  expect_equal(res$Mx[3], (2 * 1200) / (1200 + 9300))
+  expect_equal(res$Mx[4], as.numeric(NA))
+  expect_equal(res$Mx[5], (1500) / (1500 + 1700))
+  expect_equal(res$Mx[6], (7000 - 3000) / (7000 + 3000))
+  expect_equal(res$Mx[7], 1300 / (1300 + 3800))
+  expect_equal(res$Mx[8], (2 * 1200) / (1200 + 8500))
+  expect_equal(res$Mx[9], (1600 + 1600) / (1600 + 1600 + 3500 + 3400))
+  expect_equal(res$Mx[10], (1200 + 900) / (1200 + 900 + 8600))
+  expect_equal(res$Mx[11], 1900 / (1900 + 8200))
+  expect_equal(res$Mx[12], (1200 + 1400) / (1200 + 1400 + 5000 + 4600))
+  expect_equal(res$Mx[13], 2100 / (2100 + 7800))
+  expect_equal(res$Mx[14], (8000 - 6000) / (8000 + 6000))
+  expect_equal(res$Mx[15], (900 + 1200) / (900 + 1200 + 3400 + 3800))
+  expect_equal(res$Mx[16], as.numeric(NA))
+  expect_equal(res$Mx[17], (1000 + 1100) / (1000 + 1100 + 4000 + 4100))
 
-  expect_that(res$Mx[18], equals(0 / 7533))
-  expect_that(res$Mx[19], equals((1000 + 1100) / (1000 + 1100 + 4500 + 4200)))
-  expect_that(res$Mx[20], equals(0 / 9300))
-  expect_that(res$Mx[21], equals(as.numeric(NA)))
-  expect_that(res$Mx[22], equals(0 / 1700))
-  expect_that(res$Mx[23], equals((7000 - 3000) / (7000 + 3000)))
-  expect_that(res$Mx[24], equals(1300 / (1300 + 3800)))
-  expect_that(res$Mx[25], equals((2 * 1200) / (1200 + 8500)))
-  expect_that(res$Mx[26], equals((1600 + 1600) / (1600 + 1600 + 3500 + 3400)))
-  expect_that(res$Mx[27], equals((1200 + 900) / (1200 + 900 + 8600)))
-  expect_that(res$Mx[28], equals(1900 / (1900 + 8200)))
-  expect_that(res$Mx[29], equals(1400 / (1400 + 5000 + 4600)))
-  expect_that(res$Mx[30], equals(0 / 7800))
-  expect_that(res$Mx[31], equals((8000 - 6000) / (8000 + 6000)))
-  expect_that(res$Mx[32], equals((900 + 1200) / (900 + 1200 + 3400 + 3800)))
-  expect_that(res$Mx[33], equals(as.numeric(NA)))
-  expect_that(res$Mx[34], equals(1000 / (1000 + 4000 + 4100)))
+  expect_equal(res$Mx[18], 0 / 7533)
+  expect_equal(res$Mx[19], (1000 + 1100) / (1000 + 1100 + 4500 + 4200))
+  expect_equal(res$Mx[20], 0 / 9300)
+  expect_equal(res$Mx[21], as.numeric(NA))
+  expect_equal(res$Mx[22], 0 / 1700)
+  expect_equal(res$Mx[23], (7000 - 3000) / (7000 + 3000))
+  expect_equal(res$Mx[24], 1300 / (1300 + 3800))
+  expect_equal(res$Mx[25], (2 * 1200) / (1200 + 8500))
+  expect_equal(res$Mx[26], (1600 + 1600) / (1600 + 1600 + 3500 + 3400))
+  expect_equal(res$Mx[27], (1200 + 900) / (1200 + 900 + 8600))
+  expect_equal(res$Mx[28], 1900 / (1900 + 8200))
+  expect_equal(res$Mx[29], 1400 / (1400 + 5000 + 4600))
+  expect_equal(res$Mx[30], 0 / 7800)
+  expect_equal(res$Mx[31], (8000 - 6000) / (8000 + 6000))
+  expect_equal(res$Mx[32], (900 + 1200) / (900 + 1200 + 3400 + 3800))
+  expect_equal(res$Mx[33], as.numeric(NA))
+  expect_equal(res$Mx[34], 1000 / (1000 + 4000 + 4100))
 
   # Check result: Style.
-  expect_that(res$Style[1], equals("AB:AA"))
-  expect_that(res$Style[2], equals("AB:CD"))
-  expect_that(res$Style[3], equals("AB:AA"))
-  expect_that(res$Style[4], equals("AB:AB"))
-  expect_that(res$Style[5], equals("AB:AC"))
-  expect_that(res$Style[6], equals("AA:AB"))
-  expect_that(res$Style[7], equals("AB:AC"))
-  expect_that(res$Style[8], equals("AB:AA"))
-  expect_that(res$Style[9], equals("AB:CD"))
-  expect_that(res$Style[10], equals("AB:CC"))
-  expect_that(res$Style[11], equals("AA:BB"))
-  expect_that(res$Style[12], equals("AB:CD"))
-  expect_that(res$Style[13], equals("AA:BB"))
-  expect_that(res$Style[14], equals("AA:AB"))
-  expect_that(res$Style[15], equals("AB:CD"))
-  expect_that(res$Style[16], equals("AA:AA"))
-  expect_that(res$Style[17], equals("AB:CD"))
+  expect_equal(res$Style[1], "AB:AA")
+  expect_equal(res$Style[2], "AB:CD")
+  expect_equal(res$Style[3], "AB:AA")
+  expect_equal(res$Style[4], "AB:AB")
+  expect_equal(res$Style[5], "AB:AC")
+  expect_equal(res$Style[6], "AA:AB")
+  expect_equal(res$Style[7], "AB:AC")
+  expect_equal(res$Style[8], "AB:AA")
+  expect_equal(res$Style[9], "AB:CD")
+  expect_equal(res$Style[10], "AB:CC")
+  expect_equal(res$Style[11], "AA:BB")
+  expect_equal(res$Style[12], "AB:CD")
+  expect_equal(res$Style[13], "AA:BB")
+  expect_equal(res$Style[14], "AA:AB")
+  expect_equal(res$Style[15], "AB:CD")
+  expect_equal(res$Style[16], "AA:AA")
+  expect_equal(res$Style[17], "AB:CD")
 
-  expect_that(res$Style[18], equals("AB:AA"))
-  expect_that(res$Style[19], equals("AB:CD"))
-  expect_that(res$Style[20], equals("AB:AA"))
-  expect_that(res$Style[21], equals("AB:AB"))
-  expect_that(res$Style[22], equals("AB:AC"))
-  expect_that(res$Style[23], equals("AA:AB"))
-  expect_that(res$Style[24], equals("AB:AC"))
-  expect_that(res$Style[25], equals("AB:AA"))
-  expect_that(res$Style[26], equals("AB:CD"))
-  expect_that(res$Style[27], equals("AB:CC"))
-  expect_that(res$Style[28], equals("AA:BB"))
-  expect_that(res$Style[29], equals("AB:CD"))
-  expect_that(res$Style[30], equals("AA:BB"))
-  expect_that(res$Style[31], equals("AA:AB"))
-  expect_that(res$Style[32], equals("AB:CD"))
-  expect_that(res$Style[33], equals("AA:AA"))
-  expect_that(res$Style[34], equals("AB:CD"))
+  expect_equal(res$Style[18], "AB:AA")
+  expect_equal(res$Style[19], "AB:CD")
+  expect_equal(res$Style[20], "AB:AA")
+  expect_equal(res$Style[21], "AB:AB")
+  expect_equal(res$Style[22], "AB:AC")
+  expect_equal(res$Style[23], "AA:AB")
+  expect_equal(res$Style[24], "AB:AC")
+  expect_equal(res$Style[25], "AB:AA")
+  expect_equal(res$Style[26], "AB:CD")
+  expect_equal(res$Style[27], "AB:CC")
+  expect_equal(res$Style[28], "AA:BB")
+  expect_equal(res$Style[29], "AB:CD")
+  expect_equal(res$Style[30], "AA:BB")
+  expect_equal(res$Style[31], "AA:AB")
+  expect_equal(res$Style[32], "AB:CD")
+  expect_equal(res$Style[33], "AA:AA")
+  expect_equal(res$Style[34], "AB:CD")
 
   # Check result: Observed.
-  expect_that(
+  expect_equal(
     res$Observed[res$Sample.Name == "major_minor_1"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
-  expect_that(
+  expect_equal(
     res$Observed[res$Sample.Name == "major_minor_2"],
-    equals(c(0, 2, 0, 0, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 2, 0, 1))
+    c(0, 2, 0, 0, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 2, 0, 1)
   )
 
   # Check result: Expected.
-  expect_that(
+  expect_equal(
     res$Expected[res$Sample.Name == "major_minor_1"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
-  expect_that(
+  expect_equal(
     res$Expected[res$Sample.Name == "major_minor_2"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
 
   # Check result: Dropin.
-  expect_that(
+  expect_equal(
     res$Dropin[res$Sample.Name == "major_minor_1"],
-    equals(c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+    c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
   )
-  expect_that(
+  expect_equal(
     res$Dropin[res$Sample.Name == "major_minor_2"],
-    equals(c(1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0))
+    c(1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0)
   )
 
   # TEST 03 -------------------------------------------------------------------
   # Remove off-ladder alleles, do not use drop-outs.
 
   # Analyse dataframe.
-  res <- calculateMixture(
-    data = mixture, ref1 = major, ref2 = minor,
-    ol.rm = TRUE, ignore.dropout = FALSE
+  res <- calculate_mixture(
+    data = mixture, ref_profiles_df = rbind(major, minor),
+    ol_rm = TRUE, include_dropout = FALSE
   )
 
   # Check return class.
@@ -603,125 +601,125 @@ test_that("calculateMixture", {
   expect_false(any(is.na(res$Dropin)))
 
   # Check result: sample name.
-  expect_that(
+  expect_equal(
     unique(res$Sample.Name),
-    equals(c("major_minor_1", "major_minor_2"))
+    c("major_minor_1", "major_minor_2")
   )
 
   # Check result: average Mx.
-  expect_that(
+  expect_equal(
     round(unique(res$Average), 4),
-    equals(c(0.2552, 0.2407))
+    c(0.2552, 0.2407)
   )
 
   # Check result: profile.
-  expect_that(
+  expect_equal(
     round(unique(res$Profile), 2),
-    equals(c(100.00, 68.42))
+    c(100.00, 68.42)
   )
 
   # Check result: Mx.
-  expect_that(res$Mx[1], equals((2 * 1503) / (1503 + 7533)))
-  expect_that(res$Mx[2], equals((1000 + 1100) / (1000 + 1100 + 4500 + 4200)))
-  expect_that(res$Mx[3], equals((2 * 1200) / (1200 + 9300)))
-  expect_that(res$Mx[4], equals(as.numeric(NA)))
-  expect_that(res$Mx[5], equals((1500) / (1500 + 1700)))
-  expect_that(res$Mx[6], equals((7000 - 3000) / (7000 + 3000)))
-  expect_that(res$Mx[7], equals(1300 / (1300 + 3800)))
-  expect_that(res$Mx[8], equals((2 * 1200) / (1200 + 8500)))
-  expect_that(res$Mx[9], equals((1600 + 1600) / (1600 + 1600 + 3500 + 3400)))
-  expect_that(res$Mx[10], equals((1200 + 900) / (1200 + 900 + 8600)))
-  expect_that(res$Mx[11], equals(1900 / (1900 + 8200)))
-  expect_that(res$Mx[12], equals((1200 + 1400) / (1200 + 1400 + 5000 + 4600)))
-  expect_that(res$Mx[13], equals(2100 / (2100 + 7800)))
-  expect_that(res$Mx[14], equals((8000 - 6000) / (8000 + 6000)))
-  expect_that(res$Mx[15], equals((900 + 1200) / (900 + 1200 + 3400 + 3800)))
-  expect_that(res$Mx[16], equals(as.numeric(NA)))
-  expect_that(res$Mx[17], equals((1000 + 1100) / (1000 + 1100 + 4000 + 4100)))
+  expect_equal(res$Mx[1], (2 * 1503) / (1503 + 7533))
+  expect_equal(res$Mx[2], (1000 + 1100) / (1000 + 1100 + 4500 + 4200))
+  expect_equal(res$Mx[3], (2 * 1200) / (1200 + 9300))
+  expect_equal(res$Mx[4], as.numeric(NA))
+  expect_equal(res$Mx[5], (1500) / (1500 + 1700))
+  expect_equal(res$Mx[6], (7000 - 3000) / (7000 + 3000))
+  expect_equal(res$Mx[7], 1300 / (1300 + 3800))
+  expect_equal(res$Mx[8], (2 * 1200) / (1200 + 8500))
+  expect_equal(res$Mx[9], (1600 + 1600) / (1600 + 1600 + 3500 + 3400))
+  expect_equal(res$Mx[10], (1200 + 900) / (1200 + 900 + 8600))
+  expect_equal(res$Mx[11], 1900 / (1900 + 8200))
+  expect_equal(res$Mx[12], (1200 + 1400) / (1200 + 1400 + 5000 + 4600))
+  expect_equal(res$Mx[13], 2100 / (2100 + 7800))
+  expect_equal(res$Mx[14], (8000 - 6000) / (8000 + 6000))
+  expect_equal(res$Mx[15], (900 + 1200) / (900 + 1200 + 3400 + 3800))
+  expect_equal(res$Mx[16], as.numeric(NA))
+  expect_equal(res$Mx[17], (1000 + 1100) / (1000 + 1100 + 4000 + 4100))
 
-  expect_that(res$Mx[18], equals(as.numeric(NA)))
-  expect_that(res$Mx[19], equals((1000 + 1100) / (1000 + 1100 + 4500 + 4200)))
-  expect_that(res$Mx[20], equals(as.numeric(NA)))
-  expect_that(res$Mx[21], equals(as.numeric(NA)))
-  expect_that(res$Mx[22], equals(as.numeric(NA)))
-  expect_that(res$Mx[23], equals((7000 - 3000) / (7000 + 3000)))
-  expect_that(res$Mx[24], equals(1300 / (1300 + 3800)))
-  expect_that(res$Mx[25], equals((2 * 1200) / (1200 + 8500)))
-  expect_that(res$Mx[26], equals((1600 + 1600) / (1600 + 1600 + 3500 + 3400)))
-  expect_that(res$Mx[27], equals((1200 + 900) / (1200 + 900 + 8600)))
-  expect_that(res$Mx[28], equals(1900 / (1900 + 8200)))
-  expect_that(res$Mx[29], equals(as.numeric(NA)))
-  expect_that(res$Mx[30], equals(as.numeric(NA)))
-  expect_that(res$Mx[31], equals((8000 - 6000) / (8000 + 6000)))
-  expect_that(res$Mx[32], equals((900 + 1200) / (900 + 1200 + 3400 + 3800)))
-  expect_that(res$Mx[33], equals(as.numeric(NA)))
-  expect_that(res$Mx[34], equals(as.numeric(NA)))
+  expect_equal(res$Mx[18], as.numeric(NA))
+  expect_equal(res$Mx[19], (1000 + 1100) / (1000 + 1100 + 4500 + 4200))
+  expect_equal(res$Mx[20], as.numeric(NA))
+  expect_equal(res$Mx[21], as.numeric(NA))
+  expect_equal(res$Mx[22], as.numeric(NA))
+  expect_equal(res$Mx[23], (7000 - 3000) / (7000 + 3000))
+  expect_equal(res$Mx[24], 1300 / (1300 + 3800))
+  expect_equal(res$Mx[25], (2 * 1200) / (1200 + 8500))
+  expect_equal(res$Mx[26], (1600 + 1600) / (1600 + 1600 + 3500 + 3400))
+  expect_equal(res$Mx[27], (1200 + 900) / (1200 + 900 + 8600))
+  expect_equal(res$Mx[28], 1900 / (1900 + 8200))
+  expect_equal(res$Mx[29], as.numeric(NA))
+  expect_equal(res$Mx[30], as.numeric(NA))
+  expect_equal(res$Mx[31], (8000 - 6000) / (8000 + 6000))
+  expect_equal(res$Mx[32], (900 + 1200) / (900 + 1200 + 3400 + 3800))
+  expect_equal(res$Mx[33], as.numeric(NA))
+  expect_equal(res$Mx[34], as.numeric(NA))
 
   # Check result: Style.
-  expect_that(res$Style[1], equals("AB:AA"))
-  expect_that(res$Style[2], equals("AB:CD"))
-  expect_that(res$Style[3], equals("AB:AA"))
-  expect_that(res$Style[4], equals("AB:AB"))
-  expect_that(res$Style[5], equals("AB:AC"))
-  expect_that(res$Style[6], equals("AA:AB"))
-  expect_that(res$Style[7], equals("AB:AC"))
-  expect_that(res$Style[8], equals("AB:AA"))
-  expect_that(res$Style[9], equals("AB:CD"))
-  expect_that(res$Style[10], equals("AB:CC"))
-  expect_that(res$Style[11], equals("AA:BB"))
-  expect_that(res$Style[12], equals("AB:CD"))
-  expect_that(res$Style[13], equals("AA:BB"))
-  expect_that(res$Style[14], equals("AA:AB"))
-  expect_that(res$Style[15], equals("AB:CD"))
-  expect_that(res$Style[16], equals("AA:AA"))
-  expect_that(res$Style[17], equals("AB:CD"))
+  expect_equal(res$Style[1], "AB:AA")
+  expect_equal(res$Style[2], "AB:CD")
+  expect_equal(res$Style[3], "AB:AA")
+  expect_equal(res$Style[4], "AB:AB")
+  expect_equal(res$Style[5], "AB:AC")
+  expect_equal(res$Style[6], "AA:AB")
+  expect_equal(res$Style[7], "AB:AC")
+  expect_equal(res$Style[8], "AB:AA")
+  expect_equal(res$Style[9], "AB:CD")
+  expect_equal(res$Style[10], "AB:CC")
+  expect_equal(res$Style[11], "AA:BB")
+  expect_equal(res$Style[12], "AB:CD")
+  expect_equal(res$Style[13], "AA:BB")
+  expect_equal(res$Style[14], "AA:AB")
+  expect_equal(res$Style[15], "AB:CD")
+  expect_equal(res$Style[16], "AA:AA")
+  expect_equal(res$Style[17], "AB:CD")
 
-  expect_that(res$Style[18], equals("Dropout"))
-  expect_that(res$Style[19], equals("AB:CD"))
-  expect_that(res$Style[20], equals("Dropout"))
-  expect_that(res$Style[21], equals("AB:AB"))
-  expect_that(res$Style[22], equals("Dropout"))
-  expect_that(res$Style[23], equals("AA:AB"))
-  expect_that(res$Style[24], equals("AB:AC"))
-  expect_that(res$Style[25], equals("AB:AA"))
-  expect_that(res$Style[26], equals("AB:CD"))
-  expect_that(res$Style[27], equals("AB:CC"))
-  expect_that(res$Style[28], equals("AA:BB"))
-  expect_that(res$Style[29], equals("Dropout"))
-  expect_that(res$Style[30], equals("Dropout"))
-  expect_that(res$Style[31], equals("AA:AB"))
-  expect_that(res$Style[32], equals("AB:CD"))
-  expect_that(res$Style[33], equals("AA:AA"))
-  expect_that(res$Style[34], equals("Dropout"))
+  expect_equal(res$Style[18], "Dropout")
+  expect_equal(res$Style[19], "AB:CD")
+  expect_equal(res$Style[20], "Dropout")
+  expect_equal(res$Style[21], "AB:AB")
+  expect_equal(res$Style[22], "Dropout")
+  expect_equal(res$Style[23], "AA:AB")
+  expect_equal(res$Style[24], "AB:AC")
+  expect_equal(res$Style[25], "AB:AA")
+  expect_equal(res$Style[26], "AB:CD")
+  expect_equal(res$Style[27], "AB:CC")
+  expect_equal(res$Style[28], "AA:BB")
+  expect_equal(res$Style[29], "Dropout")
+  expect_equal(res$Style[30], "Dropout")
+  expect_equal(res$Style[31], "AA:AB")
+  expect_equal(res$Style[32], "AB:CD")
+  expect_equal(res$Style[33], "AA:AA")
+  expect_equal(res$Style[34], "Dropout")
 
   # Check result: Observed.
-  expect_that(
+  expect_equal(
     res$Observed[res$Sample.Name == "major_minor_1"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
-  expect_that(
+  expect_equal(
     res$Observed[res$Sample.Name == "major_minor_2"],
-    equals(c(0, 2, 0, 0, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 2, 0, 1))
+    c(0, 2, 0, 0, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 2, 0, 1)
   )
 
   # Check result: Expected.
-  expect_that(
+  expect_equal(
     res$Expected[res$Sample.Name == "major_minor_1"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
-  expect_that(
+  expect_equal(
     res$Expected[res$Sample.Name == "major_minor_2"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
 
   # Check result: Dropin.
-  expect_that(
+  expect_equal(
     res$Dropin[res$Sample.Name == "major_minor_1"],
-    equals(c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+    c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
   )
-  expect_that(
+  expect_equal(
     res$Dropin[res$Sample.Name == "major_minor_2"],
-    equals(c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0))
+    c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0)
   )
 
 
@@ -729,9 +727,9 @@ test_that("calculateMixture", {
   # Count OL as dropin, do not use drop-outs.
 
   # Analyse dataframe.
-  res <- calculateMixture(
-    data = mixture, ref1 = major, ref2 = minor,
-    ol.rm = FALSE, ignore.dropout = FALSE
+  res <- calculate_mixture(
+    data = mixture, ref_profiles_df = rbind(major, minor),
+    ol_rm = FALSE, include_dropout = FALSE
   )
 
   # Check return class.
@@ -762,125 +760,125 @@ test_that("calculateMixture", {
   expect_false(any(is.na(res$Dropin)))
 
   # Check result: sample name.
-  expect_that(
+  expect_equal(
     unique(res$Sample.Name),
-    equals(c("major_minor_1", "major_minor_2"))
+    c("major_minor_1", "major_minor_2")
   )
 
   # Check result: average Mx.
-  expect_that(
+  expect_equal(
     round(unique(res$Average), 4),
-    equals(c(0.2552, 0.2407))
+    c(0.2552, 0.2407)
   )
 
   # Check result: profile.
-  expect_that(
+  expect_equal(
     round(unique(res$Profile), 2),
-    equals(c(100.00, 68.42))
+    c(100.00, 68.42)
   )
 
   # Check result: Mx.
-  expect_that(res$Mx[1], equals((2 * 1503) / (1503 + 7533)))
-  expect_that(res$Mx[2], equals((1000 + 1100) / (1000 + 1100 + 4500 + 4200)))
-  expect_that(res$Mx[3], equals((2 * 1200) / (1200 + 9300)))
-  expect_that(res$Mx[4], equals(as.numeric(NA)))
-  expect_that(res$Mx[5], equals((1500) / (1500 + 1700)))
-  expect_that(res$Mx[6], equals((7000 - 3000) / (7000 + 3000)))
-  expect_that(res$Mx[7], equals(1300 / (1300 + 3800)))
-  expect_that(res$Mx[8], equals((2 * 1200) / (1200 + 8500)))
-  expect_that(res$Mx[9], equals((1600 + 1600) / (1600 + 1600 + 3500 + 3400)))
-  expect_that(res$Mx[10], equals((1200 + 900) / (1200 + 900 + 8600)))
-  expect_that(res$Mx[11], equals(1900 / (1900 + 8200)))
-  expect_that(res$Mx[12], equals((1200 + 1400) / (1200 + 1400 + 5000 + 4600)))
-  expect_that(res$Mx[13], equals(2100 / (2100 + 7800)))
-  expect_that(res$Mx[14], equals((8000 - 6000) / (8000 + 6000)))
-  expect_that(res$Mx[15], equals((900 + 1200) / (900 + 1200 + 3400 + 3800)))
-  expect_that(res$Mx[16], equals(as.numeric(NA)))
-  expect_that(res$Mx[17], equals((1000 + 1100) / (1000 + 1100 + 4000 + 4100)))
+  expect_equal(res$Mx[1], (2 * 1503) / (1503 + 7533))
+  expect_equal(res$Mx[2], (1000 + 1100) / (1000 + 1100 + 4500 + 4200))
+  expect_equal(res$Mx[3], (2 * 1200) / (1200 + 9300))
+  expect_equal(res$Mx[4], as.numeric(NA))
+  expect_equal(res$Mx[5], (1500) / (1500 + 1700))
+  expect_equal(res$Mx[6], (7000 - 3000) / (7000 + 3000))
+  expect_equal(res$Mx[7], 1300 / (1300 + 3800))
+  expect_equal(res$Mx[8], (2 * 1200) / (1200 + 8500))
+  expect_equal(res$Mx[9], (1600 + 1600) / (1600 + 1600 + 3500 + 3400))
+  expect_equal(res$Mx[10], (1200 + 900) / (1200 + 900 + 8600))
+  expect_equal(res$Mx[11], 1900 / (1900 + 8200))
+  expect_equal(res$Mx[12], (1200 + 1400) / (1200 + 1400 + 5000 + 4600))
+  expect_equal(res$Mx[13], 2100 / (2100 + 7800))
+  expect_equal(res$Mx[14], (8000 - 6000) / (8000 + 6000))
+  expect_equal(res$Mx[15], (900 + 1200) / (900 + 1200 + 3400 + 3800))
+  expect_equal(res$Mx[16], as.numeric(NA))
+  expect_equal(res$Mx[17], (1000 + 1100) / (1000 + 1100 + 4000 + 4100))
 
-  expect_that(res$Mx[18], equals(as.numeric(NA)))
-  expect_that(res$Mx[19], equals((1000 + 1100) / (1000 + 1100 + 4500 + 4200)))
-  expect_that(res$Mx[20], equals(as.numeric(NA)))
-  expect_that(res$Mx[21], equals(as.numeric(NA)))
-  expect_that(res$Mx[22], equals(as.numeric(NA)))
-  expect_that(res$Mx[23], equals((7000 - 3000) / (7000 + 3000)))
-  expect_that(res$Mx[24], equals(1300 / (1300 + 3800)))
-  expect_that(res$Mx[25], equals((2 * 1200) / (1200 + 8500)))
-  expect_that(res$Mx[26], equals((1600 + 1600) / (1600 + 1600 + 3500 + 3400)))
-  expect_that(res$Mx[27], equals((1200 + 900) / (1200 + 900 + 8600)))
-  expect_that(res$Mx[28], equals(1900 / (1900 + 8200)))
-  expect_that(res$Mx[29], equals(as.numeric(NA)))
-  expect_that(res$Mx[30], equals(as.numeric(NA)))
-  expect_that(res$Mx[31], equals((8000 - 6000) / (8000 + 6000)))
-  expect_that(res$Mx[32], equals((900 + 1200) / (900 + 1200 + 3400 + 3800)))
-  expect_that(res$Mx[33], equals(as.numeric(NA)))
-  expect_that(res$Mx[34], equals(as.numeric(NA)))
+  expect_equal(res$Mx[18], as.numeric(NA))
+  expect_equal(res$Mx[19], (1000 + 1100) / (1000 + 1100 + 4500 + 4200))
+  expect_equal(res$Mx[20], as.numeric(NA))
+  expect_equal(res$Mx[21], as.numeric(NA))
+  expect_equal(res$Mx[22], as.numeric(NA))
+  expect_equal(res$Mx[23], (7000 - 3000) / (7000 + 3000))
+  expect_equal(res$Mx[24], 1300 / (1300 + 3800))
+  expect_equal(res$Mx[25], (2 * 1200) / (1200 + 8500))
+  expect_equal(res$Mx[26], (1600 + 1600) / (1600 + 1600 + 3500 + 3400))
+  expect_equal(res$Mx[27], (1200 + 900) / (1200 + 900 + 8600))
+  expect_equal(res$Mx[28], 1900 / (1900 + 8200))
+  expect_equal(res$Mx[29], as.numeric(NA))
+  expect_equal(res$Mx[30], as.numeric(NA))
+  expect_equal(res$Mx[31], (8000 - 6000) / (8000 + 6000))
+  expect_equal(res$Mx[32], (900 + 1200) / (900 + 1200 + 3400 + 3800))
+  expect_equal(res$Mx[33], as.numeric(NA))
+  expect_equal(res$Mx[34], as.numeric(NA))
 
   # Check result: Style.
-  expect_that(res$Style[1], equals("AB:AA"))
-  expect_that(res$Style[2], equals("AB:CD"))
-  expect_that(res$Style[3], equals("AB:AA"))
-  expect_that(res$Style[4], equals("AB:AB"))
-  expect_that(res$Style[5], equals("AB:AC"))
-  expect_that(res$Style[6], equals("AA:AB"))
-  expect_that(res$Style[7], equals("AB:AC"))
-  expect_that(res$Style[8], equals("AB:AA"))
-  expect_that(res$Style[9], equals("AB:CD"))
-  expect_that(res$Style[10], equals("AB:CC"))
-  expect_that(res$Style[11], equals("AA:BB"))
-  expect_that(res$Style[12], equals("AB:CD"))
-  expect_that(res$Style[13], equals("AA:BB"))
-  expect_that(res$Style[14], equals("AA:AB"))
-  expect_that(res$Style[15], equals("AB:CD"))
-  expect_that(res$Style[16], equals("AA:AA"))
-  expect_that(res$Style[17], equals("AB:CD"))
+  expect_equal(res$Style[1], "AB:AA")
+  expect_equal(res$Style[2], "AB:CD")
+  expect_equal(res$Style[3], "AB:AA")
+  expect_equal(res$Style[4], "AB:AB")
+  expect_equal(res$Style[5], "AB:AC")
+  expect_equal(res$Style[6], "AA:AB")
+  expect_equal(res$Style[7], "AB:AC")
+  expect_equal(res$Style[8], "AB:AA")
+  expect_equal(res$Style[9], "AB:CD")
+  expect_equal(res$Style[10], "AB:CC")
+  expect_equal(res$Style[11], "AA:BB")
+  expect_equal(res$Style[12], "AB:CD")
+  expect_equal(res$Style[13], "AA:BB")
+  expect_equal(res$Style[14], "AA:AB")
+  expect_equal(res$Style[15], "AB:CD")
+  expect_equal(res$Style[16], "AA:AA")
+  expect_equal(res$Style[17], "AB:CD")
 
-  expect_that(res$Style[18], equals("Dropout"))
-  expect_that(res$Style[19], equals("AB:CD"))
-  expect_that(res$Style[20], equals("Dropout"))
-  expect_that(res$Style[21], equals("AB:AB"))
-  expect_that(res$Style[22], equals("Dropout"))
-  expect_that(res$Style[23], equals("AA:AB"))
-  expect_that(res$Style[24], equals("AB:AC"))
-  expect_that(res$Style[25], equals("AB:AA"))
-  expect_that(res$Style[26], equals("AB:CD"))
-  expect_that(res$Style[27], equals("AB:CC"))
-  expect_that(res$Style[28], equals("AA:BB"))
-  expect_that(res$Style[29], equals("Dropout"))
-  expect_that(res$Style[30], equals("Dropout"))
-  expect_that(res$Style[31], equals("AA:AB"))
-  expect_that(res$Style[32], equals("AB:CD"))
-  expect_that(res$Style[33], equals("AA:AA"))
-  expect_that(res$Style[34], equals("Dropout"))
+  expect_equal(res$Style[18], "Dropout")
+  expect_equal(res$Style[19], "AB:CD")
+  expect_equal(res$Style[20], "Dropout")
+  expect_equal(res$Style[21], "AB:AB")
+  expect_equal(res$Style[22], "Dropout")
+  expect_equal(res$Style[23], "AA:AB")
+  expect_equal(res$Style[24], "AB:AC")
+  expect_equal(res$Style[25], "AB:AA")
+  expect_equal(res$Style[26], "AB:CD")
+  expect_equal(res$Style[27], "AB:CC")
+  expect_equal(res$Style[28], "AA:BB")
+  expect_equal(res$Style[29], "Dropout")
+  expect_equal(res$Style[30], "Dropout")
+  expect_equal(res$Style[31], "AA:AB")
+  expect_equal(res$Style[32], "AB:CD")
+  expect_equal(res$Style[33], "AA:AA")
+  expect_equal(res$Style[34], "Dropout")
 
   # Check result: Observed.
-  expect_that(
+  expect_equal(
     res$Observed[res$Sample.Name == "major_minor_1"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
-  expect_that(
+  expect_equal(
     res$Observed[res$Sample.Name == "major_minor_2"],
-    equals(c(0, 2, 0, 0, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 2, 0, 1))
+    c(0, 2, 0, 0, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 2, 0, 1)
   )
 
   # Check result: Expected.
-  expect_that(
+  expect_equal(
     res$Expected[res$Sample.Name == "major_minor_1"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
-  expect_that(
+  expect_equal(
     res$Expected[res$Sample.Name == "major_minor_2"],
-    equals(c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2))
+    c(1, 2, 1, 0, 1, 0, 1, 1, 2, 2, 1, 2, 1, 0, 2, 0, 2)
   )
 
   # Check result: Dropin.
-  expect_that(
+  expect_equal(
     res$Dropin[res$Sample.Name == "major_minor_1"],
-    equals(c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+    c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
   )
-  expect_that(
+  expect_equal(
     res$Dropin[res$Sample.Name == "major_minor_2"],
-    equals(c(1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0))
+    c(1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0)
   )
 
   # TEST 05 -------------------------------------------------------------------
@@ -909,7 +907,7 @@ test_that("calculateMixture", {
     stringsAsFactors = FALSE
   )
 
-  result <- calculateMixture(data = mixture, ref1 = ref1, ref2 = ref2)
+  result <- calculate_mixture(data = mixture, ref_profiles_df = rbind(ref1, ref2))
 
   expect_equal(nrow(result), 1)
   expect_equal(result$Dropin, 0)
