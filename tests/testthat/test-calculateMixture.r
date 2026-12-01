@@ -888,7 +888,7 @@ test_that("calculateMixture", {
 
   # Minimal case with NA allele
   mixture <- data.frame(
-    Sample.Name = "mix1",
+    Sample.Name = "ref1_ref2_mix1",
     Marker = "YIndel",
     Allele = NA,
     Height = 1000,
@@ -911,5 +911,15 @@ test_that("calculateMixture", {
 
   result <- calculateMixture(data = mixture, ref1 = ref1, ref2 = ref2)
 
+  expect_equal(nrow(result), 1)
   expect_equal(result$Dropin, 0)
+  expect_equal(result$Observed, 0)
+  expect_true(is.na(result$Mx))
+
+  # Missing calls must not contribute RFU or shift the heights of called alleles.
+  peaks <- data.frame(Sample.Name = "ref1_ref2_mix1", Marker = "YIndel",
+                      Allele = c("1", "2"), Height = c(900, 100))
+  result <- calculate_mixture(rbind(mixture, peaks), rbind(ref1, ref2))
+  expect_equal(result$Dropin, 0)
+  expect_equal(result$Mx, 0.1)
 })
