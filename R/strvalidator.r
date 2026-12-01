@@ -120,6 +120,7 @@ strvalidator <- function(debug = FALSE) {
     STR_BTN_REFRESH     = "Refresh",
     STR_BTN_RENAME      = "Rename",
     STR_BTN_PLOT        = "Plot",
+    STR_BTN_HEATMAP     = "Heatmap",
     STR_BTN_CALCULATE   = "Calculate",
     STR_BTN_STATISTICS  = "Statistics",
     STR_BTN_FILTER      = "Filter",
@@ -241,9 +242,11 @@ strvalidator <- function(debug = FALSE) {
     STR_LBL_PEAKS          = "Count the number of peaks in sample",
     STR_LBL_PLOT_AT6       = "Create plots for analysed data (AT6)",
     STR_LBL_PLOT_BALANCE   = "Create plots for analysed data",
+    STR_LBL_DILUTION_PHR   = "Plot peak height ratios by dilution amount",
     STR_LBL_PLOT_CAPILLARY = "Create plots for capillary balance data",
     STR_LBL_PLOT_CONTAMINATION = "Plot contamination",
     STR_LBL_PLOT_DROPOUT   = "Create plots for analysed data",
+    STR_LBL_DILUTION_T     = "Plot stochastic threshold estimates by dilution amount",
     STR_LBL_PLOT_KIT       = "Plot marker ranges for kits",
     STR_LBL_PLOT_PEAKS     = "Create plots for peak data",
     STR_LBL_PLOT_PULLUP    = "Create plots for pull-up data",
@@ -2159,6 +2162,16 @@ strvalidator <- function(debug = FALSE) {
     )
   })
 
+  balance_hb[5, 1] <- balance_heatmap_btn <- gbutton(
+    text = strings$STR_BTN_HEATMAP, container = balance_hb
+  )
+  balance_hb[5, 2] <- glabel(
+    text = strings$STR_LBL_DILUTION_PHR, container = balance_hb
+  )
+  addHandlerChanged(balance_heatmap_btn, handler = function(h, ...) {
+    plot_dilution_heatmap_gui(env = .strvalidator_env, metric = "phr", parent = w)
+  })
+
   # PROFILE BALANCE ===========================================================
 
   balance_lb_frm <- gframe(
@@ -2690,6 +2703,16 @@ strvalidator <- function(debug = FALSE) {
     )
   })
 
+
+  drop_grid[6, 1] <- drop_heatmap_btn <- gbutton(
+    text = strings$STR_BTN_HEATMAP, container = drop_grid
+  )
+  drop_grid[6, 2] <- glabel(
+    text = strings$STR_LBL_DILUTION_T, container = drop_grid
+  )
+  addHandlerChanged(drop_heatmap_btn, handler = function(h, ...) {
+    plot_dilution_heatmap_gui(env = .strvalidator_env, metric = "threshold", parent = w)
+  })
 
   # SUMMARY TABLE -------------------------------------------------------------
 

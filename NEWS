@@ -1,3 +1,21 @@
+Version 2.5.0.9006
+------------------------------------------------------------------------------
+* Fixed analytical threshold calculations when some samples lack observations
+  for a dye after masking (#26).
+* Added serial-dilution heatmaps for peak height ratio and stochastic threshold
+  estimates (#22).
+* Added a standalone copy of the GPL-2 license in COPYING (#35).
+* Updated dropout plots to use current ggplot2 mappings and legend settings.
+  The development version includes the fix for the prediction-interval crash
+  reported against 2.4.2 (#30 and #36).
+
+Version 2.5.0.9005
+------------------------------------------------------------------------------
+* Renamed R source files to match their snake_case function names and updated
+  the source paths in the help files.
+* Audit trails preserve dataset names and summarize evaluated tables by their
+  dimensions. GUI audit entries use the new named metadata argument.
+
 Version 2.5.0.9004
 ------------------------------------------------------------------------------
 * Bug fixes and improvements with the most significant listed below:

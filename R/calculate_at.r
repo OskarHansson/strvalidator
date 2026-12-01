@@ -291,13 +291,14 @@ calculate_at <- function(data, ref = NULL, mask_height = TRUE, height = 500,
   if (length(dyeILS) == 0) {
     message("No ILS dye found!")
     message("Identified dyes: ", paste(dyes, collapse = ", "))
-
-    # Strip masked data.
-    dt <- data[data$Masked == FALSE, ]
-  } else {
-    # Strip masked data, and ILS channel.
-    dt <- data[data$Masked == FALSE & data$Dye != dyeILS, ]
   }
+
+  # Keep unmasked observations from the kit dyes.
+  kept <- which(data$Masked == FALSE & !data$Dye %in% dyeILS)
+  if (!length(kept)) {
+    stop("No unmasked peaks remain for analytical threshold calculation.", call. = FALSE)
+  }
+  dt <- data[kept, ]
 
   # Convert to data.table for performance.
   dt <- data.table::data.table(dt)
@@ -332,28 +333,25 @@ calculate_at <- function(data, ref = NULL, mask_height = TRUE, height = 500,
   by = list(Dye)
   ]
 
-  # Calculate for sample.
+  # Align global statistics with kit dyes, including dyes with no unmasked peaks.
+  at.dye <- at.dye[match(dyesKit, as.character(at.dye$Dye)), ]
+
+  # Join each observed sample/dye pair to its sample-level statistics.
   at.sample <- dt[, list(
-    Mean = mean(Height, na.rm = TRUE),
-    Sd = sd(Height, na.rm = TRUE),
-    Mean.ln = mean(log(Height), na.rm = TRUE),
-    Sd.ln = sd(log(Height), na.rm = TRUE),
-    Peaks = sum(Masked == FALSE),
-    AT2 = rankThreshold(Height, rank_t)
+    Sample.Mean = mean(Height, na.rm = TRUE),
+    Sample.Sd = sd(Height, na.rm = TRUE),
+    Sample.Mean.ln = mean(log(Height), na.rm = TRUE),
+    Sample.Sd.ln = sd(log(Height), na.rm = TRUE),
+    Sample.Peaks = sum(Masked == FALSE),
+    Sample.AT2 = rankThreshold(Height, rank_t)
   ),
   by = list(Sample.File.Name)
   ]
+  at.sample.dye <- dplyr::left_join(at.sample.dye, at.sample, by = "Sample.File.Name")
 
-  # Extract AT2 and remove from dataset to get final row order correct.
-  at.sample.AT2 <- at.sample$AT2
-  at.sample$AT2 <- NULL
-
-  # Join the result.
-  at.sample.dye$Sample.Mean <- rep(at.sample$Mean, each = length(dyesKit))
-  at.sample.dye$Sample.Sd <- rep(at.sample$Sd, each = length(dyesKit))
-  at.sample.dye$Sample.Mean.ln <- rep(at.sample$Mean.ln, each = length(dyesKit))
-  at.sample.dye$Sample.Sd.ln <- rep(at.sample$Sd.ln, each = length(dyesKit))
-  at.sample.dye$Sample.Peaks <- rep(at.sample$Peaks, each = length(dyesKit))
+  # Restore AT2 after AT1 to preserve the result's column order.
+  at.sample.AT2 <- at.sample.dye$Sample.AT2
+  at.sample.dye$Sample.AT2 <- NULL
 
   # Calculate globally for all data.
   at.global <- dt[, list(
@@ -390,7 +388,7 @@ calculate_at <- function(data, ref = NULL, mask_height = TRUE, height = 500,
 
   # Add AT2 results.
   at.sample.dye$Dye.AT2 <- at.sample.dye.AT2
-  at.sample.dye$Sample.AT2 <- rep(at.sample.AT2, each = length(dyesKit))
+  at.sample.dye$Sample.AT2 <- at.sample.AT2
   at.sample.dye$Global.AT2 <- rep(at.global$AT2, nrow(at.sample.dye))
 
   # Add AT2 per dye.

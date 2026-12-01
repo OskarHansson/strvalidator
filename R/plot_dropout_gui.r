@@ -31,7 +31,7 @@
 #' @importFrom scales pretty_breaks
 #' @importFrom utils help str
 #' @importFrom grDevices rgb
-#' @importFrom ggplot2 ggplot aes_string geom_tile scale_fill_manual guides
+#' @importFrom ggplot2 ggplot aes geom_tile scale_fill_manual guides
 #'  guide_legend theme element_text labs ylab xlab scale_y_discrete scale_x_discrete
 #'  stat_ecdf scale_colour_discrete scale_x_continuous scale_y_continuous
 #'  coord_cartesian geom_point position_jitter scale_colour_manual
@@ -657,7 +657,7 @@ plot_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE
         col <- c(rgb(0, 0.737, 0), rgb(1, 0.526, 1), rgb(0.526, 0, 0.526))
 
         # Create plot.
-        gp <- ggplot(.gData, aes_string(x = "Sample.Name", y = "Marker", fill = "Dropout"))
+        gp <- ggplot(.gData, aes(x = .data$Sample.Name, y = .data$Marker, fill = .data$Dropout))
         gp <- gp + geom_tile(colour = "white") # OK
         gp <- gp + scale_fill_manual(
           values = col, name = "Dropout", breaks = c("0", "1", "2"),
@@ -711,7 +711,7 @@ plot_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE
         col <- c(rgb(0, 0.737, 0), rgb(1, 0.526, 1), rgb(0.526, 0, 0.526))
 
         # Create plot.
-        gp <- ggplot(.gData, aes_string(x = "Sample.Name", y = "Marker", fill = "Dropout"))
+        gp <- ggplot(.gData, aes(x = .data$Sample.Name, y = .data$Marker, fill = .data$Dropout))
         gp <- gp + geom_tile(colour = "white") # OK
         gp <- gp + scale_fill_manual(
           values = col, name = "Dropout", breaks = c("0", "1", "2"),
@@ -766,7 +766,7 @@ plot_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE
         col <- c(rgb(0, 0.737, 0), rgb(1, 0.526, 1), rgb(0.526, 0, 0.526))
 
         # Create plot.
-        gp <- ggplot(.gData, aes_string(x = "Sample.Name", y = "Marker", fill = "Dropout"))
+        gp <- ggplot(.gData, aes(x = .data$Sample.Name, y = .data$Marker, fill = .data$Dropout))
         gp <- gp + geom_tile(colour = "white") # OK
         gp <- gp + scale_fill_manual(
           values = col, name = "Dropout", breaks = c("0", "1", "2"),
@@ -810,7 +810,7 @@ plot_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE
         col <- c(rgb(0, 0.737, 0), rgb(1, 0.526, 1), rgb(0.526, 0, 0.526))
 
         # Create plot.
-        gp <- ggplot(.gData, aes_string(x = "Sample.Name", y = "Marker", fill = "Dropout"))
+        gp <- ggplot(.gData, aes(x = .data$Sample.Name, y = .data$Marker, fill = .data$Dropout))
         gp <- gp + geom_tile(colour = "white") # OK
         gp <- gp + scale_fill_manual(
           values = col, name = "Dropout", breaks = c("0", "1", "2"),
@@ -909,7 +909,7 @@ plot_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE
           .gData$Heterozygous <- as.character(.gData$Heterozygous)
 
           # With homozygous data and heterozygous dropout data.
-          gp <- ggplot(data = .gData, aes_string(x = "Height", color = "Heterozygous"))
+          gp <- ggplot(data = .gData, aes(x = .data$Height, color = .data$Heterozygous))
           gp <- gp + stat_ecdf(data = subset(.gData, .gData$Heterozygous == "0"))
           gp <- gp + stat_ecdf(data = subset(.gData, .gData$Heterozygous == "1"))
 
@@ -933,7 +933,7 @@ plot_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE
 
           # With heterozygous dropout data.
           gp <- ggplot(.gData) +
-            stat_ecdf(aes_string(x = "Height"))
+            stat_ecdf(aes(x = .data$Height))
         }
         # TODO: Add optional threshold line.
         # Fn(t) = #{xi <= t}/n = 1/n sum(i=1,n) Indicator(xi <= t).
@@ -1012,18 +1012,18 @@ plot_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE
         plotColor <- add_color(plotColor, need = "R.Color", have = "Color")
 
         # Create plot.
-        gp <- ggplot(data = .gData, aes_string(x = "Marker", y = "Height"))
+        gp <- ggplot(data = .gData, aes(x = .data$Marker, y = .data$Height))
 
         # NB! This colour is only a grouping variable, NOT plot color.
         gp <- gp + geom_point(
-          data = .gData, mapping = aes_string(colour = "Dye"),
+          data = .gData, mapping = aes(colour = .data$Dye),
           position = position_jitter(height = 0, width = 0.2)
         )
 
         # Specify colour values must be strings, NOT factors!
         # NB! The plot colours are specified as here as strings.
         # NB! Custom colours work on DATA AS SORTED FACTOR + COLOR CHARACTER.
-        gp <- gp + scale_colour_manual(guide = FALSE, values = as.character(plotColor), drop = FALSE)
+        gp <- gp + scale_colour_manual(guide = "none", values = as.character(plotColor), drop = FALSE)
 
         # Add titles and settings.
         gp <- gp + theme(axis.text.x = element_text(
