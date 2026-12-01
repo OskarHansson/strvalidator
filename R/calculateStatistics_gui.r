@@ -40,7 +40,7 @@ calculate_statistics_gui <- function(data = NULL, target = NULL, quant = 0.95,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_statistics_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -334,14 +334,17 @@ calculate_statistics_gui <- function(data = NULL, target = NULL, quant = 0.95,
           debug = debug
         )
 
-        # Create key-value pairs to log.
-        keys <- list("data", "target", "group", "count", "quant")
-
-        values <- list(val_obj, val_target, val_group, val_count, val_quant)
-
         # Update audit trail.
         datanew <- audit_trail(
-          obj = datanew, key = keys, value = values,
+          obj = datanew,
+          metadata = list(
+            data = val_obj,
+            target = val_target,
+            group = val_group,
+            count = val_count,
+            quant = val_quant,
+            decimals = val_decimals
+          ),
           label = fnc, arguments = FALSE,
           package = "strvalidator"
         )

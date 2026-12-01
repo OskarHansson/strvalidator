@@ -23,6 +23,17 @@
   args
 }
 
+# Forward the original argument expressions so dataset names survive in match.call().
+forward_legacy_call <- function(target, call, envir) {
+  args <- .remap_legacy_args(as.list(call$...))
+  eval_legacy_call(target, args, envir)
+}
+
+eval_legacy_call <- function(target, args, envir) {
+  fn <- call("::", quote(strvalidator), as.name(target))
+  eval(as.call(c(list(fn), args)), envir = envir)
+}
+
 #' @rdname add_data
 #' @export
 #' @usage NULL
@@ -32,8 +43,8 @@
 #' **Deprecated.** Use [add_data()] instead.
 addData <- function(...) {
   .Deprecated("add_data", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(add_data, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("add_data", call, parent.frame())
 }
 
 #' @rdname add_color
@@ -45,8 +56,8 @@ addData <- function(...) {
 #' **Deprecated.** Use [add_color()] instead.
 addColor <- function(...) {
   .Deprecated("add_color", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(add_color, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("add_color", call, parent.frame())
 }
 
 #' @rdname add_marker
@@ -58,8 +69,8 @@ addColor <- function(...) {
 #' **Deprecated.** Use [add_marker()] instead.
 addMarker <- function(...) {
   .Deprecated("add_marker", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(add_marker, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("add_marker", call, parent.frame())
 }
 
 #' @rdname add_order
@@ -71,8 +82,8 @@ addMarker <- function(...) {
 #' **Deprecated.** Use [add_order()] instead.
 addOrder <- function(...) {
   .Deprecated("add_order", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(add_order, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("add_order", call, parent.frame())
 }
 
 #' @rdname add_size
@@ -83,12 +94,12 @@ addOrder <- function(...) {
 #' **Deprecated.** Use [add_size()] instead.
 addSize <- function(...) {
   .Deprecated("add_size", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
+  args <- .remap_legacy_args(as.list(match.call(expand.dots = FALSE)$...))
   if ("bins" %in% names(args)) {
     message("Argument 'bins' is deprecated and ignored. Allele-specific sizes from 'kit' are always used when available.")
     args$bins <- NULL
   }
-  do.call(add_size, args)
+  eval_legacy_call("add_size", args, parent.frame())
 }
 
 #' @rdname audit_trail
@@ -100,8 +111,11 @@ addSize <- function(...) {
 #' **Deprecated.** Use [audit_trail()] instead.
 auditTrail <- function(...) {
   .Deprecated("audit_trail", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(audit_trail, args)
+  args <- .remap_legacy_args(as.list(match.call(expand.dots = FALSE)$...))
+  if ("rversion" %in% names(args) && !("r_version" %in% names(args))) {
+    names(args)[names(args) == "rversion"] <- "r_version"
+  }
+  eval_legacy_call("audit_trail", args, parent.frame())
 }
 
 #' @rdname calculate_allele
@@ -113,8 +127,8 @@ auditTrail <- function(...) {
 #' **Deprecated.** Use [calculate_allele()] instead.
 calculateAllele <- function(...) {
   .Deprecated("calculate_allele", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_allele, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_allele", call, parent.frame())
 }
 
 #' @rdname calculate_all_t
@@ -126,8 +140,8 @@ calculateAllele <- function(...) {
 #' **Deprecated.** Use [calculate_all_t()] instead.
 calculateAllT <- function(...) {
   .Deprecated("calculate_all_t", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_all_t, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_all_t", call, parent.frame())
 }
 
 #' @rdname calculate_at
@@ -139,8 +153,8 @@ calculateAllT <- function(...) {
 #' **Deprecated.** Use [calculate_at()] instead.
 calculateAT <- function(...) {
   .Deprecated("calculate_at", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_at, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_at", call, parent.frame())
 }
 
 #' @rdname calculate_at6
@@ -152,8 +166,8 @@ calculateAT <- function(...) {
 #' **Deprecated.** Use [calculate_at6()] instead.
 calculateAT6 <- function(...) {
   .Deprecated("calculate_at6", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_at6, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_at6", call, parent.frame())
 }
 
 #' @rdname calculate_capillary
@@ -165,8 +179,8 @@ calculateAT6 <- function(...) {
 #' **Deprecated.** Use [calculate_capillary()] instead.
 calculateCapillary <- function(...) {
   .Deprecated("calculate_capillary", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_capillary, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_capillary", call, parent.frame())
 }
 
 #' @rdname calculate_concordance
@@ -178,8 +192,8 @@ calculateCapillary <- function(...) {
 #' **Deprecated.** Use [calculate_concordance()] instead.
 calculateConcordance <- function(...) {
   .Deprecated("calculate_concordance", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_concordance, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_concordance", call, parent.frame())
 }
 
 #' @rdname calculate_copies
@@ -191,8 +205,8 @@ calculateConcordance <- function(...) {
 #' **Deprecated.** Use [calculate_copies()] instead.
 calculateCopies <- function(...) {
   .Deprecated("calculate_copies", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_copies, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_copies", call, parent.frame())
 }
 
 #' @rdname calculate_dropout
@@ -204,8 +218,8 @@ calculateCopies <- function(...) {
 #' **Deprecated.** Use [calculate_dropout()] instead.
 calculateDropout <- function(...) {
   .Deprecated("calculate_dropout", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_dropout, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_dropout", call, parent.frame())
 }
 
 #' @rdname calculate_hb
@@ -217,8 +231,8 @@ calculateDropout <- function(...) {
 #' **Deprecated.** Use [calculate_hb()] instead.
 calculateHb <- function(...) {
   .Deprecated("calculate_hb", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_hb, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_hb", call, parent.frame())
 }
 
 #' @rdname calculate_height
@@ -230,8 +244,8 @@ calculateHb <- function(...) {
 #' **Deprecated.** Use [calculate_height()] instead.
 calculateHeight <- function(...) {
   .Deprecated("calculate_height", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_height, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_height", call, parent.frame())
 }
 
 #' @rdname calculate_mixture
@@ -243,24 +257,29 @@ calculateHeight <- function(...) {
 #' **Deprecated.** Use [calculate_mixture()] instead.
 calculateMixture <- function(...) {
   .Deprecated("calculate_mixture", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  ref1 <- if ("ref1" %in% names(args)) args$ref1 else NULL
-  ref2 <- if ("ref2" %in% names(args)) args$ref2 else NULL
-  if (!is.null(ref1) && !is.null(ref2)) args$ref_profiles_df <- rbind(ref1, ref2)
+  args <- .remap_legacy_args(as.list(match.call(expand.dots = FALSE)$...))
+  if (all(c("ref1", "ref2") %in% names(args))) {
+    refs <- list(quote(strvalidator:::legacy_mixture_references), args$ref1, args$ref2)
+    fallback <- args[intersect("ref_profiles_df", names(args))]
+    args$ref_profiles_df <- as.call(c(refs, fallback))
+  }
   args$ref1 <- NULL
   args$ref2 <- NULL
   if ("ignore_dropout" %in% names(args)) {
     args$include_dropout <- args$ignore_dropout
     args$ignore_dropout <- NULL
   }
-  if (!("threshold" %in% names(args))) args$threshold <- 0
-  if (!("dropout_pseudo_rfu" %in% names(args))) args$dropout_pseudo_rfu <- NULL
-  if (!("match_case" %in% names(args))) args$match_case <- FALSE
-  if (!("ol_str" %in% names(args))) args$ol_str <- "OL"
-  if (!("auto_minor_from_mx" %in% names(args))) args$auto_minor_from_mx <- FALSE
-  if (!("output_level" %in% names(args))) args$output_level <- "marker"
-  if (length(args$output_level) > 1) args$output_level <- args$output_level[1]
-  do.call(calculate_mixture, args)
+  if ("output_level" %in% names(args)) {
+    args$output_level <- as.call(list(quote(utils::head), args$output_level, 1L))
+  }
+  eval_legacy_call("calculate_mixture", args, parent.frame())
+}
+
+legacy_mixture_references <- function(ref1, ref2, ref_profiles_df) {
+  if (!is.null(ref1) && !is.null(ref2)) {
+    return(rbind(ref1, ref2))
+  }
+  ref_profiles_df
 }
 
 #' @rdname calculate_lb
@@ -272,8 +291,8 @@ calculateMixture <- function(...) {
 #' **Deprecated.** Use [calculate_lb()] instead.
 calculateLb <- function(...) {
   .Deprecated("calculate_lb", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_lb, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_lb", call, parent.frame())
 }
 
 #' @rdname calculate_ol
@@ -285,8 +304,8 @@ calculateLb <- function(...) {
 #' **Deprecated.** Use [calculate_ol()] instead.
 calculateOL <- function(...) {
   .Deprecated("calculate_ol", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_ol, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_ol", call, parent.frame())
 }
 
 #' @rdname calculate_overlap
@@ -298,8 +317,8 @@ calculateOL <- function(...) {
 #' **Deprecated.** Use [calculate_overlap()] instead.
 calculateOverlap <- function(...) {
   .Deprecated("calculate_overlap", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_overlap, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_overlap", call, parent.frame())
 }
 
 #' @rdname calculate_peaks
@@ -311,8 +330,8 @@ calculateOverlap <- function(...) {
 #' **Deprecated.** Use [calculate_peaks()] instead.
 calculatePeaks <- function(...) {
   .Deprecated("calculate_peaks", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_peaks, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_peaks", call, parent.frame())
 }
 
 #' @rdname calculate_pullup
@@ -324,8 +343,8 @@ calculatePeaks <- function(...) {
 #' **Deprecated.** Use [calculate_pullup()] instead.
 calculatePullup <- function(...) {
   .Deprecated("calculate_pullup", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_pullup, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_pullup", call, parent.frame())
 }
 
 #' @rdname calculate_ratio
@@ -337,8 +356,8 @@ calculatePullup <- function(...) {
 #' **Deprecated.** Use [calculate_ratio()] instead.
 calculateRatio <- function(...) {
   .Deprecated("calculate_ratio", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_ratio, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_ratio", call, parent.frame())
 }
 
 #' @rdname calculate_result_type
@@ -350,8 +369,8 @@ calculateRatio <- function(...) {
 #' **Deprecated.** Use [calculate_result_type()] instead.
 calculateResultType <- function(...) {
   .Deprecated("calculate_result_type", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_result_type, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_result_type", call, parent.frame())
 }
 
 #' @rdname calculate_slope
@@ -363,8 +382,8 @@ calculateResultType <- function(...) {
 #' **Deprecated.** Use [calculate_slope()] instead.
 calculateSlope <- function(...) {
   .Deprecated("calculate_slope", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_slope, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_slope", call, parent.frame())
 }
 
 #' @rdname calculate_spike
@@ -376,8 +395,8 @@ calculateSlope <- function(...) {
 #' **Deprecated.** Use [calculate_spike()] instead.
 calculateSpike <- function(...) {
   .Deprecated("calculate_spike", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_spike, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_spike", call, parent.frame())
 }
 
 #' @rdname calculate_statistics
@@ -389,8 +408,8 @@ calculateSpike <- function(...) {
 #' **Deprecated.** Use [calculate_statistics()] instead.
 calculateStatistics <- function(...) {
   .Deprecated("calculate_statistics", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_statistics, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_statistics", call, parent.frame())
 }
 
 #' @rdname calculate_stutter
@@ -402,8 +421,8 @@ calculateStatistics <- function(...) {
 #' **Deprecated.** Use [calculate_stutter()] instead.
 calculateStutter <- function(...) {
   .Deprecated("calculate_stutter", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(calculate_stutter, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("calculate_stutter", call, parent.frame())
 }
 
 #' @rdname calculate_t
@@ -454,8 +473,8 @@ checkSubset <- function(...) {
 #' **Deprecated.** Use [col_convert()] instead.
 colConvert <- function(...) {
   .Deprecated("col_convert", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(col_convert, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("col_convert", call, parent.frame())
 }
 
 #' @rdname col_names
@@ -493,8 +512,8 @@ detectKit <- function(...) {
 #' **Deprecated.** Use [filter_profile()] instead.
 filterProfile <- function(...) {
   .Deprecated("filter_profile", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(filter_profile, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("filter_profile", call, parent.frame())
 }
 
 #' @rdname generate_epg
@@ -575,8 +594,8 @@ getStrings <- function(...) {
 #' **Deprecated.** Use [guess_profile()] instead.
 guessProfile <- function(...) {
   .Deprecated("guess_profile", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(guess_profile, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("guess_profile", call, parent.frame())
 }
 
 #' @rdname list_objects
@@ -601,8 +620,8 @@ listObjects <- function(...) {
 #' **Deprecated.** Use [mask_at()] instead.
 maskAT <- function(...) {
   .Deprecated("mask_at", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(mask_at, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("mask_at", call, parent.frame())
 }
 
 #' @rdname plot_epg2
@@ -627,8 +646,8 @@ plotEPG2 <- function(...) {
 #' **Deprecated.** Use [remove_artefact()] instead.
 removeArtefact <- function(...) {
   .Deprecated("remove_artefact", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(remove_artefact, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("remove_artefact", call, parent.frame())
 }
 
 #' @rdname remove_spike
@@ -640,8 +659,8 @@ removeArtefact <- function(...) {
 #' **Deprecated.** Use [remove_spike()] instead.
 removeSpike <- function(...) {
   .Deprecated("remove_spike", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(remove_spike, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("remove_spike", call, parent.frame())
 }
 
 #' @rdname sample_table_to_list
@@ -679,8 +698,8 @@ saveObject <- function(...) {
 #' **Deprecated.** Use [scramble_alleles()] instead.
 scrambleAlleles <- function(...) {
   .Deprecated("scramble_alleles", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(scramble_alleles, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("scramble_alleles", call, parent.frame())
 }
 
 #' @rdname sort_markers
@@ -692,8 +711,8 @@ scrambleAlleles <- function(...) {
 #' **Deprecated.** Use [sort_markers()] instead.
 sort_marker <- function(...) {
   .Deprecated("sort_markers", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(sort_markers, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("sort_markers", call, parent.frame())
 }
 
 #' @rdname sort_markers
@@ -705,7 +724,7 @@ sort_marker <- function(...) {
 #' **Deprecated.** Use [sort_markers()] instead.
 sortMarker <- function(...) {
   .Deprecated("sort_markers", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(sort_markers, args)
+  call <- match.call(expand.dots = FALSE)
+  forward_legacy_call("sort_markers", call, parent.frame())
 }
 

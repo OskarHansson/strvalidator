@@ -31,7 +31,7 @@ calculate_capillary_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_capillary_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -303,14 +303,15 @@ calculate_capillary_gui <- function(env = parent.frame(), savegui = NULL,
         debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list("samples_table", "plot_table", "sq", "run")
-
-      values <- list(val_name_samples, val_name_plot, val_sq, val_run)
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          samples_table = val_name_samples,
+          plot_table = val_name_plot,
+          sq = val_sq,
+          run = val_run
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

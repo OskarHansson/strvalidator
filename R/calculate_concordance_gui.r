@@ -25,7 +25,7 @@ calculate_concordance_gui <- function(env = parent.frame(), savegui = NULL,
   .g_data <- NULL
 
   # Get this functions name from call.
-  fnc <- get_gui_scope()
+  fnc <- "calculate_concordance_gui"
   
   if (debug) {
     print(paste("IN:", fnc))
@@ -382,26 +382,24 @@ calculate_concordance_gui <- function(env = parent.frame(), savegui = NULL,
         debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "kit.name", "no.sample", "no.marker",
-        "delimeter", "list.all"
-      )
-
-      values <- list(
-        val_datasets, val_kits, val_nosample, val_nomarker,
-        val_del, val_all
+      metadata <- list(
+        data = val_datasets,
+        kit_name = val_kits,
+        no_sample = val_nosample,
+        no_marker = val_nomarker,
+        delimiter = val_del,
+        list_all = val_all
       )
 
       # Update audit trail.
       datanew[[1]] <- audit_trail(
-        obj = datanew[[1]], key = keys, value = values,
+        obj = datanew[[1]], metadata = metadata,
         label = fnc,
         arguments = FALSE, package = "strvalidator"
       )
 
       datanew[[2]] <- audit_trail(
-        obj = datanew[[2]], key = keys, value = values,
+        obj = datanew[[2]], metadata = metadata,
         label = fnc,
         arguments = FALSE, package = "strvalidator"
       )

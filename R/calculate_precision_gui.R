@@ -42,7 +42,7 @@ calculate_precision_gui <- function(env = parent.frame(), savegui = NULL,
   .g_data_name <- NULL
   
   # Get this functions name from call (GUI scope)
-  fnc <- get_gui_scope()
+  fnc <- "calculate_precision_gui"
   
   if (debug) {
     print(paste("IN:", fnc))
@@ -340,6 +340,17 @@ calculate_precision_gui <- function(env = parent.frame(), savegui = NULL,
     
     if (is.null(res)) return(invisible(FALSE))
     
+    settings <- list(
+      data = .g_data_name, kit = chosen_kit, plate_id = plate_id,
+      include_ladder = include_ladder
+    )
+    for (name in names(res)) {
+      res[[name]] <- audit_trail(
+        res[[name]], metadata = settings, label = fnc,
+        arguments = FALSE, package = "strvalidator"
+      )
+    }
+
     # Save as two separate data frames
     if (exists("saveObject", mode = "function", inherits = TRUE)) {
       save_object(name = out_within, object = res$within, parent = w, env = env)

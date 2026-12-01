@@ -193,6 +193,7 @@ slim <- function(data, fix = NULL, stack = NULL,
       }
       
       # Update audit trail.
+      attr(res, "audit trail") <- attr(data, "audit trail", exact = TRUE)
       res <- audit_trail(obj = res, f_call = match.call(), package = "strvalidator")
       
       if (debug) {

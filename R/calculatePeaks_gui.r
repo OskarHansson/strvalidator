@@ -24,7 +24,7 @@ calculate_peaks_gui <- function(env = parent.frame(), savegui = NULL, debug = FA
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_peaks_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -241,20 +241,16 @@ calculate_peaks_gui <- function(env = parent.frame(), savegui = NULL, debug = FA
         debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "bins", "labels", "ol_rm",
-        "by_marker"
-      )
-
-      values <- list(
-        val_name_data, val_bins, val_labels, val_no_ol,
-        val_per_marker
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          bins = val_bins,
+          labels = val_labels,
+          ol_rm = val_no_ol,
+          by_marker = val_per_marker
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

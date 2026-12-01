@@ -28,7 +28,7 @@ calculate_allele_gui <- function(env = parent.frame(), savegui = NULL, debug = F
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_allele_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -247,14 +247,15 @@ calculate_allele_gui <- function(env = parent.frame(), savegui = NULL, debug = F
       # Add attributes to result.
       attr(datanew, which = "kit") <- val_kit
 
-      # Create key-value pairs to log.
-      keys <- list("data", "threshold", "sex", "kit")
-
-      values <- list(val_name_data, val_threshold, val_sex, val_kit)
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          threshold = val_threshold,
+          sex_rm = val_sex,
+          kit = val_kit
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

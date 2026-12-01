@@ -34,7 +34,7 @@ calculate_pullup_gui <- function(env = parent.frame(), savegui = NULL,
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "calculate_pullup_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -428,20 +428,21 @@ calculate_pullup_gui <- function(env = parent.frame(), savegui = NULL,
         # Add attributes to result.
         attr(datanew, which = "kit") <- val_kit
 
-        # Create key-value pairs to log.
-        keys <- list(
-          "data", "ref", "pullup_range", "block_range", "ol_rm",
-          "ignore_case", "word", "discard", "limit"
-        )
-
-        values <- list(
-          val_name_data, val_name_ref, val_pullup, val_block, val_ol,
-          val_ignore, val_word, val_discard, val_limit
-        )
-
         # Update audit trail.
         datanew <- audit_trail(
-          obj = datanew, key = keys, value = values,
+          obj = datanew,
+          metadata = list(
+            data = val_name_data,
+            ref = val_name_ref,
+            pullup_range = val_pullup,
+            block_range = val_block,
+            ol_rm = val_ol,
+            ignore_case = val_ignore,
+            word = val_word,
+            discard = val_discard,
+            limit = val_limit,
+            kit = val_kit
+          ),
           label = fnc, arguments = FALSE,
           package = "strvalidator"
         )

@@ -30,7 +30,7 @@ remove_artefact_gui <- function(env = parent.frame(), savegui = NULL, debug = FA
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "remove_artefact_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -256,14 +256,15 @@ remove_artefact_gui <- function(env = parent.frame(), savegui = NULL, debug = FA
         debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list("data", "artefact", "na_rm", "threshold")
-
-      values <- list(val_name_data, val_name_spike, val_na, val_threshold)
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          artefact = val_name_spike,
+          na_rm = val_na,
+          threshold = val_threshold
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

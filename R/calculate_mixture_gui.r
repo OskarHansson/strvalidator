@@ -30,7 +30,7 @@ calculate_mixture_gui <- function(env = parent.frame(), savegui = NULL,
   .g_name_ref <- NULL
 
   # Get this functions name from call.
-  fnc <- get_gui_scope()
+  fnc <- "calculate_mixture_gui"
   
   if (debug) {
     print(paste("IN:", fnc))
@@ -420,21 +420,21 @@ calculate_mixture_gui <- function(env = parent.frame(), savegui = NULL,
         output_level = val_scope
       )
       
-      # Create key-value pairs to log.
-      keys <- list("data", "ref_profiles_df", "threshold", "dropout_pseudo_rfu",
-                   "include_dropout", "match_case", "ol_rm", "ol_str",
-                   "auto_minor_from_mx", "output_level")
-      
-      values <- list(val_name_data, val_name_ref,
-                     val_at, val_drop_rfu,
-                     val_drop, val_match_case,
-                     val_ol_rm, val_ol_str,
-                     val_auto_minor,
-                     val_scope)
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          ref_profiles_df = val_name_ref,
+          threshold = val_at,
+          dropout_pseudo_rfu = val_drop_rfu,
+          include_dropout = val_drop,
+          match_case = val_match_case,
+          ol_rm = val_ol_rm,
+          ol_str = val_ol_str,
+          auto_minor_from_mx = val_auto_minor,
+          output_level = val_scope
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

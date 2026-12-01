@@ -442,12 +442,6 @@ calculate_at <- function(data, ref = NULL, mask_height = TRUE, height = 500,
   # Add number of samples.
   at.sample.dye$Total.Samples <- nSamples
 
-  # Update audit trail.
-  at.sample.dye <- audit_trail(
-    obj = at.sample.dye, f_call = match.call(),
-    package = "strvalidator"
-  )
-
   # Convert back to data.frame.
   res1 <- data.frame(at.sample.dye)
 
@@ -455,29 +449,13 @@ calculate_at <- function(data, ref = NULL, mask_height = TRUE, height = 500,
   # Analyse2 ------------------------------------------------------------------
 
   # Calculate complete percentile rank list.
-  at.rank <- data.frame(
+  res2 <- data.frame(
     Height = unique(sort(dt$Height)),
     Rank = unique(percentileRank(sort(dt$Height))),
     Observations = as.numeric(table(dt$Height))
   )
 
-  # Update audit trail.
-  at.rank <- audit_trail(
-    obj = at.rank, f_call = match.call(),
-    package = "strvalidator"
-  )
-
-  # Convert back to data frame.
-  res2 <- data.frame(at.rank)
-
-
   # Masked data ---------------------------------------------------------------
-
-  # Update audit trail.
-  data <- audit_trail(
-    obj = data, f_call = match.call(),
-    package = "strvalidator"
-  )
 
   # Convert back to data.frame.
   res3 <- data.frame(data)
@@ -508,8 +486,14 @@ calculate_at <- function(data, ref = NULL, mask_height = TRUE, height = 500,
     print(paste("EXIT:", match.call()[[1]]))
   }
 
-  # Return list of the two dataframes.
+  # Record provenance on the final data frames after conversion.
   res <- list(res1, res2, res3)
+  previous <- attr(data, "audit trail", exact = TRUE)
+  f_call <- match.call()
+  for (i in seq_along(res)) {
+    attr(res[[i]], "audit trail") <- previous
+    res[[i]] <- audit_trail(res[[i]], f_call, package = "strvalidator")
+  }
 
   # Return result.
   return(res)

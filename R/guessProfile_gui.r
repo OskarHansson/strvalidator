@@ -26,7 +26,7 @@ guess_profile_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "guess_profile_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -236,14 +236,16 @@ guess_profile_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
         debug = debug
       )
 
-      # Create key-value pairs to log.
-      keys <- list("data", "ratio", "height", "na.rm", "ol_rm")
-
-      values <- list(val_name_data, val_ratio, val_height, val_NA, val_OL)
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_name_data,
+          ratio = val_ratio,
+          height = val_height,
+          na.rm = val_NA,
+          ol_rm = val_OL
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )

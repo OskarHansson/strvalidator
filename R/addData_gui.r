@@ -30,7 +30,7 @@ add_data_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pa
   # Language ------------------------------------------------------------------
 
   # Get this functions name from call.
-  fnc <- as.character(match.call()[[1]])
+  fnc <- "add_data_gui"
 
   if (debug) {
     print(paste("IN:", fnc))
@@ -422,20 +422,18 @@ add_data_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pa
         ignore_case = val_ignore
       )
 
-      # Create key-value pairs to log.
-      keys <- list(
-        "data", "new_data", "exact", "by_col", "then_by_col",
-        "what", "ignore_case"
-      )
-
-      values <- list(
-        val_destination, val_source, val_exact, val_key, val_key2,
-        val_what, val_ignore
-      )
-
       # Update audit trail.
       datanew <- audit_trail(
-        obj = datanew, key = keys, value = values,
+        obj = datanew,
+        metadata = list(
+          data = val_destination,
+          new_data = val_source,
+          exact = val_exact,
+          by_col = val_key,
+          then_by_col = val_key2,
+          what = val_what,
+          ignore_case = val_ignore
+        ),
         label = fnc, arguments = FALSE,
         package = "strvalidator"
       )
