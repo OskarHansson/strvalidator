@@ -1,5 +1,3 @@
-context("trim")
-
 ################################################################################
 # CHANGE LOG
 # 22.03.2019: Changed deprecated 'matches' to 'expect_match'.
@@ -51,8 +49,8 @@ test_that("trim", {
   # Analyse dataframe.
   res <- trim(
     data = df1, samples = NULL, columns = NULL, word = FALSE,
-    ignore.case = TRUE, invert.s = FALSE, invert.c = FALSE,
-    rm.na.col = FALSE, rm.empty.col = FALSE, missing = NULL, debug = FALSE
+    ignore_case = TRUE, invert_s = FALSE, invert_c = FALSE,
+    rm_na_col = FALSE, rm_empty_col = FALSE, missing = NULL, debug = FALSE
   )
 
   # Check return class.
@@ -82,8 +80,8 @@ test_that("trim", {
   # Analyse dataframe.
   res <- trim(
     data = df1, samples = NULL, columns = NULL, word = FALSE,
-    ignore.case = TRUE, invert.s = FALSE, invert.c = FALSE,
-    rm.na.col = FALSE, rm.empty.col = TRUE, missing = NULL, debug = FALSE
+    ignore_case = TRUE, invert_s = FALSE, invert_c = FALSE,
+    rm_na_col = FALSE, rm_empty_col = TRUE, missing = NULL, debug = FALSE
   )
 
   # Check return class.
@@ -112,8 +110,8 @@ test_that("trim", {
   # Analyse dataframe.
   res <- trim(
     data = df1, samples = NULL, columns = NULL, word = FALSE,
-    ignore.case = TRUE, invert.s = FALSE, invert.c = FALSE,
-    rm.na.col = TRUE, rm.empty.col = FALSE, missing = NULL, debug = FALSE
+    ignore_case = TRUE, invert_s = FALSE, invert_c = FALSE,
+    rm_na_col = TRUE, rm_empty_col = FALSE, missing = NULL, debug = FALSE
   )
 
   # Check return class.
@@ -142,8 +140,8 @@ test_that("trim", {
   # Analyse dataframe.
   res <- trim(
     data = df1, samples = NULL, columns = NULL, word = FALSE,
-    ignore.case = TRUE, invert.s = FALSE, invert.c = FALSE,
-    rm.na.col = FALSE, rm.empty.col = FALSE, missing = NA, debug = FALSE
+    ignore_case = TRUE, invert_s = FALSE, invert_c = FALSE,
+    rm_na_col = FALSE, rm_empty_col = FALSE, missing = NA, debug = FALSE
   )
 
   # Check return class.
@@ -173,8 +171,8 @@ test_that("trim", {
   # Analyse dataframe.
   res <- trim(
     data = df1, samples = NULL, columns = NULL, word = FALSE,
-    ignore.case = TRUE, invert.s = FALSE, invert.c = FALSE,
-    rm.na.col = FALSE, rm.empty.col = FALSE, missing = "N/A", debug = FALSE
+    ignore_case = TRUE, invert_s = FALSE, invert_c = FALSE,
+    rm_na_col = FALSE, rm_empty_col = FALSE, missing = "N/A", debug = FALSE
   )
 
   # Check return class.
@@ -204,8 +202,8 @@ test_that("trim", {
   # Analyse dataframe.
   res <- trim(
     data = df1, samples = c("Sample.1"), columns = c("Sample.Name"), word = FALSE,
-    ignore.case = TRUE, invert.s = FALSE, invert.c = FALSE,
-    rm.na.col = FALSE, rm.empty.col = FALSE, missing = NA, debug = FALSE
+    ignore_case = TRUE, invert_s = FALSE, invert_c = FALSE,
+    rm_na_col = FALSE, rm_empty_col = FALSE, missing = NA, debug = FALSE
   )
 
   # Check return class.
@@ -231,8 +229,8 @@ test_that("trim", {
   # Analyse dataframe.
   res <- trim(
     data = df1, samples = c("Sample.1"), columns = c("Sample.Name"), word = FALSE,
-    ignore.case = TRUE, invert.s = TRUE, invert.c = TRUE,
-    rm.na.col = FALSE, rm.empty.col = FALSE, missing = NA, debug = FALSE
+    ignore_case = TRUE, invert_s = TRUE, invert_c = TRUE,
+    rm_na_col = FALSE, rm_empty_col = FALSE, missing = NA, debug = FALSE
   )
 
   # Check return class.
@@ -261,8 +259,8 @@ test_that("trim", {
   # Analyse dataframe.
   res <- trim(
     data = df1, samples = c("pos|neg|ladder"), columns = c("Sample.Name|Allele"), word = FALSE,
-    ignore.case = TRUE, invert.s = TRUE, invert.c = FALSE,
-    rm.na.col = FALSE, rm.empty.col = FALSE, missing = NA, debug = FALSE
+    ignore_case = TRUE, invert_s = TRUE, invert_c = FALSE,
+    rm_na_col = FALSE, rm_empty_col = FALSE, missing = NA, debug = FALSE
   )
 
   # Check return class.
@@ -290,8 +288,8 @@ test_that("trim", {
   # Analyse dataframe.
   res <- trim(
     data = df2, samples = c("c+|c-"), columns = c("NAstr"), word = FALSE,
-    ignore.case = FALSE, invert.s = TRUE, invert.c = TRUE,
-    rm.na.col = TRUE, rm.empty.col = TRUE, missing = NA, debug = FALSE
+    ignore_case = FALSE, invert_s = TRUE, invert_c = TRUE,
+    rm_na_col = TRUE, rm_empty_col = TRUE, missing = NA, debug = FALSE
   )
 
   # Check return class.
@@ -319,8 +317,8 @@ test_that("trim", {
   # Analyse dataframe.
   res <- trim(
     data = df2, samples = c("c+|c-"), columns = c("NAstr"), word = FALSE,
-    ignore.case = TRUE, invert.s = TRUE, invert.c = TRUE,
-    rm.na.col = TRUE, rm.empty.col = TRUE, missing = NA, debug = FALSE
+    ignore_case = TRUE, invert_s = TRUE, invert_c = TRUE,
+    rm_na_col = TRUE, rm_empty_col = TRUE, missing = NA, debug = FALSE
   )
 
   # Check return class.
@@ -347,8 +345,8 @@ test_that("trim", {
   # Analyse dataframe.
   res <- trim(
     data = df2, samples = c("c"), columns = c("NAstr"), word = TRUE,
-    ignore.case = TRUE, invert.s = FALSE, invert.c = TRUE,
-    rm.na.col = FALSE, rm.empty.col = FALSE, missing = "*", debug = FALSE
+    ignore_case = TRUE, invert_s = FALSE, invert_c = TRUE,
+    rm_na_col = FALSE, rm_empty_col = FALSE, missing = "*", debug = FALSE
   )
 
   # Check return class.

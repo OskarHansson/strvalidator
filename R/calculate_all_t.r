@@ -33,13 +33,15 @@
 #'
 #' @param data output from \code{\link{calculateDropout}}.
 #' @param kit character string to define the kit which is required to remove sex markers.
-#' @param p_dropout numeric accepted risk of dropout at the stochastic threshold. Default=0.01.
-#' @param p_conservative numeric accepted risk that the actual probability of
-#' dropout is >p_dropout at the conservative estimate. Default=0.05.
+#' @param p_dropout accepted risk of dropout at the stochastic threshold,
+#'   a number in [0, 1]. Default=0.01.
+#' @param p_conservative accepted risk that the actual probability of dropout
+#'   exceeds \code{p_dropout} at the conservative estimate, a number in [0, 1].
+#'   Default=0.05.
 #' @param rm_sex logical default=TRUE removes sex markers defined for the given \code{kit}.
 #' @param debug logical indicating printing debug information.
 #'
-#' @return TRUE
+#' @return A data frame of stochastic threshold estimates and model statistics.
 #'
 #' @export
 #'
@@ -105,10 +107,10 @@ calculate_all_t <- function(data, kit, p_dropout = 0.01, p_conservative = 0.05, 
   }
 
   # Check numeric arguments.
-  if (!0 <= p_dropout && p_dropout <= 1) {
+  if (!is.finite(p_dropout) || p_dropout < 0 || p_dropout > 1) {
     stop("'p_dropout' must be numeric [0,1].", call. = TRUE)
   }
-  if (!0 <= p_conservative && p_conservative <= 1) {
+  if (!is.finite(p_conservative) || p_conservative < 0 || p_conservative > 1) {
     stop("'p_conservative' must be numeric [0,1].", call. = TRUE)
   }
 

@@ -43,6 +43,7 @@
 #' @param ol_filter Character vector of text patterns used to identify
 #'   off-ladder (OL) alleles based on the \code{Allele} column. Alleles matching
 #'   any of these patterns (via \code{grepl}) are excluded from boxplots.
+#'   The default question mark is interpreted literally.
 #' @param silent Logical. If \code{TRUE}, suppresses printing of the plot.
 #' @param ignore_case Logical. If \code{TRUE}, marker name matching is
 #'   case-insensitive.
@@ -94,6 +95,9 @@ generate_epg <- function(
   # VALIDATION
   # ---------------------------------------------------------------------------
 
+  if (!is.data.frame(data)) {
+    stop("'data' must be a data frame.", call. = FALSE)
+  }
   required_cols <- c("Marker", "Allele")
   if (!all(required_cols %in% names(data))) {
     missing <- required_cols[!required_cols %in% names(data)]
@@ -108,12 +112,14 @@ generate_epg <- function(
   }
 
   # Copy data to avoid overwriting input
-  raw_data <- data
+  raw_data <- as.data.frame(data)
 
   # Height column
   if (!"Height" %in% names(raw_data)) {
     message("'Height' missing. Using default=1000 RFU.")
-    raw_data$Height <- 1000
+    raw_data$Height <- rep(1000, nrow(raw_data))
+  } else if (!is.numeric(raw_data$Height)) {
+    raw_data$Height <- as.numeric(as.character(raw_data$Height))
   }
 
   n0 <- nrow(raw_data)
@@ -121,6 +127,10 @@ generate_epg <- function(
   n1 <- nrow(raw_data)
   if (n0 > n1) {
     message(paste0("Removed ", n0 - n1, " rows where 'Height' was NA or 0."))
+  }
+
+  if (!n1) {
+    stop("No peaks remain for plotting.", call. = FALSE)
   }
 
   # Allele column
@@ -197,25 +207,33 @@ generate_epg <- function(
     raw_data <- add_size(raw_data, kit_size, ignore_case = ignore_case, debug = debug)
   }
 
-  # Remove unknown sizes
+  # Keep peaks with known sizes that meet the analytical threshold.
   raw_data <- raw_data[!is.na(raw_data$Size), ]
+  below <- sum(raw_data$Height < at)
+  if (below > 0) {
+    message(below, " peaks removed below AT = ", at)
+  }
+  raw_data <- raw_data[raw_data$Height >= at, ]
+  if (!nrow(raw_data)) {
+    stop("No peaks remain for plotting.", call. = FALSE)
+  }
 
   # ---------------------------------------------------------------------------
   # BOXPLOT DATA PREPARATION (allele-based, OL excluded)
   # ---------------------------------------------------------------------------
 
   if (boxplot) {
-    is_ol <- grepl(
-      paste(ol_filter, collapse = "|"),
-      raw_data$Allele,
-      ignore.case = TRUE
-    )
+    ol_filter[ol_filter == "?"] <- "[?]"
+    is_ol <- if (length(ol_filter)) {
+      grepl(paste(ol_filter, collapse = "|"), raw_data$Allele, ignore.case = TRUE)
+    } else {
+      rep(FALSE, nrow(raw_data))
+    }
 
-    # Boxplot uses uncollapsed, allele-based data
+    # Boxplots use uncollapsed, allele-based data.
     box_data <- raw_data[!is_ol & !is.na(raw_data$Allele), ]
-
-    if (nrow(box_data) == 0) {
-      warning("Boxplot requested but no non-OL alleles available.")
+    if (!nrow(box_data)) {
+      stop("No called alleles remain for the boxplot.", call. = FALSE)
     }
 
     # Use canonical allele size for boxplot positioning
@@ -225,21 +243,9 @@ generate_epg <- function(
       ignore_case = ignore_case,
       debug       = debug
     )
-  }
-
-  # ---------------------------------------------------------------------------
-  # APPLY AT (analytical threshold)
-  # ---------------------------------------------------------------------------
-
-  below <- sum(raw_data$Height < at)
-  if (below > 0) {
-    message(below, " peaks removed below AT = ", at)
-  }
-
-  raw_data <- raw_data[raw_data$Height >= at, ]
-
-  if (boxplot) {
-    box_data <- box_data[box_data$Height >= at, ]
+    if (!nrow(box_data)) {
+      stop("No called alleles with known sizes remain for the boxplot.", call. = FALSE)
+    }
   }
 
   # ---------------------------------------------------------------------------
@@ -266,20 +272,13 @@ generate_epg <- function(
   # COLLAPSE LOGIC
   # ---------------------------------------------------------------------------
 
-  dt <- data.table::data.table(raw_data)
-
+  peak_keys <- c("Marker", "Dye", "Allele", "Size")
+  peak_data <- raw_data
   if (sum_profiles) {
     message("Summing peak heights across profiles.")
-    peak_data <- dt[, list(Height = sum(.data$Height)),
-      by = list(.data$Marker, .data$Dye, .data$Allele, .data$Size)
-    ]
-  } else {
-    peak_data <- dt
-  }
-
-  # For boxplots, use prepared allele-based data
-  if (boxplot) {
-    box_data <- data.table::data.table(box_data)
+    peak_data <- raw_data |>
+      dplyr::group_by(dplyr::across(dplyr::all_of(peak_keys))) |>
+      dplyr::summarise(Height = sum(.data$Height), .groups = "drop")
   }
 
   # ---------------------------------------------------------------------------
@@ -288,7 +287,7 @@ generate_epg <- function(
 
   height_to_peak <- function(df, width = 1) {
     # Construct triangles: left, top, right
-    df_key <- paste(df$Marker, df$Allele, df$Size, sep = "_")
+    df_key <- seq_len(nrow(df))
 
     left <- data.frame(
       Size = df$Size - width / 2,
@@ -314,20 +313,6 @@ generate_epg <- function(
 
   peaks_poly <- height_to_peak(peak_data)
 
-  if (boxplot && peaks) {
-    mean_data <- box_data[, list(Height = mean(.data$Height)),
-      by = list(.data$Marker, .data$Dye, .data$Allele, .data$Size)
-    ]
-    peaks_mean_poly <- height_to_peak(mean_data)
-
-    if (debug) {
-      message("mean_data:")
-      print(summary(mean_data$Height))
-      message("peaks_mean_poly:")
-      print(summary(peaks_mean_poly$Height))
-    }
-  }
-
   # ---------------------------------------------------------------------------
   # INITIALIZE PLOT
   # ---------------------------------------------------------------------------
@@ -347,8 +332,8 @@ generate_epg <- function(
         alpha = 0.7
       )
   } else {
-    n_per_group <- box_data[, .N, by = list(.data$Marker, .data$Allele)]
-    if (!any(n_per_group$N > 1)) {
+    n_per_group <- dplyr::count(box_data, .data$Marker, .data$Allele)
+    if (!any(n_per_group$n > 1)) {
       warning("Boxplot requested, but no allele has multiple observations; boxes may collapse to lines.")
     }
 
@@ -368,17 +353,16 @@ generate_epg <- function(
 
     # Optional: overlay mean as pseudo peak
     if (peaks) {
-      mean_data <- data.table::data.table(box_data)[
-        , list(Height = mean(.data$Height)),
-        by = list(.data$Marker, .data$Dye, .data$Allele, .data$Size)
-      ]
+      mean_data <- box_data |>
+        dplyr::group_by(dplyr::across(dplyr::all_of(peak_keys))) |>
+        dplyr::summarise(Height = mean(.data$Height), .groups = "drop")
 
       peaks_mean_poly <- height_to_peak(mean_data)
 
       gp <- gp +
         geom_polygon(
           data = peaks_mean_poly,
-          aes(x = .data$Size, y = .data$Height, group = .data$group, 
+          aes(x = .data$Size, y = .data$Height, group = .data$group,
               fill = .data$Dye),
           colour = NA,
           alpha = 0.6
@@ -391,28 +375,18 @@ generate_epg <- function(
   # ---------------------------------------------------------------------------
 
   if (wrap) {
-    marker_dye <- unique(raw_data[, c("Marker", "Dye")])
+    kit_range_dye <- add_color(kit_range, kit = kit, need = "Dye",
+                               ignore_case = ignore_case)
 
-    kit_range_dye <- kit_range
-
-    # Which height source should define the panel scale?
+    # Per-dye maximum height (facet-local).
     height_source <- if (sum_profiles) peak_data else raw_data
-    height_source <- data.table::as.data.table(height_source)
-
-    # Per-dye maximum height (facet-local)
-    y_by_dye <- height_source[
-      , list(y_top = max(.data$Height, na.rm = TRUE)),
-      by = .data$Dye
-    ]
+    y_by_dye <- height_source |>
+      dplyr::group_by(.data$Dye) |>
+      dplyr::summarise(y_top = max(.data$Height, na.rm = TRUE), .groups = "drop")
     y_by_dye$y_top[!is.finite(y_by_dye$y_top)] <- 0
 
     # Merge panel heights into range table
-    kit_range_dye <- merge(
-      kit_range_dye,
-      y_by_dye,
-      by = "Dye",
-      all.x = TRUE
-    )
+    kit_range_dye <- dplyr::left_join(kit_range_dye, y_by_dye, by = "Dye")
 
     # Global fallback (if a dye has no peaks)
     global_y_top <- max(height_source$Height, na.rm = TRUE)
@@ -526,9 +500,12 @@ generate_epg <- function(
     
     dye_map <- setNames(dye_colors$color, dye_colors$Dye)
 
-    gp <- gp +
-      scale_fill_manual(values = dye_map, drop = FALSE) +
-      scale_colour_manual(values = dye_map, drop = FALSE)
+    if (!boxplot || peaks) {
+      gp <- gp + scale_fill_manual(values = dye_map, drop = FALSE)
+    }
+    if (boxplot) {
+      gp <- gp + scale_colour_manual(values = dye_map, drop = FALSE)
+    }
   } else {
     message("No 'R.Color' column found in data; using ggplot default dye colors.")
   }

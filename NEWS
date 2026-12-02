@@ -1,3 +1,21 @@
+Version 2.5.0.9008
+------------------------------------------------------------------------------
+* Reject invalid stochastic-threshold probabilities before fitting the model.
+  Return NA when no value in the observed range meets the conservative risk
+  criterion.
+* Update regression tests to use current testthat and STR-validator APIs.
+  Check expected input coercion and account for known benchmark diagnostics.
+
+Version 2.5.0.9007
+------------------------------------------------------------------------------
+* Fixed electropherogram peak aggregation and boxplots, including off-ladder
+  filtering and the handling of missing peaks.
+* Corrected mixture calculations so missing allele calls stay paired with
+  their peak heights and do not contribute to mixture ratios or drop-in counts.
+* Updated regression tests for the supported sizing, profile filtering,
+  trimming, and plotting interfaces. Summary-statistics comparisons account
+  for the precision of their reference values.
+
 Version 2.5.0.9006
 ------------------------------------------------------------------------------
 * Fixed analytical threshold calculations when some samples lack observations
