@@ -21,6 +21,19 @@
   args
 }
 
+# These entry points kept their names when dotted arguments were renamed.
+apply_legacy_arguments <- function(args, call, supported, envir) {
+  legacy_names <- gsub("_", ".", supported, fixed = TRUE)
+  if (is.null(names(args)) || any(!names(args) %in% legacy_names)) {
+    stop("Unused arguments. See the help for supported argument names.", call. = FALSE)
+  }
+  names(args) <- supported[match(names(args), legacy_names)]
+  if (anyDuplicated(names(args)) || any(names(args) %in% names(call))) {
+    stop("An argument was supplied more than once.", call. = FALSE)
+  }
+  list2env(args, envir = envir)
+}
+
 # Forward the original argument expressions so dataset names survive in match.call().
 forward_legacy_call <- function(target, call, envir) {
   args <- .remap_legacy_args(as.list(call$...))
@@ -85,6 +98,7 @@ addOrder <- function(...) {
 }
 
 #' @rdname add_size
+#' @export
 #' @usage NULL
 #' @keywords internal
 #'
@@ -93,7 +107,8 @@ addOrder <- function(...) {
 #' for `ignore_case`. Its former `bins` argument is ignored.
 addSize <- function(...) {
   .Deprecated("add_size", package = "strvalidator")
-  args <- .remap_legacy_args(as.list(match.call(expand.dots = FALSE)$...))
+  legacy_signature <- function(data, kit, bins, ignore.case, debug, ...) NULL
+  args <- match_legacy_arguments(legacy_signature, sys.call(), parent.frame())
   if ("bins" %in% names(args)) {
     message("Argument 'bins' is deprecated and ignored. Allele-specific sizes from 'kit' are always used when available.")
     args$bins <- NULL
@@ -191,8 +206,9 @@ calculateCapillary <- function(...) {
 #' **Deprecated.** Use [calculate_concordance()] instead.
 calculateConcordance <- function(...) {
   .Deprecated("calculate_concordance", package = "strvalidator")
-  call <- match.call(expand.dots = FALSE)
-  forward_legacy_call("calculate_concordance", call, parent.frame())
+  args <- .remap_legacy_args(as.list(match.call(expand.dots = FALSE)$...))
+  if ("delimeter" %in% names(args)) names(args)[names(args) == "delimeter"] <- "delimiter"
+  eval_legacy_call("calculate_concordance", args, parent.frame())
 }
 
 #' @rdname calculate_copies
@@ -256,11 +272,12 @@ calculateHeight <- function(...) {
 #' **Deprecated.** Use [calculate_mixture()] instead.
 calculateMixture <- function(...) {
   .Deprecated("calculate_mixture", package = "strvalidator")
-  args <- .remap_legacy_args(as.list(match.call(expand.dots = FALSE)$...))
+  legacy_signature <- function(data, ref1, ref2, ol.rm, ignore.dropout, debug, ...) NULL
+  args <- match_legacy_arguments(legacy_signature, sys.call(), parent.frame())
   if (all(c("ref1", "ref2") %in% names(args))) {
-    refs <- list(legacy_mixture_references, args$ref1, args$ref2)
-    fallback <- args[intersect("ref_profiles_df", names(args))]
-    args$ref_profiles_df <- as.call(c(refs, fallback))
+    args$ref_profiles_df <- as.call(list(quote(rbind), args$ref1, args$ref2))
+  } else if ("ref1" %in% names(args) && !"ref_profiles_df" %in% names(args)) {
+    args$ref_profiles_df <- args$ref1
   }
   args$ref1 <- NULL
   args$ref2 <- NULL
@@ -274,11 +291,12 @@ calculateMixture <- function(...) {
   eval_legacy_call("calculate_mixture", args, parent.frame())
 }
 
-legacy_mixture_references <- function(ref1, ref2, ref_profiles_df) {
-  if (!is.null(ref1) && !is.null(ref2)) {
-    return(rbind(ref1, ref2))
-  }
-  ref_profiles_df
+match_legacy_arguments <- function(signature, call, envir) {
+  matched <- match.call(signature, call, expand.dots = FALSE, envir = envir)
+  args <- as.list(matched)[-1L]
+  dots <- as.list(args$...)
+  args$... <- NULL
+  .remap_legacy_args(c(args, dots))
 }
 
 #' @rdname calculate_lb
@@ -554,8 +572,9 @@ getDb <- function(...) {
 #' **Deprecated.** Use [get_kit()] instead.
 getKit <- function(...) {
   .Deprecated("get_kit", package = "strvalidator")
-  args <- .remap_legacy_args(list(...))
-  do.call(get_kit, args)
+  args <- .remap_legacy_args(as.list(match.call(expand.dots = FALSE)$...))
+  if ("_kit_info" %in% names(args)) names(args)[names(args) == "_kit_info"] <- "kit_info"
+  eval_legacy_call("get_kit", args, parent.frame())
 }
 
 #' @rdname get_setting

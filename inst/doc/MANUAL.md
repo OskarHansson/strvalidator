@@ -60,7 +60,7 @@ The **Workspace** tab holds the current project's datasets and plots.
 | **Rename**, **Delete** | Change the selected object's name or remove it from the workspace. |
 | **Load objects from R workspace** | Create or load a data frame in the R console, click **Refresh** in this group and choose the object from its dropdown. |
 
-**Save As** writes a data-only `.strv.json` project with a description and typed tables. It preserves allele strings, missing values and STR-validator kit and audit trail attributes. Supported tibbles and data tables reopen as plain data frames. The project file limit is 64 MiB. GUI preferences and save paths are session state. Use **Export** to retain rendered plots. The save dialog asks before omitting unsupported workspace objects. Edit the description of an existing data-only project in **Projects → Description** and click **Save** there.
+**Save As** writes a data-only `.strv.json` project with a description and typed tables. It preserves allele strings, missing values and STR-validator kit and audit trail attributes. Supported tibbles and data tables reopen as plain data frames. Projects are limited to 64 MiB and approximately two million JSON values, including table metadata. GUI preferences and save paths are session state. Use **Export** to retain rendered plots. The save dialog asks before omitting unsupported workspace objects. Edit the description of an existing data-only project in **Projects → Description** and click **Save** there.
 
 To convert a trusted legacy `.RData` or `.rda` project, choose **Open**, confirm the trust prompt, then choose **Save As** for the new copy. Selecting a legacy file in **Projects** displays a conversion message about its description.
 

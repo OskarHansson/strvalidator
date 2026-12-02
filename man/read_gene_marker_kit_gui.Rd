@@ -13,24 +13,26 @@ read_gene_marker_kit_gui(
 )
 }
 \arguments{
-\item{env}{environment in which to search for data frames.}
+\item{env}{environment in which to save the imported data.}
 
-\item{savegui}{logical indicating if GUI settings should be saved in
-the environment.}
+\item{savegui}{logical indicating if GUI settings should be saved in the environment.}
 
-\item{debug}{logical indicating printing debug information.}
+\item{debug}{logical; if `TRUE`, print debug information to the console.}
 
-\item{parent}{widget to get focus when finished.}
+\item{parent}{optional GUI widget to receive focus when finished.}
+
+\item{callback}{optional function to receive the imported kit data.}
 }
 \value{
-data.frame
+A data frame containing kit information if run interactively.
+Invisibly returns `NULL` when using a callback or after saving to the environment.
 }
 \description{
-Read GeneMarker kit definition file.
+Launch a GUI to import kit definitions from GeneMarker XML files.
 }
 \details{
-Select the kit definition XML-file using the file picker.
-The unique Panel Names will appear in the drop-down menu.
-Select the panel to import.
-Kit information for the selected panel will be extracted.
+The user selects a GeneMarker kit definition XML file using a file picker.
+Unique panel names are extracted and shown in a drop-down menu. After selecting
+a panel, kit information for the selected panel is imported and either returned,
+saved in the current environment, or passed to a callback function.
 }

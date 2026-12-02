@@ -1,7 +1,7 @@
 #' @title Get Language Strings
 #'
 #' @description
-#' Returns language-specific strings for a given GUI or key from the package'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s'
+#' Returns language-specific strings for a given GUI or key from the package
 #' localization files.
 #'
 #' @details
@@ -20,8 +20,7 @@
 #' @return A `data.table` or character vector containing the requested strings,
 #' or `NULL` if the file or scope was not found.
 #'
-#' @importFrom data.table fread setkey
-#' @importFrom utils read.table
+#' @importFrom data.table fread
 #'
 #' @aliases getStrings
 #' @export
@@ -29,49 +28,46 @@
 get_strings <- function(language = NA, gui = NA, key = NA,
                         encoding = NA, about = FALSE, debug = FALSE) {
   if (is.na(language)) {
-    language <- get_setting("language")
+    language <- getOption("strvalidator.language")
+    if (is.null(language) || identical(language, "en")) {
+      language <- get_setting("language")
+    }
   }
 
   if (is.na(encoding)) {
     encoding <- get_setting("encoding")
   }
 
-  scope <- NULL
-  value <- NULL
-
-  file_sep <- .Platform$file.sep
   language_file <- paste0(language, ".txt")
   about_file <- paste0(language, "_about.txt")
-  sub_folder <- paste("extdata", "languages", sep = file_sep)
-
-  package_path <- path.package("strvalidator", quiet = FALSE)
 
   if (about) {
-    about_file_path <- file.path(package_path, sub_folder, about_file)
+    about_file_path <- system.file("extdata", "languages", about_file, package = "strvalidator")
 
-    if (file.exists(about_file_path)) {
+    if (nzchar(about_file_path)) {
       result <- readLines(con = about_file_path, encoding = encoding)
 
       if (!is.null(result)) {
         result <- gsub("\\n", "\n", result, fixed = TRUE)
       }
     } else {
-      message("File ", about_file_path, " not found. Returning NULL.")
+      message("Language file ", about_file, " not found. Returning NULL.")
       result <- NULL
     }
   } else {
-    lang_file_path <- file.path(package_path, sub_folder, language_file)
+    lang_file_path <- system.file("extdata", "languages", language_file, package = "strvalidator")
 
-    if (file.exists(lang_file_path)) {
-      dt_all <- fread(file = lang_file_path, sep = "\t", 
+    if (nzchar(lang_file_path)) {
+      result <- fread(file = lang_file_path, sep = "\t",
                       header = "auto", 
                       encoding = encoding, quote = "")
-      setkey(dt_all, "key")
-      result <- dt_all
 
       if (!is.na(gui)) {
         if (isTRUE(debug)) message("Get language strings for gui = ", gui)
-        result <- result[scope == gui, ]
+        scope_id <- .to_snake_arg_name(gui)
+        result <- result[which(.to_snake_arg_name(result$scope) == scope_id), ]
+        # Prefer the exact scope when a file defines both spellings.
+        result <- result[order(result$scope != gui), ]
 
         if (nrow(result) == 0) {
           if (isTRUE(debug)) message("No rows found for gui = ", 
@@ -80,16 +76,18 @@ get_strings <- function(language = NA, gui = NA, key = NA,
         }
       }
 
-      if (!is.null(result) && !is.na(gui) && !is.na(key)) {
-        if (isTRUE(debug)) message("Get language strings for key = ", key)
-        result <- result[key]$value
-      }
-
       if (!is.null(result)) {
-        result[, value := gsub("\\n", "\n", value, fixed = TRUE)]
+        values <- gsub("\\n", "\n", result$value, fixed = TRUE)
+        keys <- toupper(.to_snake_arg_name(trimws(result$key)))
+        if (!is.na(gui) && !is.na(key)) {
+          if (isTRUE(debug)) message("Get language strings for key = ", key)
+          return(invisible(values[match(toupper(.to_snake_arg_name(trimws(key))), keys)]))
+        }
+        result$value <- values
+        if (!is.na(gui)) data.table::setattr(result$value, "names", keys)
       }
     } else {
-      message("File ", lang_file_path, " not found. Returning NULL.")
+      message("Language file ", language_file, " not found. Returning NULL.")
       result <- NULL
     }
   }
@@ -156,15 +154,12 @@ update_strings_with_language_file <- function(default_strings,
 #' @export
 #'
 get_gui_scope <- function(default = "default") {
-  gui_name <- tryCatch(
-    as.character(sys.call()[[1]]),
-    error = function(e) NA
-  )
-  
-  if (is.na(gui_name) || gui_name == "") {
-    gui_name <- default
+  caller <- sys.call(sys.parent())
+  if (is.null(caller)) return(default)
+  name <- caller[[1L]]
+  if (is.call(name) && is.symbol(name[[1L]]) && as.character(name[[1L]]) %in% c("::", ":::")) {
+    name <- name[[3L]]
   }
-  
-  return(gui_name)
+  if (is.symbol(name)) as.character(name) else default
 }
 

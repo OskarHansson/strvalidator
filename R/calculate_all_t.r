@@ -122,7 +122,7 @@ calculate_all_t <- function(data, kit, p_dropout = 0.01, p_conservative = 0.05, 
     message(paste(nrow(data), " rows.", sep = ""))
 
     # Remove homozygous loci
-    if (any(data$Heterozygous == 1, na.rm = TRUE)) {
+    if (any(data$Heterozygous == 0, na.rm = TRUE)) {
       n0 <- nrow(data)
       data <- data[is.na(data$Heterozygous) | data$Heterozygous == 1, ]
       n1 <- nrow(data)

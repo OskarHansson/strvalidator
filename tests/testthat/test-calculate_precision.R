@@ -5,6 +5,21 @@ sizing_peaks <- function(run, cap, allele, size, sample_type = "Sample") {
   )
 }
 
+test_that("zero and negative fragment sizes make planned wells unusable", {
+  peaks <- sizing_peaks("I1", 1:3, "9.3", c(0, -100, 100))
+  plan <- peaks[c("Run.Name", "Cap")]
+  profile <- unique(peaks[c("Marker", "Allele")])
+  expect_warning(
+    result <- calculate_precision(peaks, plate_plan = plan, expected_profile = profile),
+    "unusable measurements"
+  )
+  expect_false(result$within$Obs.Complete)
+  expect_equal(result$within$N.Invalid.Size.Caps, 2L)
+  expect_equal(result$within$N.Usable.Alleles, 1L)
+  expect_equal(result$within$Mean.Size, 100)
+  expect_identical(result$within$SD, NA_real_)
+})
+
 test_that("a plate plan keeps absent wells, alleles and whole injections visible", {
   plan <- expand.grid(Run.Name = c("I1", "I2", "I3"), Cap = 1:3)
   ladder <- plan$Cap == c(3, 2, 1)[match(plan$Run.Name, c("I1", "I2", "I3"))]

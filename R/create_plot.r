@@ -2,7 +2,7 @@
 #'
 #' Builds an interactive scatter, bar, or heatmap plot using \pkg{plotly},
 #' with optional faceting or wrapping by columns such as \code{Dye} and/or
-#' \code{Marker}. Supports multiple color schemes, optional log scales, and 
+#' \code{Marker}. Supports multiple color schemes, optional log scales, and
 #' saving to HTML.
 #'
 #' @param data A data frame containing the variables to plot.
@@ -15,9 +15,9 @@
 #' per \code{Dye}.
 #' @param facet_by_marker Logical; if \code{TRUE}, create separate panels
 #' per \code{Marker}.
-#' @param color_scheme Character; one of \code{"Viridis"}, \code{"Cividis"}, 
+#' @param color_scheme Character; one of \code{"Viridis"}, \code{"Cividis"},
 #' \code{"GrayScale"}, or \code{"Plasma"}.
-#' @param empty_facets Logical; if \code{TRUE}, show empty panels where 
+#' @param empty_facets Logical; if \code{TRUE}, show empty panels where
 #' combinations are missing.
 #' @param x_title,y_title Optional axis titles. Defaults to variable names.
 #' @param log_x,log_y Logical; apply log10 scaling to respective axes.

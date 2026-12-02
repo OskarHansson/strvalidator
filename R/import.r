@@ -40,6 +40,8 @@
 #' @param slim_na logical indicating if rows without data should remain.
 #' @param na_strings character vector with strings to be replaced by NA.
 #' @param debug logical indicating printing debug information.
+#' @param ... Compatibility arguments with the previous dotted names, such as
+#'   \code{import.file} and \code{na.strings}.
 #'
 #'
 #' @return data.frame with imported result.
@@ -63,7 +65,14 @@ import <- function(folder = TRUE, extension = "txt",
                    trim_invert = FALSE,
                    auto_slim = FALSE, slim_na = TRUE,
                    na_strings = c("NA", ""),
-                   debug = FALSE) {
+                   debug = FALSE, ...) {
+  if (...length()) {
+    apply_legacy_arguments(list(...), match.call(expand.dots = FALSE),
+      c("import_file", "folder_name", "file_name", "time_stamp", "ignore_case",
+        "auto_trim", "trim_samples", "trim_invert", "auto_slim", "slim_na", "na_strings"),
+      environment()
+    )
+  }
   if (debug) {
     print(paste("IN:", match.call()[[1]]))
   }
@@ -92,8 +101,8 @@ import <- function(folder = TRUE, extension = "txt",
   # Check data ----------------------------------------------------------------
 
   # Check data.
-  if (is.na(import_file) && is.na(folder_name)) {
-    stop("Either 'import_file' or 'folder_name' must be provided")
+  if ((!folder || is.na(folder_name)) && (!length(import_file) || anyNA(import_file))) {
+    stop("Provide 'import_file' for file import or 'folder_name' for folder import.")
   }
 
   # Import --------------------------------------------------------------------
@@ -147,7 +156,7 @@ import <- function(folder = TRUE, extension = "txt",
   }
 
   # Check if files are specified.
-  if (any(length(import_file) > 0, !is.na(import_file))) {
+  if (length(import_file)) {
     # Autotrim message (function inside loop).
     if (auto_trim) {
       message(paste(
@@ -173,13 +182,14 @@ import <- function(folder = TRUE, extension = "txt",
       tmpdf <- read.table(import_file[f],
         header = TRUE,
         sep = separator, fill = TRUE,
+        comment.char = "",
         na.strings = na_strings,
         colClasses = "character",
         stringsAsFactors = FALSE
       )
 
       # Autotrim datset (message before loop).
-      if (auto_trim) {
+      if (auto_trim && nrow(tmpdf)) {
         tmpdf <- trim(
           data = tmpdf, samples = trim_samples,
           invert_s = trim_invert, debug = debug
@@ -195,14 +205,14 @@ import <- function(folder = TRUE, extension = "txt",
       # Check if file path should be saved.
       if (file_name) {
         # Add column and save file name.
-        tmpdf$File.Name <- basename(import_file[f])
+        tmpdf$File.Name <- rep(basename(import_file[f]), nrow(tmpdf))
       }
 
       # Check if time stamp should be saved.
       if (time_stamp) {
         # Add column and save file name.
         tmptime <- file.info(import_file[f])
-        tmpdf$File.Time <- as.character(tmptime$mtime)
+        tmpdf$File.Time <- rep(as.character(tmptime$mtime), nrow(tmpdf))
       }
 
       # Check if multiple files.

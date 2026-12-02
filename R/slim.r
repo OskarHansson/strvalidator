@@ -22,6 +22,7 @@
 #' @param stack vector of strings with column names to slim.
 #' @param keep_na logical, keep a row even if no data.
 #' @param debug logical indicating printing debug information.
+#' @param ... Accepts the previous dotted name \code{keep.na}.
 #'
 #' @return data.frame
 #'
@@ -32,7 +33,10 @@
 
 
 slim <- function(data, fix = NULL, stack = NULL,
-                 keep_na = TRUE, debug = FALSE) {
+                 keep_na = TRUE, debug = FALSE, ...) {
+  if (...length()) {
+    apply_legacy_arguments(list(...), match.call(expand.dots = FALSE), "keep_na", environment())
+  }
   if (debug) {
     print(paste("IN:", match.call()[[1]]))
     print("data")
@@ -114,7 +118,7 @@ slim <- function(data, fix = NULL, stack = NULL,
       listRep <- vector()
       for (c in seq(along = slimCols)) {
         # Get columns for current stack key.
-        matrixStack <- data[, slimCols[[c]]]
+        matrixStack <- data[, slimCols[[c]], drop = FALSE]
         
         # Count number of values.
         values <- rowSums(!is.na(matrixStack))
@@ -128,9 +132,7 @@ slim <- function(data, fix = NULL, stack = NULL,
           
           # Create a boolean vector with values to keep.
           bolVec <- rep(c(TRUE, FALSE), nrow(data))
-          bolTimes <- vector()
-          bolTimes[seq(from = 1, to = length(values) * 2, by = 2)] <- values
-          bolTimes[seq(from = 2, to = length(values) * 2, by = 2)] <- nbCol - values
+          bolTimes <- as.vector(rbind(values, nbCol - values))
           keep <- rep(bolVec, times = bolTimes)
           
           # Extract values to keep.

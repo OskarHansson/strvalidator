@@ -26,6 +26,7 @@
 #' @param res integer specifying the resolution of the image.
 #' @param overwrite logical, TRUE if existing files should be overwritten.
 #' @param debug logical indicating printing debug information.
+#' @param ... Accepts the previous dotted name \code{use.object.name}.
 #'
 #' @return NA if all objects were exported OR,
 #' data.frame with columns 'Object', 'Name', and 'New.Name' with objects
@@ -42,7 +43,10 @@ export <- function(object, name = NA, use_object_name = is.na(name),
                    env = parent.frame(), path = NA,
                    ext = "auto", delim = "\t",
                    width = 3000, height = 2000, res = 250,
-                   overwrite = FALSE, debug = FALSE) {
+                   overwrite = FALSE, debug = FALSE, ...) {
+  if (...length()) {
+    apply_legacy_arguments(list(...), match.call(expand.dots = FALSE), "use_object_name", environment())
+  }
   if (debug) {
     print(paste("IN:", match.call()[[1]]))
     print("object")

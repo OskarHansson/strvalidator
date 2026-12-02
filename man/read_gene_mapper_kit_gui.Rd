@@ -13,21 +13,54 @@ read_gene_mapper_kit_gui(
 )
 }
 \arguments{
-\item{env}{environment in which to search for data frames.}
+\item{env}{Environment in which GUI settings are stored (default:
+\code{globalenv()}).}
 
-\item{savegui}{logical indicating if GUI settings should be
-saved in the environment.}
+\item{savegui}{Logical indicating if GUI settings should be saved between
+sessions.}
 
-\item{debug}{logical indicating printing debug information.}
+\item{debug}{Logical indicating whether to print detailed diagnostic
+messages.}
 
-\item{parent}{widget to get focus when finished.}
+\item{parent}{Optional parent window to assign focus after closing.}
+
+\item{callback}{Optional function to receive the imported data instead of
+returning it directly. The callback will be called as \code{callback(data)}.}
 }
 \value{
-data.frame
+If \code{callback} is \code{NULL}, returns a \code{data.frame} containing
+the parsed GeneMapper kit definition. Otherwise, returns
+\code{invisible(NULL)} after passing the data to the callback function.
 }
 \description{
-Import GeneMapper kit definition files through a graphical user interface.
+Launch a graphical user interface (GUI) for importing GeneMapper kit
+definition files (\code{.bins} and \code{.panels}) and previewing panel data.
 }
 \details{
-Select the kit bins and panels file using the file picker.
+This interactive interface allows users to browse and select GeneMapper
+kit files from disk, automatically read them via
+\code{\link{read_gene_mapper_kit}}, and optionally filter or return data
+for a specific panel. The GUI validates file selection and provides feedback
+if any file is invalid or contains no data.
+
+When both valid bins and panels files are selected, the available panels
+are listed in a dropdown for inspection. The "Import Kit" button becomes
+enabled once valid files are loaded. Data are returned either directly or
+via a callback function, depending on the context.
+}
+\examples{
+\dontrun{
+# Launch the GeneMapper Kit Import GUI
+read_gene_mapper_kit_gui(debug = TRUE)
+
+# Launch with callback
+read_gene_mapper_kit_gui(callback = function(data) {
+  print(head(data))
+})
+}
+
+}
+\seealso{
+\code{\link{read_gene_mapper_kit}} for reading kits programmatically,
+\code{\link{combine_bins_and_panels}} for merging bins and panels data.
 }

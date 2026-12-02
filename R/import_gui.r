@@ -445,7 +445,7 @@ import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pare
       enabled(import_btn) <- FALSE
 
       # Call function.
-      datanew <- import(
+      datanew <- tryCatch(import(
         folder = folder_opt_val,
         extension = extension_val,
         suffix = suffix_val,
@@ -463,16 +463,22 @@ import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pare
         slim_na = slim_fix_val,
         na_strings = val_na,
         debug = debug
-      )
+      ), error = function(error) {
+        gmessage(conditionMessage(error), title = strings$STR_MSG_TITLE_ERROR,
+          icon = "error", parent = w)
+        NULL
+      })
 
-      if (length(datanew) == 0) {
+      if (is.null(datanew) || nrow(datanew) == 0L) {
         # Show warning.
-        gmessage(
-          msg = strings$STR_MSG_DATASET,
-          title = strings$STR_MSG_TITLE_ERROR,
-          icon = "error",
-          parent = w
-        )
+        if (!is.null(datanew)) {
+          gmessage(
+            msg = strings$STR_MSG_DATASET,
+            title = strings$STR_MSG_TITLE_ERROR,
+            icon = "error",
+            parent = w
+          )
+        }
 
         # Change button.
         blockHandlers(import_btn)

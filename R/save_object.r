@@ -19,6 +19,7 @@
 #' @param debug logical indicating printing debug information.
 #'
 #' @keywords internal
+#' @export
 #'
 #' @return logical TRUE if object was saved FALSE if not.
 #'

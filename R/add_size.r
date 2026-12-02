@@ -21,6 +21,9 @@
 #'   \item If no neighbors exist but `Offset` and `Repeat` are available,
 #'         an \strong{offset-based} estimate is used.
 #' }
+#' A microvariant suffix is a count of bases past the complete repeat.
+#' A repeat length is required to estimate a size for a microvariant missing
+#' from the kit. Exact sizes still work without a repeat length.
 #' A message is printed whenever interpolation, extrapolation, or
 #' offset-based fallback is used.
 #'
@@ -50,6 +53,7 @@
 #'   unresolved alleles removed.
 #'
 #' @aliases addSize
+#' @md
 #' @export
 #'
 #' @importFrom utils str head
@@ -100,7 +104,7 @@ add_size <- function(data,
   }
   
   # Prepare Size column.
-  data$Size <- NA_real_
+  data$Size <- rep(NA_real_, nrow(data))
   
   # Split kit by marker for faster lookup.
   kit_by_marker <- split(kit, kit$Marker)
@@ -149,13 +153,14 @@ add_size <- function(data,
     if (has_offset && any(!is.na(km$Offset))) {
       offset_val <- unique(km$Offset[!is.na(km$Offset)])[1L]
     }
+    if (!is.finite(repeat_len) || repeat_len <= 0) repeat_len <- NA_real_
     
     known_alleles <- km$Allele
     known_sizes   <- km$Size
     
-    # Numeric alleles in kit (for interpolation/extrapolation).
-    known_numeric <- suppressWarnings(as.numeric(known_alleles))
-    valid_numeric_idx    <- which(!is.na(known_numeric))
+    # Work in base pairs when the repeat length is known.
+    known_numeric <- sizing_allele_position(known_alleles, repeat_len)
+    valid_numeric_idx    <- which(is.finite(known_numeric) & is.finite(known_sizes))
     known_numeric_vals   <- known_numeric[valid_numeric_idx]
     known_numeric_sizes  <- known_sizes[valid_numeric_idx]
     
@@ -164,17 +169,17 @@ add_size <- function(data,
       allele <- data$Allele[idx]
       
       # 1. Exact match in kit -------------------------------------------------
-      kit_match <- km[km$Allele == allele, , drop = FALSE]
-      if (nrow(kit_match) > 0) {
-        data$Size[idx] <- kit_match$Size[1L]
+      exact_match <- which(known_alleles == allele & is.finite(known_sizes))
+      if (length(exact_match)) {
+        data$Size[idx] <- known_sizes[exact_match[1L]]
         next
       }
       
       # 2. Non-numeric alleles not in kit ------------------------------------
-      allele_num <- suppressWarnings(as.numeric(allele))
-      if (is.na(allele_num)) {
-        message("Non-numeric allele '", allele, "' for marker '", m,
-                "' not found in kit and has no size. Removing.")
+      allele_num <- sizing_allele_position(allele, repeat_len)
+      if (!is.finite(allele_num)) {
+        message("No size or usable repeat information for allele '", allele,
+                "' at marker '", m, "'. Removing.")
         data$Size[idx] <- NA_real_
         next
       }
@@ -185,26 +190,29 @@ add_size <- function(data,
         
         # 3A. Interpolate between neighbors (no need for repeat_len).
         if (neigh$has_lower && neigh$has_upper) {
-          size_low  <- known_numeric_sizes[known_numeric_vals == neigh$lower][1L]
-          size_high <- known_numeric_sizes[known_numeric_vals == neigh$upper][1L]
+          low <- match(neigh$lower, known_numeric_vals)
+          high <- match(neigh$upper, known_numeric_vals)
+          size_low <- known_numeric_sizes[low]
+          size_high <- known_numeric_sizes[high]
           
           fraction <- (allele_num - neigh$lower) / (neigh$upper - neigh$lower)
           est <- size_low + fraction * (size_high - size_low)
           
           data$Size[idx] <- est
           message("Interpolated size for marker '", m, "', allele ", allele,
-                  " between ", neigh$lower, " and ", neigh$upper, ".")
+                  " between ", known_alleles[valid_numeric_idx[low]], " and ",
+                  known_alleles[valid_numeric_idx[high]], ".")
           next
         }
         
         # 3B. Extrapolate upwards from the largest known numeric allele.
         if (neigh$has_lower && !neigh$has_upper && !is.na(repeat_len)) {
           size_low <- known_numeric_sizes[known_numeric_vals == neigh$lower][1L]
-          est <- size_low + (allele_num - neigh$lower) * repeat_len
+          est <- size_low + allele_num - neigh$lower
           
           data$Size[idx] <- est
           message("Extrapolated upward for marker '", m, "', allele ", allele,
-                  " from nearest known allele ", neigh$lower,
+                  " from nearest known allele ", known_alleles[valid_numeric_idx[match(neigh$lower, known_numeric_vals)]],
                   " using repeat length ", repeat_len, ".")
           next
         }
@@ -212,11 +220,11 @@ add_size <- function(data,
         # 3C. Extrapolate downwards from the smallest known numeric allele.
         if (!neigh$has_lower && neigh$has_upper && !is.na(repeat_len)) {
           size_high <- known_numeric_sizes[known_numeric_vals == neigh$upper][1L]
-          est <- size_high - (neigh$upper - allele_num) * repeat_len
+          est <- size_high - (neigh$upper - allele_num)
           
           data$Size[idx] <- est
           message("Extrapolated downward for marker '", m, "', allele ", allele,
-                  " from nearest known allele ", neigh$upper,
+                  " from nearest known allele ", known_alleles[valid_numeric_idx[match(neigh$upper, known_numeric_vals)]],
                   " using repeat length ", repeat_len, ".")
           next
         }
@@ -224,7 +232,7 @@ add_size <- function(data,
       
       # 4. Final fallback: Offset + repeat (if available) --------------------
       if (!is.na(offset_val) && !is.na(repeat_len)) {
-        est <- offset_val + allele_num * repeat_len
+        est <- offset_val + allele_num
         data$Size[idx] <- est
         message("Offset-based size estimation used for marker '", m,
                 "', allele ", allele, " (no neighbors available).")
@@ -254,4 +262,21 @@ add_size <- function(data,
   data <- audit_trail(obj = data, f_call = match.call(), package = "strvalidator")
   
   return(data)
+}
+
+# The part after the dot is a base-pair count, including when it has two digits.
+sizing_allele_position <- function(allele, repeat_length) {
+  label <- trimws(as.character(allele))
+  valid <- grepl("^[0-9]+([.][0-9]+)?$", label)
+  whole <- suppressWarnings(as.numeric(sub("[.].*$", "", label)))
+  has_offset <- grepl("[.]", label)
+  if (is.na(repeat_length)) {
+    whole[!valid | has_offset] <- NA_real_
+    return(whole)
+  }
+  offset <- numeric(length(label))
+  offset[has_offset] <- suppressWarnings(as.numeric(sub("^[^.]*[.]", "", label[has_offset])))
+  position <- whole * repeat_length + offset
+  position[!valid | offset >= repeat_length] <- NA_real_
+  position
 }

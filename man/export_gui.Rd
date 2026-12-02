@@ -5,7 +5,7 @@
 \title{Export}
 \usage{
 export_gui(
-  obj = listObjects(env = env, obj.class = c("data.frame", "ggplot")),
+  obj = list_objects(env = env, obj_class = c("data.frame", "ggplot")),
   env = parent.frame(),
   savegui = NULL,
   debug = FALSE,

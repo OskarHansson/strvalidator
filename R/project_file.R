@@ -242,7 +242,9 @@ read_project_document <- function(path) {
   # Bound parser nesting and the number of containers before parsing the JSON.
   without_strings <- gsub(R"("(?:[^"\\]++|\\.)*+")", "", json, perl = TRUE, useBytes = TRUE)
   tokens <- gsub("[^][{},]", "", without_strings, perl = TRUE, useBytes = TRUE)
-  require_project_field(nchar(tokens, type = "bytes") <= project_value_limit, "project value count")
+  if (nchar(tokens, type = "bytes") > project_value_limit) {
+    stop("Project exceeds the JSON value limit. Split large tables across projects.", call. = FALSE)
+  }
   containers <- gsub(",", "", tokens, fixed = TRUE, useBytes = TRUE)
   require_project_field(nchar(containers, type = "bytes") <= 100000L, "JSON structure")
   depth <- cumsum(ifelse(utf8ToInt(containers) %in% c(91L, 123L), 1L, -1L))
@@ -338,9 +340,17 @@ import_workspace_project <- function(path, workspace, add, confirm_legacy, confi
     if (length(collisions) && !isTRUE(confirm_replace(collisions))) {
       return(NULL)
     }
-  } else {
-    current_names <- current_names[startsWith(current_names, ".strvalidator_")]
+    if ((environmentIsLocked(workspace) && length(setdiff(names(incoming$objects), current_names))) ||
+      any(vapply(collisions, function(name) {
+        bindingIsLocked(name, workspace) || bindingIsActive(name, workspace)
+      }, logical(1)))) {
+      stop("Cannot add the project to this workspace because its bindings are protected.", call. = FALSE)
+    }
+    # Keep the workspace shared with any dialogs that are already open.
+    list2env(incoming$objects, envir = workspace)
+    return(list(workspace = workspace, description = incoming$description))
   }
+  current_names <- current_names[startsWith(current_names, ".strvalidator_")]
   staged <- list2env(mget(current_names, workspace, inherits = FALSE), parent = emptyenv())
   list2env(incoming$objects, envir = staged)
   list(workspace = staged, description = incoming$description)

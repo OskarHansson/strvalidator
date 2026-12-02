@@ -167,6 +167,38 @@ test_that("calculate_all_t matches the ESX17 benchmark", {
                "'p_conservative' must be of length 1.", fixed = TRUE)
 })
 
+test_that("calculate_t reports no threshold when dropout risk increases", {
+  height <- seq(100, 900, by = 100)
+  dropouts <- c(0, 0, 1, 1, 4, 8, 15, 28, 60)
+  data <- data.frame(Exp = rep(height, each = 200),
+    Dep = unlist(lapply(dropouts, function(n) rep(c(1, 0), c(n, 200 - n)))))
+
+  result <- suppressMessages(calculate_t(data))
+  expect_gt(result[["B1"]], 0)
+  expect_true(all(is.na(result[c("T", "Tc")])))
+  expect_equal(result[["drop"]], sum(dropouts))
+
+  data$Exp <- 100
+  expect_true(all(is.na(suppressMessages(calculate_t(data))[c("T", "Tc")])))
+})
+
+test_that("calculate_t uses factor labels and counts only rows used in the fit", {
+  data <- data.frame(Exp = factor(c(100, 200, 300, 400, NA, 600)),
+    Dep = factor(c(0, 1, 0, 1, 1, NA)))
+  result <- suppressMessages(calculate_t(data))
+  expect_equal(unname(result[c("obs", "drop")]), c(2, 2))
+})
+
+test_that("calculate_all_t does not fit models to homozygous loci", {
+  data <- data.frame(
+    MethodX = c(0, 1), Method1 = c(0, 1), Method2 = c(0, 1), MethodL = c(0, 1),
+    Height = c(100, 200), H = c(120, 220), MethodL.Ph = c(100, 200), Heterozygous = 0L
+  )
+  result <- suppressMessages(calculate_all_t(data, kit = NULL, rm_sex = FALSE))
+  expect_true(all(is.na(result[, 2:3])))
+  expect_true(all(result$Observed == 0 & result$Dropout == 0))
+})
+
 test_that("calculate_t validates probabilities before fitting", {
   data <- data.frame(Dep = 0, Exp = 1)
 

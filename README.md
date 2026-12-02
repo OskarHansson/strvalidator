@@ -22,7 +22,8 @@ STR-validator webpage for details).
 The format preserves allele strings, missing values, and the STR-validator kit
 and audit trail metadata. GUI preferences and local save paths stay with the
 current session. Use **Export** for rendered plots. STR-validator asks before
-saving without any unsupported objects. Project files are limited to 64 MiB.
+saving without any unsupported objects. Projects are limited to 64 MiB and
+approximately two million JSON values, including table metadata.
 Tibbles and data tables with supported columns reopen as plain R data frames.
 
 To convert a legacy `.RData` or `.rda` file from a source you trust, use **Open**,

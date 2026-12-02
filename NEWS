@@ -1,3 +1,14 @@
+Version 2.5.0.9009
+------------------------------------------------------------------------------
+* Report unavailable stochastic thresholds when dropout risk does not decrease
+  with peak height or the data do not support a fit.
+* Correct estimated microvariant sizing and exclude nonpositive fragment sizes
+  from precision coverage and statistics.
+* Preserve literal hash characters and handle empty tables during text import.
+* Keep existing analysis dialogs connected to the workspace when adding projects.
+* Repair named GeneMarker panel import, localized GUI strings, and legacy R
+  argument handling. Regenerate help for the current public API.
+
 Version 2.5.0.9008
 ------------------------------------------------------------------------------
 * Reject invalid stochastic-threshold probabilities before fitting the model.
