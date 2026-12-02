@@ -27,6 +27,10 @@
 #' functions 'under the hood' to allow a degree of automation not available
 #' using the command based functions. In addition it provides a project based
 #' workflow.\cr\cr
+#' Save and share projects as data-only \code{.strv.json} files. Use Open to
+#' load a trusted legacy R workspace and Save As to create a new data-only copy.
+#' The project file stores a description and typed tables. Export plots separately.
+#' Local paths and GUI settings are kept out of the project file.\cr\cr
 #' Click \code{Index} at the bottom of the help page to see a complete list
 #' of functions.
 #'
@@ -50,17 +54,13 @@
 strvalidator <- function(debug = FALSE) {
   # Global variables.
   .strvalidator_env <- new.env(parent = emptyenv())
-  .separator <- .Platform$file.sep # Platform dependent path separator.
   .save_gui <- TRUE
   .ws_last_open_dir <- getwd()
   .object_classes_view <- c("data.frame", "ggplot", "plotly")
   .object_classes_import <- c("data.frame", "ggplot", "plotly")
-  .project_description_variable <- ".strvalidator_project_description"
-  .project_tmp_env <- new.env(parent = emptyenv())
-  .project_name_list <- NULL
-  .project_path_list <- NULL
-  .ws_name_variable <- ".strvalidator_project_name"
-  .ws_path_variable <- ".strvalidator_project_path"
+  .project_path_list <- character()
+  .workspace_project_path <- NULL
+  .workspace_description <- ""
   .object_empty_df <- data.frame(
     Object = "[Object]", Size = "[Size]",
     stringsAsFactors = FALSE
@@ -286,6 +286,19 @@ strvalidator <- function(debug = FALSE) {
     STR_STR_NO_PROJECT        = "[No project found]",
     STR_STR_DESCRIPTION      = "Write a project description here!",
     STR_STR_PROJECT_DESCRIPTION = "[Project description]",
+    STR_STR_LEGACY_DESCRIPTION = "Open and save a trusted legacy project as a new project to view or edit its description.",
+    STR_STR_PROJECT_READ_ERROR = "The project description could not be read.",
+    STR_MSG_TRUST_PROJECT = paste(
+      "Only continue if you trust the source of this legacy R workspace.",
+      "Opening it restores serialized R objects in the current R session.",
+      "Use Save As to create a data-only copy."
+    ),
+    STR_MSG_REPLACE_OBJECTS = "Replace these objects in the current workspace?",
+    STR_MSG_SKIP_OBJECTS = paste(
+      "These objects cannot be saved in a data-only project.",
+      "Export any plots separately. Save without these objects?"
+    ),
+    STR_MSG_INVALID_PROJECT_NAME = "Enter a project name without path separators.",
     
     # Messages -------------------------------------------------------------
     STR_MSG_TITLE_ERROR      = "Error",
@@ -315,7 +328,7 @@ strvalidator <- function(debug = FALSE) {
     STR_MSG_TITLE_NOT_FOUND = "File not found",
     STR_MSG_TITLE_NOT_SUPPORTED = "Unable to view object",
     STR_MSG_TITLE_SAVE_AS  = "Save as",
-    STR_MSG_USE_SAVE_AS    = "No project name or path!\\nUse 'Save As' instead"
+    STR_MSG_USE_SAVE_AS    = "Use Save As to create a data-only project file."
     
   )
   
@@ -661,83 +674,18 @@ strvalidator <- function(debug = FALSE) {
   addSpring(project_g1)
 
   addHandlerChanged(project_open_btn, handler = function(h, ...) {
-    # Get selected projects file name.
-    val_name <- svalue(project_tbl)
-    val_id <- as.numeric(project_tbl[svalue(project_tbl, index = TRUE), "Id"])
-    val_prj <- .project_path_list[val_id]
-    val_env <- .strvalidator_env
-
-    if (debug) {
-      print(paste("Selected path", val_prj))
-      print(paste("Selected project", val_name))
-      print(paste("Selected index", val_id))
-    }
-
-    # Check if file exist.
-    if (length(val_prj) > 0) {
-      if (file.exists(val_prj)) {
-        # Clear environment.
-        remove(
-          list = ls(envir = val_env, all.names = TRUE),
-          envir = val_env, inherits = FALSE
-        )
-
-        # Load project to workspace.
-        load(file = val_prj, envir = val_env, verbose = FALSE)
-
-        # Move to workspace tab.
-        svalue(nb) <- match(strings$STR_TAB_WORKSPACE, names(nb))
-      }
-    }
+    .open_project(.selected_project(), add = FALSE)
   })
 
   addHandlerChanged(project_add_btn, handler = function(h, ...) {
-    # Get selected projects file name.
-    val_name <- svalue(project_tbl)
-    val_id <- as.numeric(project_tbl[svalue(project_tbl, index = TRUE), "Id"])
-    val_prj <- .project_path_list[val_id]
-    val_env <- .strvalidator_env
-
-    if (debug) {
-      print(paste("Selected path", val_prj))
-      print(paste("Selected project", val_name))
-      print(paste("Selected index", val_id))
-    }
-
-    # Check if file exist.
-    if (length(val_prj) > 0) {
-      if (file.exists(val_prj)) {
-        # Load project to workspace.
-        load(file = val_prj, envir = val_env, verbose = FALSE)
-        message(paste("Loaded", val_prj))
-      }
-    }
+    .open_project(.selected_project(), add = TRUE)
   })
 
   addHandlerChanged(project_delete_btn, handler = function(h, ...) {
-    # Get selected projects file name.
-    val_name <- svalue(project_tbl)
-    val_id <- as.numeric(project_tbl[svalue(project_tbl, index = TRUE), "Id"])
-    val_prj <- .project_path_list[val_id]
-
-    if (debug) {
-      print(paste("Selected path", val_prj))
-      print(paste("Selected project", val_name))
-      print(paste("Selected index", val_id))
-    }
-
-    # Check if file exist.
-    if (length(val_prj) > 0) {
-      if (file.exists(val_prj)) {
-        # Delete project file and update list.
-        file.remove(val_prj)
-        message("Deleted", val_prj)
-        .updateProjectList()
-
-        # Clear description box.
-        svalue(proj_info_lbl) <- strings$STR_LBL_PROJECT
-        svalue(proj_info_txt) <- ""
-      }
+    path <- .selected_project()
+    if (!is.null(path) && file.exists(path) && !dir.exists(path) && file.remove(path)) {
+      message("Deleted ", path)
+      .updateProjectList()
     }
   })
 
@@ -757,55 +705,15 @@ strvalidator <- function(debug = FALSE) {
       Size = "", Id = "",
       stringsAsFactors = FALSE
     ),
-    multiple = TRUE,
+    multiple = FALSE,
     chosencol = 1,
     expand = TRUE,
     container = project_g2
   )
 
   addHandlerSelectionChanged(project_tbl, handler = function(h, ...) {
-    # Get selected projects file name.
-    val_name <- svalue(project_tbl)
-    val_id <- as.numeric(project_tbl[svalue(project_tbl, index = TRUE), "Id"])
-    val_prj <- .project_path_list[val_id]
-    val_obj <- .project_description_variable
-    val_env <- .project_tmp_env
-
-    if (debug) {
-      print(paste("In addHandlerClicked(project_tbl"))
-      print(paste("Selected path", val_prj))
-      print(paste("Selected project", val_name))
-      print(paste("Selected index", val_id))
-    }
-
-    # Enable possibly disabled save button upon changed selectioin.
-    enabled(project_save_btn) <- TRUE
-
-    # Clear environment.
-    remove(list = ls(envir = val_env, all.names = TRUE), envir = val_env, inherits = FALSE)
-
-    # Check if file exist.
-    if (length(val_prj) > 0) {
-      if (file.exists(val_prj)) {
-        # Check if description should be loaded.
-        if (visible(project_f3)) {
-          # Load project in temporary environment.
-          load(file = val_prj, envir = val_env, verbose = FALSE)
-          if (exists(x = val_obj, envir = val_env, inherits = FALSE)) {
-            description <- get(x = val_obj, envir = val_env, inherits = FALSE)
-          } else {
-            description <- strings$STR_STR_DESCRIPTION
-          }
-
-          # Load description.
-          svalue(proj_info_lbl) <- paste(strings$STR_LBL_PROJECT, val_name)
-          svalue(proj_info_txt) <- description
-        }
-      }
-    } else {
-      # Reset description.
-      svalue(proj_info_lbl) <- strings$STR_LBL_PROJECT
-      svalue(proj_info_txt) <- strings$STR_STR_PROJECT_DESCRIPTION
+    if (visible(project_f3)) {
+      .show_project_description()
     }
   })
 
@@ -831,31 +739,23 @@ strvalidator <- function(debug = FALSE) {
   project_save_btn <- gbutton(text = strings$STR_BTN_SAVE, container = project_g3)
   tooltip(project_save_btn) <- strings$STR_TIP_SAVE_DESCRIPTION
 
+  enabled(project_save_btn) <- FALSE
   addHandlerChanged(project_save_btn, handler = function(h, ...) {
-    enabled(project_save_btn) <- FALSE
-
-    # Get selected projects file name.
-    val_name <- svalue(project_tbl)
-    val_id <- project_tbl[svalue(project_tbl, index = TRUE), "Id"]
-    val_id <- as.numeric(val_id)
-    val_prj <- .project_path_list[val_id]
-    val_obj <- .project_description_variable
-    val_env <- .project_tmp_env
-    val_description <- svalue(proj_info_txt)
-
-    # Check if selected project.
-    if (length(val_prj) > 0) {
-      # Save project description and write to disc.
-      message("Assign: ", val_obj)
-      assign(x = val_obj, value = val_description, envir = val_env, inherits = FALSE)
-
-      message("Save: ", val_prj)
-      save(file = val_prj, list = ls(envir = val_env, all.names = TRUE), envir = val_env)
-    } else {
-      message("No valid project selected!")
+    path <- .selected_project()
+    if (is.null(path) || !is_project_file(path)) {
+      return(invisible())
     }
 
-    enabled(project_save_btn) <- TRUE
+    description <- svalue(proj_info_txt)
+    saved <- tryCatch({
+      project <- read_workspace_project(path)
+      workspace <- list2env(project$objects, parent = emptyenv())
+      write_workspace_project(path, workspace, description, confirm_skip = function(objects) FALSE)
+    }, error = .show_project_error)
+
+    if (isTRUE(saved) && identical(normalizePath(path, winslash = "/"), .workspace_project_path)) {
+      .workspace_description <<- description
+    }
   })
 
   # Button group.
@@ -876,6 +776,11 @@ strvalidator <- function(debug = FALSE) {
     text = strings$STR_STR_PROJECT_DESCRIPTION, height = 50, expand = TRUE,
     wrap = TRUE, container = project_g4, fill = TRUE
   )
+  addHandlerChanged(project_f3, handler = function(h, ...) {
+    if (visible(project_f3)) {
+      .show_project_description()
+    }
+  })
 
   # WORKSPACE #################################################################
 
@@ -944,6 +849,8 @@ strvalidator <- function(debug = FALSE) {
     if (response) {
       # Create a new environment.
       .strvalidator_env <<- new.env(parent = emptyenv())
+      .workspace_project_path <<- NULL
+      .workspace_description <<- ""
       message("A new project environment was created.")
 
       # Refresh workspace.
@@ -977,82 +884,11 @@ strvalidator <- function(debug = FALSE) {
   })
 
   addHandlerChanged(ws_open_btn, handler = function(h, ...) {
-    val_env <- .strvalidator_env
-
-    blockHandlers(w)
-    ws_path <- gfile(
-      text = strings$STR_MSG_SELECT_WORKSPACE, type = "open",
-      filter = list("R files" = list(patterns = c("*.R", "*.Rdata"))),
-      multi = FALSE, initial.dir = .ws_last_open_dir
-    )
-    unblockHandlers(w)
-
-    if (length(ws_path) > 0) {
-      if (!is.na(ws_path)) {
-        if (file.exists(ws_path)) {
-          # Clear environment.
-          remove(
-            list = ls(envir = val_env, all.names = TRUE),
-            envir = val_env, inherits = FALSE
-          )
-
-          # Load new project.
-          load(file = ws_path, envir = .strvalidator_env)
-
-          # Refresh workspace.
-          .refreshLoaded()
-
-          # Load saved project settings.
-          .loadSavedSettings()
-
-          # Save last used directory.
-          .ws_last_open_dir <<- dirname(ws_path)
-        } else {
-          blockHandlers(w)
-          gmessage(
-            msg = strings$STR_MSG_NOT_FOUND,
-            title = strings$STR_MSG_TITLE_NOT_FOUND,
-            icon = "error",
-            parent = w
-          )
-          unblockHandlers(w)
-        }
-      }
-    }
+    .open_project(.choose_project_file(), add = FALSE)
   })
 
   addHandlerChanged(ws_add_btn, handler = function(h, ...) {
-    val_env <- .strvalidator_env
-
-    blockHandlers(w)
-    ws_path <- gfile(
-      text = strings$STR_MSG_SELECT_WORKSPACE, type = "open",
-      filter = list("R files" = list(patterns = c("*.R", "*.Rdata"))),
-      multi = FALSE, initial.dir = .ws_last_open_dir
-    )
-    unblockHandlers(w)
-
-    if (length(ws_path) > 0) {
-      if (!is.na(ws_path)) {
-        if (file.exists(ws_path)) {
-          # Add new project.
-          load(file = ws_path, envir = val_env)
-          .loadSavedSettings()
-
-          # Save last used directory.
-          .ws_last_open_dir <<- dirname(ws_path)
-        } else {
-          blockHandlers(w)
-          gmessage(
-            msg = strings$STR_MSG_NOT_FOUND,
-            title = strings$STR_MSG_TITLE_NOT_FOUND,
-            icon = "error",
-            parent = w
-          )
-          unblockHandlers(w)
-        }
-      }
-    }
+    .open_project(.choose_project_file(), add = TRUE)
   })
 
   addHandlerChanged(ws_import_btn, handler = function(h, ...) {
@@ -1163,192 +999,20 @@ strvalidator <- function(debug = FALSE) {
 
 
   addHandlerChanged(ws_save_btn, handler = function(h, ...) {
-    # Initiate flag.
-    ok <- TRUE
-
-    # Get project name if available.
-    if (exists(.ws_name_variable, envir = .strvalidator_env)) {
-      ws_name <- get(.ws_name_variable,
-        envir = .strvalidator_env,
-        inherits = FALSE
-      )
-      message("Last project name loaded: ", ws_name)
-    } else {
-      ok <- FALSE
+    path <- .workspace_project_path
+    if (is.null(path) || !is_project_file(path)) {
+      .show_project_message(strings$STR_MSG_USE_SAVE_AS, icon = "info")
+      return(invisible())
     }
-
-    # Get project path if available.
-    if (exists(.ws_path_variable, envir = .strvalidator_env)) {
-      ws_save_path <- get(.ws_path_variable,
-        envir = .strvalidator_env,
-        inherits = FALSE
-      )
-      message("Last project save path loaded: ", ws_save_path)
-    } else {
-      ok <- FALSE
-    }
-
-    if (ok) {
-      if (!is.na(ws_name) && !ws_name == "") {
-        ws_full_name <- paste(ws_save_path, .separator, ws_name, ".RData", sep = "")
-
-        if (file.exists(ws_save_path)) {
-          .saveSettings()
-
-          save(
-            file = ws_full_name,
-            list = ls(envir = .strvalidator_env, all.names = TRUE),
-            envir = .strvalidator_env
-          )
-
-          blockHandlers(w)
-          gmessage(
-            msg = paste(strings$STR_MSG_PROJECT_SAVED, ws_full_name),
-            title = "STR-validator",
-            icon = "info",
-            parent = w
-          )
-          unblockHandlers(w)
-
-          message("Project saved as: ", ws_full_name)
-        } else {
-          blockHandlers(w)
-          gmessage(
-            msg = strings$STR_MSG_DIR_NOT_FOUND,
-            title = strings$STR_MSG_TITLE_DIR_NOT_FOUND,
-            icon = "error",
-            parent = w
-          )
-          unblockHandlers(w)
-        }
-      } else {
-        blockHandlers(w)
-        gmessage(
-          msg = strings$STR_MSG_FILE_NAME_MISSING,
-          title = strings$STR_MSG_FILE_NAME_REQUIRED,
-          icon = "error",
-          parent = w
-        )
-        unblockHandlers(w)
-      }
-    } else {
-      blockHandlers(w)
-      gmessage(
-        msg = strings$STR_MSG_USE_SAVE_AS,
-        title = strings$STR_MSG_PROPERTY_NOT_FOUND,
-        icon = "error",
-        parent = w
-      )
-      unblockHandlers(w)
-    }
+    .save_project(path)
   })
 
   addHandlerChanged(ws_saveas_btn, handler = function(h, ...) {
-    # Initiate flag.
-    ok <- TRUE
-
-    # Pick save location.
-    blockHandlers(w)
-    ws_save_path <- gfile(
-      text = strings$STR_MSG_SELECT_DIR_SAVE,
-      type = "selectdir",
-      filter = list("R files" = list(patterns = c("*.R", "*.Rdata"))),
-      multi = FALSE
-    )
-    unblockHandlers(w)
-
-    # Ask for project name.
-    blockHandlers(w)
-    ws_name <- ginput(
-      msg = strings$STR_MSG_INPUT_PROJECT,
-      text = "",
-      title = strings$STR_MSG_TITLE_SAVE_AS,
-      icon = "info",
-      parent = w
-    )
-    unblockHandlers(w)
-
-    # Check if valid name.
-    if (!is.na(ws_name) && !ws_name == "") {
-      # Create complete path.
-      ws_full_name <- paste(ws_save_path, .separator, ws_name, ".RData", sep = "")
-
-      if (debug) {
-        print(ws_full_name)
-      }
-
-      # Check if file exist.
-      if (file.exists(ws_full_name)) {
-        # Ask if overwrite.
-        blockHandlers(w)
-        ok <- gconfirm(
-          msg = paste(
-            ws_full_name,
-            strings$STR_MSG_OVERWRITE
-          ),
-          title = strings$STR_MSG_TITLE_CONFIRM, icon = "question", parent = w
-        )
-        unblockHandlers(w)
-      }
-
-      # Check if ok to overwrite.
-      if (ok) {
-        # Save project.
-        if (file.exists(ws_save_path)) {
-          # Save project variables in workspace.
-          assign(x = .ws_name_variable, value = ws_name, envir = .strvalidator_env)
-          assign(x = .ws_path_variable, value = ws_save_path, envir = .strvalidator_env)
-
-          # Save settings.
-          .saveSettings()
-
-          # Save project.
-          save(
-            file = ws_full_name,
-            list = ls(envir = .strvalidator_env, all.names = TRUE),
-            envir = .strvalidator_env
-          )
-
-          blockHandlers(w)
-          gmessage(
-            msg = paste(strings$STR_MSG_PROJECT_SAVED, ws_full_name),
-            title = "STR-validator",
-            icon = "info",
-            parent = w
-          )
-          unblockHandlers(w)
-        } else {
-          blockHandlers(w)
-          gmessage(
-            msg = strings$STR_MSG_DIR_NOT_FOUND,
-            title = strings$STR_MSG_TITLE_DIR_NOT_FOUND,
-            icon = "error",
-            parent = w
-          )
-          unblockHandlers(w)
-        }
-      } else {
-        blockHandlers(w)
-        gmessage(
-          msg = strings$STR_MSG_PROJECT_NOT_SAVED,
-          title = strings$STR_MSG_TITLE_INFO,
-          icon = "info",
-          parent = w
-        )
-        unblockHandlers(w)
-      }
-    } else {
-      blockHandlers(w)
-      gmessage(
-        msg = strings$STR_MSG_FILE_NAME_MISSING,
-        title = strings$STR_MSG_FILE_NAME_REQUIRED,
-        icon = "error",
-        parent = w
-      )
-      unblockHandlers(w)
+    path <- .choose_project_destination()
+    if (!is.null(path)) {
+      .save_project(path)
     }
   })
-
 
   # DATASETS ------------------------------------------------------------------
 
@@ -3425,66 +3089,151 @@ strvalidator <- function(debug = FALSE) {
 
   # INTERNAL FUNCTIONS ########################################################
 
-  .loadSavedSettings <- function() {
-    # First load save flag.
-    if (exists(".strvalidator_savegui", envir = .strvalidator_env, inherits = FALSE)) {
-      svalue(savegui_chk) <- get(".strvalidator_savegui", envir = .strvalidator_env)
+  .show_project_message <- function(message, icon = "error") {
+    blockHandlers(w)
+    on.exit(unblockHandlers(w))
+    title <- if (icon == "error") strings$STR_MSG_TITLE_ERROR else strings$STR_MSG_TITLE_INFO
+    gmessage(msg = message, title = title, icon = icon, parent = w)
+    invisible(NULL)
+  }
+
+  .show_project_error <- function(error) {
+    .show_project_message(conditionMessage(error))
+  }
+
+  .confirm_project_action <- function(message, items) {
+    blockHandlers(w)
+    on.exit(unblockHandlers(w))
+    gconfirm(
+      msg = paste(message, paste(items, collapse = "\n"), sep = "\n\n"),
+      title = strings$STR_MSG_TITLE_CONFIRM, icon = "warning", parent = w
+    )
+  }
+
+  .choose_project_file <- function() {
+    blockHandlers(w)
+    on.exit(unblockHandlers(w))
+    gfile(
+      text = strings$STR_MSG_SELECT_WORKSPACE, type = "open",
+      filter = list("STR-validator projects" = list(
+        patterns = c("*.strv.json", "*.RData", "*.rdata", "*.rda")
+      )),
+      multi = FALSE, initial.dir = .ws_last_open_dir
+    )
+  }
+
+  .choose_project_destination <- function() {
+    blockHandlers(w)
+    on.exit(unblockHandlers(w))
+    folder <- gfile(text = strings$STR_MSG_SELECT_DIR_SAVE, type = "selectdir", multi = FALSE)
+    if (!is_project_text(folder) || !nzchar(folder)) {
+      return(NULL)
     }
 
-    # Then load settings if true.
-    if (svalue(savegui_chk)) {
-      if (exists(".strvalidator_project_dir", envir = .strvalidator_env, inherits = FALSE)) {
-        svalue(project_fb) <- get(".strvalidator_project_dir", envir = .strvalidator_env)
-      }
-      if (exists(".strvalidator_last_open_dir", envir = .strvalidator_env, inherits = FALSE)) {
-        .ws_last_open_dir <- get(".strvalidator_last_open_dir", envir = .strvalidator_env)
-      }
-      if (exists(".strvalidator_show_description", envir = .strvalidator_env, inherits = FALSE)) {
-        visible(project_f3) <- get(".strvalidator_show_description", envir = .strvalidator_env)
-      }
-      if (exists(".strvalidator_debug_chk", envir = .strvalidator_env, inherits = FALSE)) {
-        svalue(debug_chk) <- get(".strvalidator_debug_chk", envir = .strvalidator_env)
-      }
+    current <- .workspace_project_path
+    default_name <- if (is.null(current)) {
+      ""
+    } else {
+      sub(project_file_pattern, "", basename(current), ignore.case = TRUE)
     }
+    name <- ginput(
+      msg = strings$STR_MSG_INPUT_PROJECT, text = default_name,
+      title = strings$STR_MSG_TITLE_SAVE_AS, icon = "info", parent = w
+    )
+    if (!is_project_text(name) || !nzchar(name)) {
+      return(NULL)
+    }
+    if (grepl("[/\\:]", name) || name %in% c(".", "..")) {
+      gmessage(msg = strings$STR_MSG_INVALID_PROJECT_NAME, icon = "error", parent = w)
+      return(NULL)
+    }
+    if (!is_project_file(name)) {
+      name <- paste0(name, project_extension)
+    }
+    path <- file.path(normalizePath(folder, winslash = "/"), name)
+    if (file.exists(path) && !isTRUE(gconfirm(
+      msg = paste(path, strings$STR_MSG_OVERWRITE),
+      title = strings$STR_MSG_TITLE_CONFIRM, icon = "question", parent = w
+    ))) {
+      return(NULL)
+    }
+    path
+  }
 
-    if (debug) {
-      print("Saved settings loaded!")
+  .selected_project <- function() {
+    selected <- svalue(project_tbl, index = TRUE)
+    if (length(selected) == 1L && !is.na(selected)) {
+      id <- as.integer(project_tbl[selected, "Id"])
+      if (length(id) == 1L && !is.na(id) && id %in% seq_along(.project_path_list)) {
+        .project_path_list[[id]]
+      }
     }
   }
 
-  .saveSettings <- function() {
-    # Then save settings if true.
-    if (svalue(savegui_chk)) {
-      assign(x = ".strvalidator_savegui", value = svalue(savegui_chk), envir = .strvalidator_env)
-      assign(x = ".strvalidator_project_dir", value = svalue(project_fb), envir = .strvalidator_env)
-      assign(x = ".strvalidator_last_open_dir", value = .ws_last_open_dir, envir = .strvalidator_env)
-      assign(x = ".strvalidator_show_description", value = visible(project_f3), envir = .strvalidator_env)
-      assign(x = ".strvalidator_debug_chk", value = svalue(debug_chk), envir = .strvalidator_env)
-    } else { # or remove all saved values if false.
-
-      if (exists(".strvalidator_savegui", envir = .strvalidator_env, inherits = FALSE)) {
-        remove(".strvalidator_savegui", envir = .strvalidator_env)
-      }
-      if (exists(".strvalidator_project_dir", envir = .strvalidator_env, inherits = FALSE)) {
-        remove(".strvalidator_project_dir", envir = .strvalidator_env)
-      }
-      if (exists(".strvalidator_last_open_dir", envir = .strvalidator_env, inherits = FALSE)) {
-        remove(".strvalidator_last_open_dir", envir = .strvalidator_env)
-      }
-      if (exists(".strvalidator_show_description", envir = .strvalidator_env, inherits = FALSE)) {
-        remove(".strvalidator_show_description", envir = .strvalidator_env)
-      }
-      if (exists(".strvalidator_debug_chk", envir = .strvalidator_env, inherits = FALSE)) {
-        remove(".strvalidator_debug_chk", envir = .strvalidator_env)
-      }
-      
-      if (debug) {
-        print("Settings cleared!")
-      }
+  .show_project_description <- function() {
+    path <- .selected_project()
+    enabled(project_save_btn) <- FALSE
+    svalue(proj_info_lbl) <- strings$STR_LBL_PROJECT
+    svalue(proj_info_txt) <- strings$STR_STR_PROJECT_DESCRIPTION
+    if (is.null(path)) {
+      return(invisible())
     }
 
-    if (debug) {
-      print("Settings saved!")
+    svalue(proj_info_lbl) <- paste(strings$STR_LBL_PROJECT, basename(path))
+    if (is_legacy_project(path)) {
+      svalue(proj_info_txt) <- strings$STR_STR_LEGACY_DESCRIPTION
+      return(invisible())
+    }
+    description <- tryCatch(read_project_description(path), error = function(error) NULL)
+    if (is.null(description)) {
+      svalue(proj_info_txt) <- strings$STR_STR_PROJECT_READ_ERROR
+      return(invisible())
+    }
+    svalue(proj_info_txt) <- description
+    enabled(project_save_btn) <- TRUE
+  }
+
+  .open_project <- function(path, add) {
+    if (!is_project_text(path) || !nzchar(path)) {
+      return(invisible())
+    }
+    if (!file.exists(path) || dir.exists(path)) {
+      .show_project_message(strings$STR_MSG_NOT_FOUND)
+      return(invisible())
+    }
+    project <- tryCatch(
+      import_workspace_project(
+        path, .strvalidator_env, add = add,
+        confirm_legacy = function(path) .confirm_project_action(strings$STR_MSG_TRUST_PROJECT, path),
+        confirm_replace = function(objects) .confirm_project_action(strings$STR_MSG_REPLACE_OBJECTS, objects)
+      ),
+      error = .show_project_error
+    )
+    if (is.null(project)) {
+      return(invisible())
+    }
+
+    .strvalidator_env <<- project$workspace
+    .ws_last_open_dir <<- dirname(path)
+    if (!add) {
+      .workspace_description <<- project$description
+      .workspace_project_path <<- normalizePath(path, winslash = "/")
+    }
+    svalue(nb) <- match(strings$STR_TAB_WORKSPACE, names(nb))
+    .refreshLoaded()
+  }
+
+  .save_project <- function(path) {
+    saved <- tryCatch(
+      write_workspace_project(
+        path, .strvalidator_env, .workspace_description,
+        confirm_skip = function(objects) .confirm_project_action(strings$STR_MSG_SKIP_OBJECTS, objects)
+      ),
+      error = .show_project_error
+    )
+    if (isTRUE(saved)) {
+      .workspace_project_path <<- normalizePath(path, winslash = "/")
+      .show_project_message(paste(strings$STR_MSG_PROJECT_SAVED, path), icon = "info")
     }
   }
 
@@ -3556,49 +3305,26 @@ strvalidator <- function(debug = FALSE) {
       )
     }
 
-    # Create filter for only 'RData' files.
-    fileFilter <- paste(".*", "\\.", "RData", sep = "")
-
-    # Get list of result files.
-    .project_path_list <<- list.files(
-      path = projectdir, pattern = fileFilter,
-      full.names = TRUE, recursive = FALSE,
-      ignore.case = TRUE, include.dirs = FALSE
+    paths <- list.files(
+      path = projectdir, pattern = project_file_pattern, full.names = TRUE,
+      ignore.case = TRUE
     )
-
-    .project_name_list <<- list.files(
-      path = projectdir, pattern = fileFilter,
-      full.names = FALSE, recursive = FALSE,
-      ignore.case = TRUE, include.dirs = FALSE
-    )
-
-    df <- file.info(.project_path_list)
-
-    # Check if any project in list.
-    if (length(.project_name_list) > 0) {
-      # Update projects list.
+    .project_path_list <<- paths[!dir.exists(paths)]
+    project_names <- basename(.project_path_list)
+    if (length(project_names) > 0L) {
+      info <- file.info(.project_path_list)
       project_tbl[, ] <- data.frame(
-        Project = .project_name_list,
-        Date = paste(df$mtime),
-        Size = df$size,
-        Id = seq(length(.project_name_list)),
-        stringsAsFactors = FALSE
+        Project = project_names, Date = paste(info$mtime), Size = info$size,
+        Id = seq_along(project_names), stringsAsFactors = FALSE
       )
-
-      message("Updated project list with 'RData' files found in ", projectdir)
     } else {
-      # Reset projects list.
       project_tbl[, ] <- data.frame(
-        Name = strings$STR_STR_NO_PROJECT, Date = "",
-        Size = "", Id = "",
-        stringsAsFactors = FALSE
+        Project = strings$STR_STR_NO_PROJECT, Date = "", Size = "",
+        Id = NA_integer_, stringsAsFactors = FALSE
       )
-
-      message("No 'RData' files found in ", projectdir)
-
-      # Reset description.
-      svalue(proj_info_lbl) <- strings$STR_LBL_PROJECT
-      svalue(proj_info_txt) <- strings$STR_STR_PROJECT_DESCRIPTION
+    }
+    if (visible(project_f3)) {
+      .show_project_description()
     }
   }
 
