@@ -1,5 +1,3 @@
-context("calculateHeight")
-
 ################################################################################
 # CHANGE LOG
 # 21.11.2021: Fixed unique sample names in df7.
@@ -111,7 +109,7 @@ test_that("calculateHeight", {
   # Test that analysis of one sample works.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df1, na.replace = NULL, add = FALSE)
+  res <- calculate_height(data = df1, na_replace = NULL, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -127,14 +125,14 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$TPH, equals(32088))
-  expect_that(res$Peaks, equals(19))
+  expect_equal(res$TPH, 32088)
+  expect_equal(res$Peaks, 19)
 
   # TEST 02 -------------------------------------------------------------------
   # Test that analysis of a dataset with multiple samples works.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df2, na.replace = NULL, add = FALSE)
+  res <- calculate_height(data = df2, na_replace = NULL, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -150,16 +148,16 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$TPH[1], equals(32088))
-  expect_that(res$TPH[2], equals(30103))
-  expect_that(res$Peaks[1], equals(19))
-  expect_that(res$Peaks[2], equals(18))
+  expect_equal(res$TPH[1], 32088)
+  expect_equal(res$TPH[2], 30103)
+  expect_equal(res$Peaks[1], 19)
+  expect_equal(res$Peaks[2], 18)
 
   # TEST 03 -------------------------------------------------------------------
   # Test that analysis of a dataset including negative samples work.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df3, na.replace = NULL, add = FALSE)
+  res <- calculate_height(data = df3, na_replace = NULL, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -175,17 +173,17 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$TPH[1], equals(32088))
-  expect_that(res$TPH[2], equals(0))
-  expect_that(res$Peaks[1], equals(19))
-  expect_that(res$Peaks[2], equals(0))
+  expect_equal(res$TPH[1], 32088)
+  expect_equal(res$TPH[2], 0)
+  expect_equal(res$Peaks[1], 19)
+  expect_equal(res$Peaks[2], 0)
 
   # TEST 04 -------------------------------------------------------------------
   # Test that analysis of a dataset with negative samples work,
   # with replacement of NA.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df3, na.replace = 0, add = FALSE)
+  res <- calculate_height(data = df3, na_replace = 0, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -201,17 +199,17 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$TPH[1], equals(32088))
-  expect_that(res$TPH[2], equals(0))
-  expect_that(res$Peaks[1], equals(19))
-  expect_that(res$Peaks[2], equals(0))
+  expect_equal(res$TPH[1], 32088)
+  expect_equal(res$TPH[2], 0)
+  expect_equal(res$Peaks[1], 19)
+  expect_equal(res$Peaks[2], 0)
 
   # TEST 05 -------------------------------------------------------------------
   # Test that analysis of one sample works.
   # Add to dataframe.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df1, na.replace = NULL, add = TRUE)
+  res <- calculate_height(data = df1, na_replace = NULL, add = TRUE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -231,18 +229,18 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$Sample.Name, equals(df1$Sample.Name))
-  expect_that(res$Marker, equals(df1$Marker))
-  expect_that(res$Height, equals(as.numeric(df1$Height)))
-  expect_that(unique(res$TPH), equals(32088))
-  expect_that(unique(res$Peaks), equals(19))
+  expect_equal(res$Sample.Name, df1$Sample.Name)
+  expect_equal(res$Marker, df1$Marker)
+  expect_equal(res$Height, as.numeric(df1$Height))
+  expect_equal(unique(res$TPH), 32088)
+  expect_equal(unique(res$Peaks), 19)
 
   # TEST 06 -------------------------------------------------------------------
   # Test that analysis of a dataset with multiple samples works.
   # Add to dataframe.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df2, na.replace = NULL, add = TRUE)
+  res <- calculate_height(data = df2, na_replace = NULL, add = TRUE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -262,20 +260,20 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$Sample.Name, equals(df2$Sample.Name))
-  expect_that(res$Marker, equals(df2$Marker))
-  expect_that(res$Height, equals(as.numeric(df2$Height)))
-  expect_that(unique(res$TPH)[1], equals(32088))
-  expect_that(unique(res$TPH)[2], equals(30103))
-  expect_that(unique(res$Peaks)[1], equals(19))
-  expect_that(unique(res$Peaks)[2], equals(18))
+  expect_equal(res$Sample.Name, df2$Sample.Name)
+  expect_equal(res$Marker, df2$Marker)
+  expect_equal(res$Height, as.numeric(df2$Height))
+  expect_equal(unique(res$TPH)[1], 32088)
+  expect_equal(unique(res$TPH)[2], 30103)
+  expect_equal(unique(res$Peaks)[1], 19)
+  expect_equal(unique(res$Peaks)[2], 18)
 
   # TEST 07 -------------------------------------------------------------------
   # Test that analysis of a dataset including negative samples work.
   # Add to dataframe.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df3, na.replace = NULL, add = TRUE)
+  res <- calculate_height(data = df3, na_replace = NULL, add = TRUE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -295,13 +293,13 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$Sample.Name, equals(df3$Sample.Name))
-  expect_that(res$Marker, equals(df3$Marker))
-  expect_that(res$Height, equals(as.numeric(df3$Height)))
-  expect_that(unique(res$TPH)[1], equals(32088))
-  expect_that(unique(res$TPH)[2], equals(0))
-  expect_that(unique(res$Peaks)[1], equals(19))
-  expect_that(unique(res$Peaks)[2], equals(0))
+  expect_equal(res$Sample.Name, df3$Sample.Name)
+  expect_equal(res$Marker, df3$Marker)
+  expect_equal(res$Height, as.numeric(df3$Height))
+  expect_equal(unique(res$TPH)[1], 32088)
+  expect_equal(unique(res$TPH)[2], 0)
+  expect_equal(unique(res$Peaks)[1], 19)
+  expect_equal(unique(res$Peaks)[2], 0)
 
   # TEST 08 -------------------------------------------------------------------
   # Test that analysis of a dataset including negative samples work,
@@ -309,7 +307,7 @@ test_that("calculateHeight", {
   # Add to dataframe.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df3, na.replace = 0, add = TRUE)
+  res <- calculate_height(data = df3, na_replace = 0, add = TRUE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -329,19 +327,19 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$Sample.Name, equals(df3$Sample.Name))
-  expect_that(res$Marker, equals(df3$Marker))
-  expect_that(res$Height, equals(as.numeric(df3$Height)))
-  expect_that(unique(res$TPH)[1], equals(32088))
-  expect_that(unique(res$TPH)[2], equals(0))
-  expect_that(unique(res$Peaks)[1], equals(19))
-  expect_that(unique(res$Peaks)[2], equals(0))
+  expect_equal(res$Sample.Name, df3$Sample.Name)
+  expect_equal(res$Marker, df3$Marker)
+  expect_equal(res$Height, as.numeric(df3$Height))
+  expect_equal(unique(res$TPH)[1], 32088)
+  expect_equal(unique(res$TPH)[2], 0)
+  expect_equal(unique(res$Peaks)[1], 19)
+  expect_equal(unique(res$Peaks)[2], 0)
 
   # TEST 09 -------------------------------------------------------------------
   # Test that analysis work when no NA and na.replace!=NULL.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df1, na.replace = 0, add = FALSE)
+  res <- calculate_height(data = df1, na_replace = 0, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -357,14 +355,14 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$TPH, equals(32088))
-  expect_that(res$Peaks, equals(19))
+  expect_equal(res$TPH, 32088)
+  expect_equal(res$Peaks, 19)
 
   # TEST 10 -------------------------------------------------------------------
   # Test that analysis of one sample with off-ladder alleles work.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df4, na.replace = NULL, add = FALSE, exclude = "OL")
+  res <- calculate_height(data = df4, na_replace = NULL, add = FALSE, exclude = "OL")
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -380,14 +378,14 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$TPH, equals(31837))
-  expect_that(res$Peaks, equals(17))
+  expect_equal(res$TPH, 31837)
+  expect_equal(res$Peaks, 17)
 
   # TEST 11 -------------------------------------------------------------------
   # Test that analysis of one sample with vector as exclude work.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df4, na.replace = NULL, add = TRUE, exclude = c("X", "OL"))
+  res <- calculate_height(data = df4, na_replace = NULL, add = TRUE, exclude = c("X", "OL"))
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -408,17 +406,17 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$Sample.Name, equals(df4$Sample.Name[c(-7, -8, -14)]))
-  expect_that(res$Marker, equals(df4$Marker[c(-7, -8, -14)]))
-  expect_that(res$Height, equals(as.numeric(df4$Height[c(-7, -8, -14)])))
-  expect_that(unique(res$TPH), equals(24648))
-  expect_that(unique(res$Peaks), equals(16))
+  expect_equal(res$Sample.Name, df4$Sample.Name[c(-7, -8, -14)])
+  expect_equal(res$Marker, df4$Marker[c(-7, -8, -14)])
+  expect_equal(res$Height, as.numeric(df4$Height[c(-7, -8, -14)]))
+  expect_equal(unique(res$TPH), 24648)
+  expect_equal(unique(res$Peaks), 16)
 
   # TEST 12 -------------------------------------------------------------------
   # Test that analysis of one sample with off-ladder alleles work + NA allele.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df5, na.replace = NULL, add = FALSE, exclude = "OL")
+  res <- calculate_height(data = df5, na_replace = NULL, add = FALSE, exclude = "OL")
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -434,14 +432,14 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$TPH, equals(30620))
-  expect_that(res$Peaks, equals(16))
+  expect_equal(res$TPH, 30620)
+  expect_equal(res$Peaks, 16)
 
   # TEST 13 -------------------------------------------------------------------
   # Test that analysis of one sample with vector as exclude work + NA allele.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df5, na.replace = NULL, add = TRUE, exclude = c("X", "OL"))
+  res <- calculate_height(data = df5, na_replace = NULL, add = TRUE, exclude = c("X", "OL"))
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -462,17 +460,17 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Peaks)))
 
   # Check result.
-  expect_that(res$Sample.Name, equals(df5$Sample.Name[c(-7, -8, -14)]))
-  expect_that(res$Marker, equals(df5$Marker[c(-7, -8, -14)]))
-  expect_that(res$Height, equals(as.numeric(df5$Height[c(-7, -8, -14)])))
-  expect_that(unique(res$TPH), equals(23431))
-  expect_that(unique(res$Peaks), equals(15))
+  expect_equal(res$Sample.Name, df5$Sample.Name[c(-7, -8, -14)])
+  expect_equal(res$Marker, df5$Marker[c(-7, -8, -14)])
+  expect_equal(res$Height, as.numeric(df5$Height[c(-7, -8, -14)]))
+  expect_equal(unique(res$TPH), 23431)
+  expect_equal(unique(res$Peaks), 15)
 
   # TEST 14 -------------------------------------------------------------------
   # Test that analysis of one sample with reference works.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df4, ref = ref4, na.replace = NULL, add = FALSE)
+  res <- calculate_height(data = df4, ref = ref4, na_replace = NULL, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -494,18 +492,18 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Proportion)))
 
   # Check result.
-  expect_that(res$TPH, equals(31837))
-  expect_that(round(res$H, 3), equals(1591.85))
-  expect_that(res$Peaks, equals(17))
-  expect_that(res$Expected, equals(17))
-  expect_that(res$Proportion, equals(1))
+  expect_equal(res$TPH, 31837)
+  expect_equal(round(res$H, 3), 1591.85)
+  expect_equal(res$Peaks, 17)
+  expect_equal(res$Expected, 17)
+  expect_equal(res$Proportion, 1)
 
   # TEST 15 -------------------------------------------------------------------
   # Test that analysis of a dataset with reference works.
   # Includes NA.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df5, ref = ref4, na.replace = NULL, add = FALSE)
+  res <- calculate_height(data = df5, ref = ref4, na_replace = NULL, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -527,17 +525,17 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Proportion)))
 
   # Check result.
-  expect_that(res$TPH, equals(30620))
-  expect_that(round(res$H, 3), equals(1701.111))
-  expect_that(res$Peaks, equals(16))
-  expect_that(res$Expected, equals(17))
-  expect_that(round(res$Proportion, 3), equals(0.941))
+  expect_equal(res$TPH, 30620)
+  expect_equal(round(res$H, 3), 1701.111)
+  expect_equal(res$Peaks, 16)
+  expect_equal(res$Expected, 17)
+  expect_equal(round(res$Proportion, 3), 0.941)
 
   # TEST 16 -------------------------------------------------------------------
   # Test that analysis of a dataset with only a negative sample work.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df6, ref = ref4, na.replace = NULL, add = FALSE)
+  res <- calculate_height(data = df6, ref = ref4, na_replace = NULL, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -566,17 +564,17 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Proportion)))
 
   # Check result.
-  expect_that(res$TPH, equals(0))
-  expect_that(round(res$H, 3), equals(NaN))
-  expect_that(res$Peaks, equals(0))
-  expect_that(res$Expected, equals(17))
-  expect_that(round(res$Proportion, 3), equals(0))
+  expect_equal(res$TPH, 0)
+  expect_equal(round(res$H, 3), NaN)
+  expect_equal(res$Peaks, 0)
+  expect_equal(res$Expected, 17)
+  expect_equal(round(res$Proportion, 3), 0)
 
   # TEST 17 -------------------------------------------------------------------
   # Test that analysis of a dataset with 1 result and 1 negative sample work.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df7, ref = ref4, na.replace = NULL, add = FALSE)
+  res <- calculate_height(data = df7, ref = ref4, na_replace = NULL, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -598,18 +596,18 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Proportion)))
 
   # Check result.
-  expect_that(res$TPH, equals(31837))
-  expect_that(round(res$H, 3), equals(1591.85))
-  expect_that(res$Peaks, equals(17))
-  expect_that(res$Expected, equals(17))
-  expect_that(round(res$Proportion, 3), equals(1))
+  expect_equal(res$TPH, 31837)
+  expect_equal(round(res$H, 3), 1591.85)
+  expect_equal(res$Peaks, 17)
+  expect_equal(res$Expected, 17)
+  expect_equal(round(res$Proportion, 3), 1)
 
   # TEST 18 -------------------------------------------------------------------
   # Test that analysis of one sample works.
   # Add to dataframe.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df5, ref = ref4, na.replace = NULL, add = TRUE)
+  res <- calculate_height(data = df5, ref = ref4, na_replace = NULL, add = TRUE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -631,11 +629,11 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Proportion)))
 
   # Check result.
-  expect_that(unique(res$TPH), equals(30620))
-  expect_that(unique(round(res$H, 3)), equals(1701.111))
-  expect_that(unique(res$Peaks), equals(16))
-  expect_that(unique(res$Expected), equals(17))
-  expect_that(unique(round(res$Proportion, 3)), equals(0.941))
+  expect_equal(unique(res$TPH), 30620)
+  expect_equal(unique(round(res$H, 3)), 1701.111)
+  expect_equal(unique(res$Peaks), 16)
+  expect_equal(unique(res$Expected), 17)
+  expect_equal(unique(round(res$Proportion, 3)), 0.941)
 
   # TEST 19 -------------------------------------------------------------------
   # Test that analysis of one sample works.
@@ -643,9 +641,9 @@ test_that("calculateHeight", {
   # Remove sex markers.
 
   # Analyse dataframe.
-  res <- calculateHeight(
-    data = df5, ref = ref4, na.replace = NULL, add = TRUE,
-    sex.rm = TRUE, kit = "SGMPlus"
+  res <- calculate_height(
+    data = df5, ref = ref4, na_replace = NULL, add = TRUE,
+    sex_rm = TRUE, kit = "SGMPlus"
   )
 
   # Check return class.
@@ -668,18 +666,18 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Proportion)))
 
   # Check result.
-  expect_that(unique(res$TPH), equals(23431))
-  expect_that(unique(round(res$H, 3)), equals(1464.438))
-  expect_that(unique(res$Peaks), equals(15))
-  expect_that(unique(res$Expected), equals(16))
-  expect_that(unique(round(res$Proportion, 3)), equals(0.938))
+  expect_equal(unique(res$TPH), 23431)
+  expect_equal(unique(round(res$H, 3)), 1464.438)
+  expect_equal(unique(res$Peaks), 15)
+  expect_equal(unique(res$Expected), 16)
+  expect_equal(unique(round(res$Proportion, 3)), 0.938)
 
   # TEST 20 -------------------------------------------------------------------
   # Test that analysis of one sample works,
   # with double notation for homozygotes in reference.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df4, ref = ref5, na.replace = NULL, add = FALSE)
+  res <- calculate_height(data = df4, ref = ref5, na_replace = NULL, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -701,18 +699,18 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Proportion)))
 
   # Check result.
-  expect_that(res$TPH, equals(31837))
-  expect_that(round(res$H, 3), equals(1591.85))
-  expect_that(res$Peaks, equals(17))
-  expect_that(res$Expected, equals(17))
-  expect_that(res$Proportion, equals(1))
+  expect_equal(res$TPH, 31837)
+  expect_equal(round(res$H, 3), 1591.85)
+  expect_equal(res$Peaks, 17)
+  expect_equal(res$Expected, 17)
+  expect_equal(res$Proportion, 1)
 
   # TEST 21 -------------------------------------------------------------------
   # Test that analysis of a dataset with only a negative sample work,
   # with reference and replacement of NA.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df6, ref = ref4, na.replace = 0, add = FALSE)
+  res <- calculate_height(data = df6, ref = ref4, na_replace = 0, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -734,18 +732,18 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Proportion)))
 
   # Check result.
-  expect_that(res$TPH, equals(0))
-  expect_that(res$H, equals(0))
-  expect_that(res$Peaks, equals(0))
-  expect_that(res$Expected, equals(17))
-  expect_that(res$Proportion, equals(0))
+  expect_equal(res$TPH, 0)
+  expect_equal(res$H, 0)
+  expect_equal(res$Peaks, 0)
+  expect_equal(res$Expected, 17)
+  expect_equal(res$Proportion, 0)
 
   # TEST 22 -------------------------------------------------------------------
   # Test that analysis of a dataset with only a negative sample work,
   # with reference.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df6, ref = ref4, na.replace = NULL, add = FALSE)
+  res <- calculate_height(data = df6, ref = ref4, na_replace = NULL, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -767,18 +765,18 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Proportion)))
 
   # Check result.
-  expect_that(res$TPH, equals(0))
-  expect_that(res$H, equals(NaN))
-  expect_that(res$Peaks, equals(0))
-  expect_that(res$Expected, equals(17))
-  expect_that(res$Proportion, equals(0))
+  expect_equal(res$TPH, 0)
+  expect_equal(res$H, NaN)
+  expect_equal(res$Peaks, 0)
+  expect_equal(res$Expected, 17)
+  expect_equal(res$Proportion, 0)
 
   # TEST 23 -------------------------------------------------------------------
   # Test correctness of formula, division by expected alleles.
   # A full profile with H=100 and a sample with a single allele H=100/20.
 
   # Analyse dataframe.
-  res <- calculateHeight(data = df8, ref = ref4, na.replace = NULL, add = FALSE)
+  res <- calculate_height(data = df8, ref = ref4, na_replace = NULL, add = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -800,14 +798,14 @@ test_that("calculateHeight", {
   expect_false(any(is.na(res$Proportion)))
 
   # Check result.
-  expect_that(res$TPH[1], equals(2000))
-  expect_that(res$TPH[2], equals(200))
-  expect_that(res$H[1], equals(100))
-  expect_that(res$H[2], equals(100))
-  expect_that(res$Peaks[1], equals(17))
-  expect_that(res$Peaks[2], equals(1))
-  expect_that(res$Expected[1], equals(17))
-  expect_that(res$Expected[2], equals(17))
-  expect_that(res$Proportion[1], equals(17 / 17))
-  expect_that(res$Proportion[2], equals(1 / 17))
+  expect_equal(res$TPH[1], 2000)
+  expect_equal(res$TPH[2], 200)
+  expect_equal(res$H[1], 100)
+  expect_equal(res$H[2], 100)
+  expect_equal(res$Peaks[1], 17)
+  expect_equal(res$Peaks[2], 1)
+  expect_equal(res$Expected[1], 17)
+  expect_equal(res$Expected[2], 17)
+  expect_equal(res$Proportion[1], 17 / 17)
+  expect_equal(res$Proportion[2], 1 / 17)
 })

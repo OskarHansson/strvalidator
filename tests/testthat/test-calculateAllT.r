@@ -1,5 +1,3 @@
-context("calculateAllT")
-
 ################################################################################
 # CHANGE LOG
 # 11.08.2024: Expected values updated as a consequence of updated RNG.
@@ -19,7 +17,7 @@ context("calculateAllT")
 # test_file("tests/testthat/test-calculateAllT.r")
 # test_dir("tests/testthat")
 
-test_that("calculateAllT", {
+test_that("calculate_all_t matches the ESX17 benchmark", {
   # Get test data.
   data(set4)
   data(ref4)
@@ -28,34 +26,41 @@ test_that("calculateAllT", {
   kit <- "ESX17"
   
   set.seed(123) # Set random seed for reproducible result on method X.
-  dropout <- suppressMessages(calculateDropout(
+  dropout <- suppressMessages(calculate_dropout(
     data = set4, ref = ref4, kit = kit,
-    ignore.case = TRUE
+    ignore_case = TRUE
   ))
   # Calculate average peak height.
-  dfH <- suppressMessages(calculateHeight(
-    data = set4, ref = ref4, na.replace = 0,
-    add = FALSE, exclude = "OL", sex.rm = TRUE,
-    qs.rm = TRUE, kit = kit,
-    ignore.case = TRUE, exact = FALSE
+  dfH <- suppressMessages(calculate_height(
+    data = set4, ref = ref4, na_replace = 0,
+    add = FALSE, exclude = "OL", sex_rm = TRUE,
+    qs_rm = TRUE, kit = kit,
+    ignore_case = TRUE, exact = FALSE
   ))
   
   # Add average peak height to dataset.
-  dropout <- suppressMessages(addData(
-    data = dropout, new.data = dfH,
-    by.col = "Sample.Name", then.by.col = NULL,
-    exact = TRUE, ignore.case = TRUE
+  dropout <- suppressMessages(add_data(
+    data = dropout, new_data = dfH,
+    by_col = "Sample.Name", then_by_col = NULL,
+    exact = TRUE, ignore_case = TRUE
   ))
   
   # TEST 01 -------------------------------------------------------------------
   # Test that the expected result is calculated.
   
-  # Analyse dataframe.
-  res <- suppressMessages(
-    calculateAllT(
-      data = dropout, kit = kit,
-      p.dropout = 0.01, p.conservative = 0.05
-    )
+  # This fixture triggers GLM endpoint and Hosmer-Lemeshow bin diagnostics.
+  # Keep other warnings visible while checking the original threshold estimates.
+  benchmark_diagnostics <- c(
+    "glm.fit: fitted probabilities numerically 0 or 1 occurred",
+    "The data did not allow for the requested number of bins."
+  )
+  res <- withCallingHandlers(
+    suppressMessages(calculate_all_t(data = dropout, kit = kit)),
+    warning = function(warning) {
+      if (conditionMessage(warning) %in% benchmark_diagnostics) {
+        invokeRestart("muffleWarning")
+      }
+    }
   )
   
   # Check return class.
@@ -136,52 +141,53 @@ test_that("calculateAllT", {
   required_columns <- c("MethodX", "Method1", "Method2", "MethodL", "Height", "H", "MethodL.Ph")
   
   for (i in seq_along(required_columns)) {
-    expect_error(calculateAllT(
+    expect_error(calculate_all_t(
       data = dfNames[, -i, drop = FALSE], kit = kit,
-      p.dropout = 0.01, p.conservative = 0.05
+      p_dropout = 0.01, p_conservative = 0.05
     ))
   }
   
   # Additional input validation tests
   # kit not in kit definition file should generate an error.
-  expect_error(calculateAllT(
+  expect_error(calculate_all_t(
     data = dropout, kit = "KitNotDefined",
-    p.dropout = 0.01, p.conservative = 0.05
+    p_dropout = 0.01, p_conservative = 0.05
   ))
   
-  # p.dropout > 1 should generate an error.
-  expect_error(calculateAllT(
-    data = dropout, kit = kit,
-    p.dropout = 1.01, p.conservative = 0.05
-  ))
-  
-  # p.dropout < 0 should generate an error.
-  expect_error(calculateAllT(
-    data = dropout, kit = kit,
-    p.dropout = -0.01, p.conservative = 0.05
-  ))
-  
-  # length(p.dropout) > 1 should generate an error.
-  expect_error(calculateAllT(
-    data = dropout, kit = kit,
-    p.dropout = c(0.01, 0.01), p.conservative = 0.05
-  ))
-  
-  # p.conservative > 1 should generate an error.
-  expect_error(calculateAllT(
-    data = dropout, kit = kit,
-    p.dropout = 0.01, p.conservative = 1.05
-  ))
-  
-  # p.conservative < 0 should generate an error.
-  expect_error(calculateAllT(
-    data = dropout, kit = kit,
-    p.dropout = 0.01, p.conservative = -0.05
-  ))
-  
-  # length(p.conservative) > 1 should generate an error.
-  expect_error(calculateAllT(
-    data = dropout, kit = kit,
-    p.dropout = 0.01, p.conservative = c(0.05, 0.05)
-  ))
+  for (probability in c(-0.01, 1.01, NA_real_, NaN, Inf)) {
+    expect_error(calculate_all_t(data = dropout, kit = kit, p_dropout = probability),
+                 "'p_dropout' must be numeric [0,1].", fixed = TRUE)
+    expect_error(calculate_all_t(data = dropout, kit = kit, p_conservative = probability),
+                 "'p_conservative' must be numeric [0,1].", fixed = TRUE)
+  }
+
+  expect_error(calculate_all_t(data = dropout, kit = kit, p_dropout = c(0.01, 0.01)),
+               "'p_dropout' must be of length 1.", fixed = TRUE)
+  expect_error(calculate_all_t(data = dropout, kit = kit, p_conservative = c(0.05, 0.05)),
+               "'p_conservative' must be of length 1.", fixed = TRUE)
+})
+
+test_that("calculate_t validates probabilities before fitting", {
+  data <- data.frame(Dep = 0, Exp = 1)
+
+  for (probability in c(-0.01, 1.01, NA_real_, NaN, Inf)) {
+    expect_error(calculate_t(data, p_dropout = probability),
+                 "'p_dropout' must be numeric [0,1].", fixed = TRUE)
+    expect_error(calculate_t(data, pred_int = probability),
+                 "'pred_int' must be numeric [0,1].", fixed = TRUE)
+  }
+
+  expect_error(calculate_t(data, pred_int = "0.95"),
+               "'pred_int' must be numeric.", fixed = TRUE)
+})
+
+test_that("calculate_t returns NA when the observed range has no conservative threshold", {
+  data <- data.frame(
+    Dep = c(rep(c(1, 1, 1, 0), 6), rep(c(1, 0, 0, 0), 6)),
+    Exp = rep(seq_len(12), each = 4)
+  )
+
+  expect_warning(result <- calculate_t(data, p_dropout = 0.001), NA)
+  expect_gt(result[["T"]], max(data$Exp))
+  expect_true(is.na(result[["Tc"]]))
 })
