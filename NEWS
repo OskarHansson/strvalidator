@@ -1,3 +1,10 @@
+Version 2.5.0.9009
+------------------------------------------------------------------------------
+* Fixed text import in the GUI and in import(). The missing-value strings
+  setting is now passed correctly to read.table() for single files and folders.
+* Added a Markdown manual and tutorial, including analytical threshold methods
+  and worked examples with the bundled data.
+
 Version 2.5.0.9006
 ------------------------------------------------------------------------------
 * Fixed analytical threshold calculations when some samples lack observations

@@ -11,6 +11,11 @@ In order to assure correct results, most of the core functions are extensively
 validated using the 'testthat' package before a new version is released (see
 STR-validator webpage for details).
 
+### Guides
+
+- [Manual](inst/doc/MANUAL.md)
+- [Tutorial](inst/doc/TUTORIAL.md)
+
 STR-validator is a product of the PhD work performed by Oskar Hansson (thesis
 available at the STR-validator website), which was partly funded by the European
 Union seventh Framework Programme (FP7/2007-2013) under grant agreement 

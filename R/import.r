@@ -173,7 +173,7 @@ import <- function(folder = TRUE, extension = "txt",
       tmpdf <- read.table(import_file[f],
         header = TRUE,
         sep = separator, fill = TRUE,
-        na_strings = na_strings,
+        na.strings = na_strings,
         colClasses = "character",
         stringsAsFactors = FALSE
       )
