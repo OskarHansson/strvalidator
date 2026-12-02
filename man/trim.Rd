@@ -15,7 +15,8 @@ trim(
   rm_na_col = TRUE,
   rm_empty_col = TRUE,
   missing = NA,
-  debug = FALSE
+  debug = FALSE,
+  ...
 )
 }
 \arguments{
@@ -46,6 +47,8 @@ while FALSE will preserve the columns.}
 \item{missing}{value to replace missing values with.}
 
 \item{debug}{logical indicating printing debug information.}
+
+\item{...}{Compatibility arguments with the previous dotted names.}
 }
 \value{
 data.frame with extracted result.

@@ -5,7 +5,7 @@
 #'
 #' @details
 #' When \code{reverse = FALSE} (default), checks which data sample names
-#' contain each reference name.  
+#' contain each reference name.
 #' When \code{reverse = TRUE}, checks which reference names are found
 #' within each data sample name (useful for mixture naming).
 #'

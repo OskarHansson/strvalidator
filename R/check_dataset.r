@@ -1,7 +1,7 @@
 #' @title Check Dataset
 #'
 #' @description
-#' Validate that a dataset exists and contains the required structure before 
+#' Validate that a dataset exists and contains the required structure before
 #' analysis.
 #'
 #' @details

@@ -7,7 +7,7 @@
 export(
   object,
   name = NA,
-  use.object.name = is.na(name),
+  use_object_name = is.na(name),
   env = parent.frame(),
   path = NA,
   ext = "auto",
@@ -16,7 +16,8 @@ export(
   height = 2000,
   res = 250,
   overwrite = FALSE,
-  debug = FALSE
+  debug = FALSE,
+  ...
 )
 }
 \arguments{
@@ -26,7 +27,7 @@ export(
 Multiple names as string must be separated by pipe '|' or comma ','.
 If not equal number of names as objects, first name will be used to construct names.}
 
-\item{use.object.name}{logical, if TRUE file name will be the same as object name.}
+\item{use_object_name}{logical, if TRUE file name will be the same as object name.}
 
 \item{env}{environment where the objects exists.}
 
@@ -47,6 +48,8 @@ If .RData all objects will be exported as .RData files.}
 \item{overwrite}{logical, TRUE if existing files should be overwritten.}
 
 \item{debug}{logical indicating printing debug information.}
+
+\item{...}{Accepts the previous dotted name \code{use.object.name}.}
 }
 \value{
 NA if all objects were exported OR,

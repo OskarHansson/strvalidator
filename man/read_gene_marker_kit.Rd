@@ -10,6 +10,8 @@ read_gene_marker_kit(xml_file_path, panel_name, debug = FALSE)
 \item{xml_file_path}{the path to the XML file.}
 
 \item{panel_name}{the name of the panel to be imported.}
+
+\item{debug}{Logical; if \code{TRUE}, print detailed diagnostic messages.}
 }
 \value{
 data.frame

@@ -7,15 +7,48 @@
 read_gene_mapper_kit(bin_files = NULL, panel_files = NULL, debug = FALSE)
 }
 \arguments{
-\item{parent}{widget to get focus when finished.}
+\item{bin_files}{Character with path to GeneMapper `.bins` file.}
+
+\item{panel_files}{Character with path to GeneMapper `.panels` file.}
+
+\item{debug}{Logical; if \code{TRUE}, print detailed messages during import.}
 }
 \value{
-data.frame
+A \code{data.frame} containing kit information with at least the following
+columns:
+\itemize{
+  \item \code{Panel} - panel name
+  \item \code{Marker} - marker name
+  \item \code{Allele} - allele designation
+  \item \code{Size}, \code{Size.Min}, \code{Size.Max} - size information
+  \item \code{Color} - dye color channel
+  \item \code{Repeat} - repeat unit length
+  \item \code{Offset} - estimated marker offset
+}
 }
 \description{
-Import kit definition from GeneMapper bins and panel files.
+Import kit definitions from GeneMapper ID and GeneMapper ID-X *bins* and
+*panels* files to create a standardized kit table used by STR-validator.
 }
 \details{
-Takes the GeneMapper bins and panels file and creates a
-kit definition data frame.
+The function reads GeneMapper ID and GeneMapper ID-X `*.bins` and/or `*.panels`
+files and parses the allele, marker, and dye information into a unified data
+frame. If both types of files are provided, the parsed data are merged using
+\code{\link{combine_bins_and_panels}} to produce a complete kit definition
+table.
+}
+\examples{
+\dontrun{
+kit <- read_gene_mapper_kit(
+  bin_files = "C:/kits/GlobalFiler.bins",
+  panel_files = "C:/kits/GlobalFiler.panels",
+  debug = TRUE
+)
+head(kit)
+}
+
+}
+\seealso{
+\code{\link{combine_bins_and_panels}} for merging bins and panels,
+\code{\link[xml2]{read_xml}} for XML file reading.
 }

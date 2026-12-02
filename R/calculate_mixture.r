@@ -98,7 +98,7 @@ calculate_mixture <- function(
   data$Sample_orig <- data$Sample.Name
 
   # Prepare lowercase versions for internal matching
-  lc <- function(x) if (match_case) tolower(x) else x
+  lc <- function(x) if (match_case) x else tolower(x)
   data$Sample.Name_lc <- lc(data$Sample.Name)
   data$Marker_lc <- lc(data$Marker)
   ref_profiles_df$Sample_lc <- lc(ref_profiles_df$Sample.Name)
@@ -303,14 +303,8 @@ calculate_mixture <- function(
   out_list <- list()
 
   for (s in all_samples) {
-    matches <- ref_names[
-      vapply(
-        ref_names, function(r) {
-          stringr::str_detect(s, stringr::fixed(r, ignore_case = !match_case))
-        },
-        logical(1)
-      )
-    ]
+    locations <- stringr::str_locate(s, stringr::fixed(ref_names))[, "start"]
+    matches <- ref_names[order(locations, na.last = NA)]
 
     if (length(matches) < 2) {
       message("Skipping sample (no matching references): ", s)

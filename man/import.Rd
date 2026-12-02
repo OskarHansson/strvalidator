@@ -9,19 +9,20 @@ import(
   extension = "txt",
   suffix = NA,
   prefix = NA,
-  import.file = NA,
-  folder.name = NA,
-  file.name = TRUE,
-  time.stamp = TRUE,
+  import_file = NA,
+  folder_name = NA,
+  file_name = TRUE,
+  time_stamp = TRUE,
   separator = "\\t",
-  ignore.case = TRUE,
-  auto.trim = FALSE,
-  trim.samples = NULL,
-  trim.invert = FALSE,
-  auto.slim = FALSE,
-  slim.na = TRUE,
-  na.strings = c("NA", ""),
-  debug = FALSE
+  ignore_case = TRUE,
+  auto_trim = FALSE,
+  trim_samples = NULL,
+  trim_invert = FALSE,
+  auto_slim = FALSE,
+  slim_na = TRUE,
+  na_strings = c("NA", ""),
+  debug = FALSE,
+  ...
 )
 }
 \arguments{
@@ -34,38 +35,41 @@ FALSE only selected file will be imported.}
 
 \item{prefix}{string, only files with specified prefix will be imported.}
 
-\item{import.file}{string if file name is provided file will be imported
+\item{import_file}{string if file name is provided file will be imported
 without showing the file open dialogue.}
 
-\item{folder.name}{string if folder name is provided files in folder
+\item{folder_name}{string if folder name is provided files in folder
 will be imported without showing the select folder dialogue.}
 
-\item{file.name}{logical if TRUE the file name is written in a column 'File.Name'.
+\item{file_name}{logical if TRUE the file name is written in a column 'File.Name'.
 NB! Any existing 'File.Name' column is overwritten.}
 
-\item{time.stamp}{logical if TRUE the file modified time stamp is written
+\item{time_stamp}{logical if TRUE the file modified time stamp is written
 in a column 'Time'.
 NB! Any existing 'Time' column is overwritten.}
 
 \item{separator}{character for the delimiter used to separate columns
 (see 'sep' in \code{\link{read.table}} for details).}
 
-\item{ignore.case}{logical indicating if case should be ignored. Only applies
+\item{ignore_case}{logical indicating if case should be ignored. Only applies
 to multiple file import option.}
 
-\item{auto.trim}{logical indicating if dataset should be trimmed.}
+\item{auto_trim}{logical indicating if dataset should be trimmed.}
 
-\item{trim.samples}{character vector with sample names to trim.}
+\item{trim_samples}{character vector with sample names to trim.}
 
-\item{trim.invert}{logical to keep (TRUE) or remove (FALSE) samples.}
+\item{trim_invert}{logical to keep (TRUE) or remove (FALSE) samples.}
 
-\item{auto.slim}{logical indicating if dataset should be slimmed.}
+\item{auto_slim}{logical indicating if dataset should be slimmed.}
 
-\item{slim.na}{logical indicating if rows without data should remain.}
+\item{slim_na}{logical indicating if rows without data should remain.}
 
-\item{na.strings}{character vector with strings to be replaced by NA.}
+\item{na_strings}{character vector with strings to be replaced by NA.}
 
 \item{debug}{logical indicating printing debug information.}
+
+\item{...}{Compatibility arguments with the previous dotted names, such as
+\code{import.file} and \code{na.strings}.}
 }
 \value{
 data.frame with imported result.

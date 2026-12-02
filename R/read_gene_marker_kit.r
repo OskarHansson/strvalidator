@@ -22,25 +22,19 @@ read_gene_marker_kit <- function(xml_file_path, panel_name, debug = FALSE) {
   }
 
   # Validate panel name
-  if (missing(panel_name) || panel_name == "") {
+  if (missing(panel_name) || !is.character(panel_name) ||
+    length(panel_name) != 1L || is.na(panel_name) || !nzchar(panel_name)) {
     stop("The panel name must be provided.")
   }
 
   # Read the XML file
   xml_data <- read_xml(xml_file_path)
 
-  # Determine if all panels should be processed
-  if (panel_name == "All Panels") {
-    # Extract all panels
-    panels <- xml_find_all(xml_data, "//Panel")
-  } else {
-    # Extract the panel based on the specified panel name
-    panel <- xml_find_all(
-      xml_data,
-      paste0("//Panel[PanelName='", panel_name, "']")
-    )
-
-    if (length(panel) == 0) {
+  panels <- xml_find_all(xml_data, "//Panel")
+  if (panel_name != "All Panels") {
+    panel_names <- xml_text(xml_find_first(panels, "./PanelName"))
+    panels <- panels[which(panel_names == panel_name)]
+    if (length(panels) == 0L) {
       stop(paste(
         "The panel named",
         panel_name,
@@ -123,7 +117,9 @@ read_gene_marker_kit <- function(xml_file_path, panel_name, debug = FALSE) {
     }
   }
 
-  # Convert the list to a data frame
+  if (!length(result_list)) {
+    stop("No alleles found in the selected GeneMarker panels.", call. = FALSE)
+  }
   df <- do.call(rbind, result_list)
 
   # Define the dye translation table

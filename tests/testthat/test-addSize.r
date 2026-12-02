@@ -50,3 +50,15 @@ test_that("add_size interpolates, extrapolates and uses offset and repeat when n
   expect_identical(result$Allele, input$Allele[1:6])
   expect_equal(result$Size, c(100, 108, 120, 96, 75, 80))
 })
+
+test_that("add_size interprets a microvariant suffix as a base-pair count", {
+  kit <- data.frame(
+    Marker = c("M1", "M1", "M2"), Allele = c("10", "11", "X"),
+    Size = c(100, 104, 75), Repeat = 4, Offset = 60
+  )
+  data <- data.frame(Marker = c(rep("M1", 4), "M2"),
+    Allele = c("9.3", "10.3", "11.1", "10", "6.2"))
+  expect_equal(suppressMessages(add_size(data, kit))$Size, c(99, 103, 105, 100, 86))
+  legacy <- suppressWarnings(suppressMessages(addSize(data, kit, FALSE, FALSE, FALSE)))
+  expect_equal(legacy$Size, c(99, 103, 105, 100, 86))
+})

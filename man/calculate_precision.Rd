@@ -81,7 +81,7 @@ and the number of missing observations stay unknown in this mode.
 
 An expected allele is observed if its label appears in the correct well.
 It is usable for sizing when there is exactly one matching row and its size
-is a finite number. All rows for a duplicate well/marker/allele are set aside
+is a finite positive number. All rows for a duplicate well/marker/allele are set aside
 for review. Off-ladder calls and unexpected calls are reported separately.
 
 A standard deviation (SD) describes the spread of the measured sizes.

@@ -16,11 +16,11 @@
 #' enabled once valid files are loaded. Data are returned either directly or
 #' via a callback function, depending on the context.
 #'
-#' @param env Environment in which GUI settings are stored (default: 
+#' @param env Environment in which GUI settings are stored (default:
 #' \code{globalenv()}).
 #' @param savegui Logical indicating if GUI settings should be saved between
 #' sessions.
-#' @param debug Logical indicating whether to print detailed diagnostic 
+#' @param debug Logical indicating whether to print detailed diagnostic
 #' messages.
 #' @param parent Optional parent window to assign focus after closing.
 #' @param callback Optional function to receive the imported data instead of
@@ -28,11 +28,11 @@
 #'
 #' @return
 #' If \code{callback} is \code{NULL}, returns a \code{data.frame} containing
-#' the parsed GeneMapper kit definition. Otherwise, returns 
+#' the parsed GeneMapper kit definition. Otherwise, returns
 #' \code{invisible(NULL)} after passing the data to the callback function.
 #'
 #' @seealso
-#' \code{\link{read_gene_mapper_kit}} for reading kits programmatically,  
+#' \code{\link{read_gene_mapper_kit}} for reading kits programmatically,
 #' \code{\link{combine_bins_and_panels}} for merging bins and panels data.
 #'
 #' @examples

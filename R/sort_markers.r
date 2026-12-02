@@ -31,7 +31,7 @@
 #'   upper-case for comparison and factor-level generation.
 #'
 #' @param strict logical  
-#'   If `TRUE`, unknown markers or dyes cause an error.  
+#'   If `TRUE`, unknown markers or dyes cause an error.
 #'   If `FALSE`, a warning is issued and unmatched values are dropped or left as-is.
 #'
 #' @param debug logical  

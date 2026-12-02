@@ -4,7 +4,7 @@
 \alias{slim}
 \title{Slim Data Frames}
 \usage{
-slim(data, fix = NULL, stack = NULL, keep_na = TRUE, debug = FALSE)
+slim(data, fix = NULL, stack = NULL, keep_na = TRUE, debug = FALSE, ...)
 }
 \arguments{
 \item{data}{data.frame.}
@@ -16,6 +16,8 @@ slim(data, fix = NULL, stack = NULL, keep_na = TRUE, debug = FALSE)
 \item{keep_na}{logical, keep a row even if no data.}
 
 \item{debug}{logical indicating printing debug information.}
+
+\item{...}{Accepts the previous dotted name \code{keep.na}.}
 }
 \value{
 data.frame

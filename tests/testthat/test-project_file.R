@@ -100,8 +100,21 @@ test_that("merge requires confirmation for collisions and Open keeps local prefe
   expect_identical(current$samples$Allele, "001")
 
   added <- import_workspace_project(path, current, TRUE, stop, function(names) TRUE)
+  expect_identical(added$workspace, current)
   expect_identical(added$workspace$samples$Allele, "002")
   expect_identical(added$workspace$other, data.frame(x = 1L))
+  current$dialog_result <- data.frame(Height = 100)
+  expect_identical(added$workspace$dialog_result, current$dialog_result)
+})
+
+test_that("adding to protected workspace bindings leaves the workspace intact", {
+  current <- list2env(list(samples = data.frame(Allele = "001")))
+  lockBinding("samples", current)
+  incoming <- list2env(list(additional = data.frame(x = 1L), samples = data.frame(Allele = "002")))
+  path <- tempfile(fileext = project_extension)
+  expect_true(write_workspace_project(path, incoming, "", stop))
+  expect_error(import_workspace_project(path, current, TRUE, stop, function(names) TRUE), "protected")
+  expect_null(current$additional)
   expect_identical(current$samples$Allele, "001")
 })
 

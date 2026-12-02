@@ -17,19 +17,10 @@
 #'
 
 get_setting <- function(key) {
-  # Constants
-  fileName <- "settings.txt" # Name of settings file with file extension.
-  subFolder <- "extdata" # Sub folder in addition to package path.
-  fileSep <- .Platform$file.sep # Platform dependent path separator.
-
-  # Get package path. Could use getPackageName()?
-  packagePath <- path.package("strvalidator", quiet = FALSE)
-
-  # Create path to settings file.
-  filePath <- paste(packagePath, subFolder, fileName, sep = fileSep)
+  filePath <- system.file("extdata", "settings.txt", package = "strvalidator")
 
   # If file exist.
-  if (file.exists(filePath)) {
+  if (nzchar(filePath)) {
     # Read settings file.
     dtable <- fread(
       file = filePath, sep = "=",
@@ -42,11 +33,10 @@ get_setting <- function(key) {
 
     # Get value.
     value <- dtable[key]$value
-    if (isTRUE(debug)) message("Settings: ", key, "=", value)
   } else { # If file don't exist.
 
     # Show file not found message.
-    message("File ", filePath, " not found. Returning NA.")
+    message("Package settings.txt not found. Returning NA.")
 
     # Set NA as return value.
     value <- NA

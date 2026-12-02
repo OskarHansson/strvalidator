@@ -28,6 +28,7 @@
 #' while FALSE will preserve the columns.
 #' @param missing value to replace missing values with.
 #' @param debug logical indicating printing debug information.
+#' @param ... Compatibility arguments with the previous dotted names.
 #'
 #' @return data.frame with extracted result.
 #'
@@ -39,10 +40,12 @@
 
 trim <- function(data, samples = NULL, columns = NULL,
                  word = FALSE, ignore_case = TRUE, invert_s = FALSE, invert_c = FALSE,
-                 rm_na_col = TRUE, rm_empty_col = TRUE, missing = NA, debug = FALSE) {
-  # Variables.
-  colNames <- columns
-
+                 rm_na_col = TRUE, rm_empty_col = TRUE, missing = NA, debug = FALSE, ...) {
+  if (...length()) {
+    apply_legacy_arguments(list(...), match.call(expand.dots = FALSE),
+      c("ignore_case", "invert_s", "invert_c", "rm_na_col", "rm_empty_col"), environment()
+    )
+  }
   if (debug) {
     print(paste("IN:", match.call()[[1]]))
     print("data:")
@@ -255,31 +258,22 @@ trim <- function(data, samples = NULL, columns = NULL,
   }
 
   # Trim data.
-  data <- data[rows, columns]
+  data <- data[rows, columns, drop = FALSE]
 
   if (!is.null(missing)) {
     data[data == ""] <- missing
   }
 
-  if (rm_empty_col) {
-    if (!is.null(ncol(data))) {
-      data <- data[, colSums(data == "") != nrow(data) | colSums(is.na(data)) > 0]
-    }
+  if (rm_empty_col && nrow(data)) {
+    data <- data[, colSums(data == "") != nrow(data) | colSums(is.na(data)) > 0, drop = FALSE]
   }
 
-  if (rm_na_col) {
-    if (!is.null(ncol(data))) {
-      data <- data[, colSums(is.na(data)) < nrow(data)]
-    }
+  if (rm_na_col && nrow(data)) {
+    data <- data[, colSums(is.na(data)) < nrow(data), drop = FALSE]
   }
 
   if (debug) {
     print(paste("EXIT:", match.call()[[1]]))
-  }
-
-  if (is.null(ncol(data))) {
-    data <- data.frame(Name = data)
-    names(data) <- colNames
   }
 
   # Update audit trail.
