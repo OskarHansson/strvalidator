@@ -112,8 +112,8 @@ calculate_mixture <- function(
   if (ol_rm) {
     data <- dplyr::filter(
       data,
-      !stringr::str_detect(
-        Allele,
+      is.na(.data$Allele) | !stringr::str_detect(
+        .data$Allele,
         stringr::fixed(ol_str,
           ignore_case = !match_case
         )
@@ -161,9 +161,9 @@ calculate_mixture <- function(
       exp_alleles <- union(ref1a, ref2a)
 
       # Handle NA and OL before dropin/Mx calculations
-      obs_alleles <- alleles$Allele
-      obs_heights <- alleles$Height
-      obs_alleles <- obs_alleles[!is.na(obs_alleles)]
+      called <- !is.na(alleles$Allele)
+      obs_alleles <- alleles$Allele[called]
+      obs_heights <- alleles$Height[called]
 
       # For Mx, ignore OL alleles
       ol_mask <- stringr::str_detect(

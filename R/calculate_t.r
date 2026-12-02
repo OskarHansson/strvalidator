@@ -8,15 +8,16 @@
 #' (column 'Dep') and explanatory values (column 'Exp') point estimates
 #' corresponding to a risk level of \code{p_dropout} are calculated
 #' using logistic regression: \code{glm(Dep~Exp, family=binomial("logit")}.
-#' A conservative estimate is calculated from the \code{pred_int}.
+#' A conservative estimate is calculated from \code{pred_int} and is
+#' \code{NA} if no value in the observed range meets the specified risk.
 #' In addition the model parameters B0 (intercept) and B1 (slope),
 #' Hosmer-Lemeshow test statistic (p-value), and the number of observed
 #' and dropped out alleles is returned.
 #'
 #' @param data data.frame with dependent and explanatory values in columns named 'Dep' and 'Exp'.
 #' @param log_model logical indicating if data should be log transformed. Default=FALSE.
-#' @param p_dropout numeric accepted risk to calculate point estimate for. Default=0.01.
-#' @param pred_int numeric prediction interval. Default=0.95.
+#' @param p_dropout accepted dropout risk, a number in [0, 1]. Default=0.01.
+#' @param pred_int prediction interval, a number in [0, 1]. Default=0.95.
 #' @param debug logical indicating printing debug information.
 #'
 #' @return vector with named parameters
@@ -31,22 +32,6 @@
 
 
 calculate_t <- function(data, log_model = FALSE, p_dropout = 0.01, pred_int = 0.95, debug = FALSE) {
-  # Calculate alpha for prediction interval.
-  pred_int_alpha <- 1 - pred_int
-
-  if (debug) {
-    print("data")
-    print(str(data))
-    print("log_model")
-    print(log_model)
-    print("p_dropout")
-    print(p_dropout)
-    print("pred_int")
-    print(pred_int)
-    print("pred_int_alpha")
-    print(pred_int_alpha)
-  }
-
   message("Calculate point estimate for stochastic threshold.")
 
   # CHECK DATA ----------------------------------------------------------------
@@ -86,11 +71,25 @@ calculate_t <- function(data, log_model = FALSE, p_dropout = 0.01, pred_int = 0.
   }
 
   # Check numeric arguments.
-  if (!0 <= p_dropout && p_dropout <= 1) {
+  if (!is.finite(p_dropout) || p_dropout < 0 || p_dropout > 1) {
     stop("'p_dropout' must be numeric [0,1].", call. = TRUE)
   }
-  if (!0 <= pred_int && pred_int <= 1) {
+  if (!is.finite(pred_int) || pred_int < 0 || pred_int > 1) {
     stop("'pred_int' must be numeric [0,1].", call. = TRUE)
+  }
+
+  pred_int_alpha <- 1 - pred_int
+  if (debug) {
+    print("data")
+    print(str(data))
+    print("log_model")
+    print(log_model)
+    print("p_dropout")
+    print(p_dropout)
+    print("pred_int")
+    print(pred_int)
+    print("pred_int_alpha")
+    print(pred_int_alpha)
   }
 
   # PREPARE -------------------------------------------------------------------
@@ -183,7 +182,8 @@ calculate_t <- function(data, log_model = FALSE, p_dropout = 0.01, pred_int = 0.
   }
 
   # Calculate conservative threshold at P(D).
-  t_dropout_cons <- xplot[min(which(yconservative < p_dropout))]
+  below_risk <- which(yconservative < p_dropout)
+  t_dropout_cons <- xplot[below_risk[1L]]
 
   # Create result.
   res <- c(T = t_dropout, Tc = t_dropout_cons, p = hos$p.value, B0 = b0, B1 = b1, obs = n_obs, drop = n_drop)

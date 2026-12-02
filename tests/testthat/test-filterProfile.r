@@ -1,5 +1,3 @@
-context("filterProfile")
-
 ################################################################################
 # CHANGE LOG
 # 22.03.2019: Changed deprecated 'matches' to 'expect_match'.
@@ -47,12 +45,12 @@ test_that("filterProfile", {
   set6 <- slim(set1,
     fix = c("Sample.Name", "Marker"),
     stack = c("Allele", "Height"),
-    keep.na = TRUE
+    keep_na = TRUE
   )
   ref6 <- slim(ref1,
     fix = c("Sample.Name", "Marker"),
     stack = c("Allele"),
-    keep.na = TRUE
+    keep_na = TRUE
   )
 
   # Extract a single samples.
@@ -69,18 +67,18 @@ test_that("filterProfile", {
   set9 <- slim(set1, fix = c("Sample.Name", "Marker"), stack = c("Allele", "Height"))
   set9 <- trim(data = set9, samples = "PC1|ladder")
   set9[set9$Sample.Name == "Ladder", ]$Sample.Name <- "NOPC15"
-  ref9 <- suppressWarnings(guessProfile(data = set9, ol.rm = TRUE))
+  ref9 <- suppressWarnings(guess_profile(data = set9, ol_rm = TRUE))
   ref9$Height <- as.character(ref9$Height) # To enable comparison using 'all.equal'.
 
   # TEST 01 -------------------------------------------------------------------
   # Test that filtering of two 'clean' samples work.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set2, ref = ref2,
-    add.missing.loci = FALSE,
-    keep.na = FALSE,
-    ignore.case = FALSE,
+    add_missing_loci = FALSE,
+    keep_na = FALSE,
+    ignore_case = FALSE,
     debug = FALSE
   )
 
@@ -103,18 +101,18 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Dye)))
 
   # Check result.
-  expect_that(ncol(res), equals(5))
-  expect_that(nrow(res), equals(31))
+  expect_equal(ncol(res), 5)
+  expect_equal(nrow(res), 31)
 
   # TEST 02 -------------------------------------------------------------------
   # Test that adding missing loci work.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set3, ref = ref2,
-    add.missing.loci = TRUE,
-    keep.na = TRUE,
-    ignore.case = FALSE,
+    add_missing_loci = TRUE,
+    keep_na = TRUE,
+    ignore_case = FALSE,
     kit = "SGMPlus",
     debug = FALSE
   )
@@ -136,18 +134,18 @@ test_that("filterProfile", {
   expect_true(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(6))
-  expect_that(nrow(res), equals(30))
+  expect_equal(ncol(res), 6)
+  expect_equal(nrow(res), 30)
 
   # TEST 03 -------------------------------------------------------------------
   # Test that keep NA loci work.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set2, ref = ref2,
-    add.missing.loci = FALSE,
-    keep.na = TRUE,
-    ignore.case = FALSE,
+    add_missing_loci = FALSE,
+    keep_na = TRUE,
+    ignore_case = FALSE,
     kit = "SGMPlus",
     debug = FALSE
   )
@@ -169,18 +167,18 @@ test_that("filterProfile", {
   expect_true(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(6))
-  expect_that(nrow(res), equals(32))
+  expect_equal(ncol(res), 6)
+  expect_equal(nrow(res), 32)
 
   # TEST 04 -------------------------------------------------------------------
   # Test that ignore case = FALSE work.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set2, ref = ref2,
-    add.missing.loci = FALSE,
-    keep.na = TRUE,
-    ignore.case = FALSE,
+    add_missing_loci = FALSE,
+    keep_na = TRUE,
+    ignore_case = FALSE,
     kit = "SGMPlus",
     debug = FALSE
   )
@@ -202,57 +200,54 @@ test_that("filterProfile", {
   expect_true(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(6))
-  expect_that(nrow(res), equals(32))
+  expect_equal(ncol(res), 6)
+  expect_equal(nrow(res), 32)
 
   # TEST 05 -------------------------------------------------------------------
   # Test that 'fat' data gives error.
 
   # Test using 'fat' data.
-  expect_that(
-    filterProfile(
+  expect_error(
+    filter_profile(
       data = set1, ref = ref2,
-      add.missing.loci = FALSE,
-      keep.na = TRUE,
-      ignore.case = FALSE,
+      add_missing_loci = FALSE,
+      keep_na = TRUE,
+      ignore_case = FALSE,
       debug = FALSE
-    ),
-    throws_error()
+    )
   )
 
   # Test using 'fat' ref.
-  expect_that(
-    filterProfile(
+  expect_error(
+    filter_profile(
       data = set2, ref = ref1,
-      add.missing.loci = FALSE,
-      keep.na = TRUE,
-      ignore.case = FALSE,
+      add_missing_loci = FALSE,
+      keep_na = TRUE,
+      ignore_case = FALSE,
       debug = FALSE
-    ),
-    throws_error()
+    )
   )
 
   # Test using 'fat' data and ref.
-  expect_that(
-    filterProfile(
+  expect_error(
+    filter_profile(
       data = set1, ref = ref1,
-      add.missing.loci = FALSE,
-      keep.na = TRUE,
-      ignore.case = FALSE,
+      add_missing_loci = FALSE,
+      keep_na = TRUE,
+      ignore_case = FALSE,
       debug = FALSE
-    ),
-    throws_error()
+    )
   )
 
   # TEST 06 -------------------------------------------------------------------
   # Test that filtering of 'dirty' samples work.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set6, ref = ref6,
-    add.missing.loci = FALSE,
-    keep.na = FALSE,
-    ignore.case = FALSE,
+    add_missing_loci = FALSE,
+    keep_na = FALSE,
+    ignore_case = FALSE,
     debug = FALSE
   )
 
@@ -272,8 +267,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(264))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 264)
 
   # Check success of filtering.
   expect_true(all(unique(res$Allele[res$Marker == "AMEL"]) == c("X", "Y")))
@@ -298,11 +293,11 @@ test_that("filterProfile", {
   # Test that filtering using double notation work (16/16 vs 16).
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set1d, ref = ref1d,
-    add.missing.loci = FALSE,
-    keep.na = FALSE,
-    ignore.case = FALSE,
+    add_missing_loci = FALSE,
+    keep_na = FALSE,
+    ignore_case = FALSE,
     debug = FALSE
   )
 
@@ -322,8 +317,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(264))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 264)
 
   # Check success of filtering.
   expect_true(all(unique(res$Allele[res$Marker == "AMEL"]) == c("X", "Y")))
@@ -348,11 +343,11 @@ test_that("filterProfile", {
   # Test that filtering of 'dirty' samples without Sample.Name work.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set8, ref = ref8,
-    add.missing.loci = FALSE,
-    keep.na = FALSE,
-    ignore.case = FALSE,
+    add_missing_loci = FALSE,
+    keep_na = FALSE,
+    ignore_case = FALSE,
     debug = FALSE
   )
 
@@ -372,8 +367,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(270))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 270)
 
   # Check that 'Ladder' is in result.
   expect_true("Ladder" %in% res$Sample.Name)
@@ -401,11 +396,11 @@ test_that("filterProfile", {
   # Test that invert filtering of 'dirty' samples work.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set6, ref = ref6,
-    add.missing.loci = TRUE,
-    keep.na = TRUE,
-    ignore.case = FALSE,
+    add_missing_loci = TRUE,
+    keep_na = TRUE,
+    ignore_case = FALSE,
     invert = TRUE,
     debug = FALSE
   )
@@ -426,8 +421,8 @@ test_that("filterProfile", {
   expect_true(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(240))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 240)
 
   # Check success of filtering.
   expect_false(all(unique(res$Allele[res$Marker == "AMEL"]) %in% c("X", "Y")))
@@ -452,11 +447,11 @@ test_that("filterProfile", {
   # Test that filtering generates incorrect profile in 'fast' mode.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set9, ref = ref9,
-    add.missing.loci = FALSE,
-    keep.na = FALSE,
-    ignore.case = FALSE,
+    add_missing_loci = FALSE,
+    keep_na = FALSE,
+    ignore_case = FALSE,
     exact = FALSE,
     debug = FALSE
   )
@@ -478,8 +473,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(71))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 71)
 
   # Check if filtered profile equals reference.
   expect_false(is.logical(all.equal(res[res$Sample.Name == "NOPC15", ],
@@ -491,11 +486,11 @@ test_that("filterProfile", {
   # Test that filtering generates correct profile in 'fast' mode.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set9, ref = ref9,
-    add.missing.loci = FALSE,
-    keep.na = FALSE,
-    ignore.case = FALSE,
+    add_missing_loci = FALSE,
+    keep_na = FALSE,
+    ignore_case = FALSE,
     exact = TRUE,
     debug = FALSE
   )
@@ -517,8 +512,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(66))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 66)
 
   # Check if filtered profile equals reference.
   expect_true(is.logical(all.equal(res[res$Sample.Name == "NOPC15", ],
@@ -530,11 +525,11 @@ test_that("filterProfile", {
   # Test that filtering generates incorrect profile in 'slow' mode.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set9, ref = ref9,
-    add.missing.loci = TRUE,
-    keep.na = TRUE,
-    ignore.case = FALSE,
+    add_missing_loci = TRUE,
+    keep_na = TRUE,
+    ignore_case = FALSE,
     exact = FALSE,
     debug = FALSE
   )
@@ -556,8 +551,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(105))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 105)
 
   # Check if filtered profile equals reference.
   expect_false(is.logical(all.equal(res[res$Sample.Name == "NOPC15", ],
@@ -569,11 +564,11 @@ test_that("filterProfile", {
   # Test that filtering generates correct profile in 'slow' mode.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set9, ref = ref9,
-    add.missing.loci = TRUE,
-    keep.na = TRUE,
-    ignore.case = FALSE,
+    add_missing_loci = TRUE,
+    keep_na = TRUE,
+    ignore_case = FALSE,
     exact = TRUE,
     debug = FALSE
   )
@@ -595,8 +590,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Height)))
 
   # Check result.
-  expect_that(ncol(res), equals(4))
-  expect_that(nrow(res), equals(66))
+  expect_equal(ncol(res), 4)
+  expect_equal(nrow(res), 66)
 
   # Check if filtered profile equals reference.
   expect_true(is.logical(all.equal(res[res$Sample.Name == "NOPC15", ],
@@ -609,14 +604,14 @@ test_that("filterProfile", {
   # Test that filtering of only quality sensors work.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set7, ref = ref7, kit = "ESSplexSEQS",
-    add.missing.loci = FALSE,
-    keep.na = FALSE,
-    qs.rm = TRUE,
-    sex.rm = FALSE,
-    ignore.case = FALSE,
-    filter.allele = FALSE,
+    add_missing_loci = FALSE,
+    keep_na = FALSE,
+    qs_rm = TRUE,
+    sex_rm = FALSE,
+    ignore_case = FALSE,
+    filter_allele = FALSE,
     debug = FALSE
   )
 
@@ -642,8 +637,8 @@ test_that("filterProfile", {
   expect_false(any(is.na(res$Data.Point)))
 
   # Check result.
-  expect_that(ncol(res), equals(7))
-  expect_that(nrow(res), equals(42))
+  expect_equal(ncol(res), 7)
+  expect_equal(nrow(res), 42)
 
   # Check markers.
   expect_false("QS1" %in% res$Marker)
@@ -692,14 +687,14 @@ test_that("filterProfile", {
   # Test that filtering of only sex markers work.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set7, ref = ref7, kit = "ESSplexSEQS",
-    add.missing.loci = FALSE,
-    keep.na = FALSE,
-    qs.rm = FALSE,
-    sex.rm = TRUE,
-    ignore.case = FALSE,
-    filter.allele = FALSE,
+    add_missing_loci = FALSE,
+    keep_na = FALSE,
+    qs_rm = FALSE,
+    sex_rm = TRUE,
+    ignore_case = FALSE,
+    filter_allele = FALSE,
     debug = FALSE
   )
 
@@ -746,8 +741,8 @@ test_that("filterProfile", {
   expect_true("FGA" %in% res$Marker)
 
   # Check result.
-  expect_that(ncol(res), equals(7))
-  expect_that(nrow(res), equals(42))
+  expect_equal(ncol(res), 7)
+  expect_equal(nrow(res), 42)
 
   # Check success of filtering.
   expect_true(all(c("Q") %in% res$Allele[res$Marker == "QS1"]))
@@ -775,14 +770,14 @@ test_that("filterProfile", {
   # Test that filtering of sex markers and quality sensors work.
 
   # Analyse dataframe.
-  res <- filterProfile(
+  res <- filter_profile(
     data = set7, ref = ref7, kit = "ESSplexSEQS",
-    add.missing.loci = FALSE,
-    keep.na = FALSE,
-    qs.rm = TRUE,
-    sex.rm = TRUE,
-    ignore.case = FALSE,
-    filter.allele = FALSE,
+    add_missing_loci = FALSE,
+    keep_na = FALSE,
+    qs_rm = TRUE,
+    sex_rm = TRUE,
+    ignore_case = FALSE,
+    filter_allele = FALSE,
     debug = FALSE
   )
 
@@ -829,8 +824,8 @@ test_that("filterProfile", {
   expect_true("FGA" %in% res$Marker)
 
   # Check result.
-  expect_that(ncol(res), equals(7))
-  expect_that(nrow(res), equals(40))
+  expect_equal(ncol(res), 7)
+  expect_equal(nrow(res), 40)
 
   # Check success of filtering.
   expect_false(all(c("Q") %in% res$Allele[res$Marker == "QS1"]))
@@ -857,14 +852,14 @@ test_that("filterProfile", {
   # TEST 16 -------------------------------------------------------------------
   # Test that filtering of sex markers, quality sensors, and known alleles work.
 
-  res <- filterProfile(
+  res <- filter_profile(
     data = set7, ref = ref7, kit = "ESSplexSEQS",
-    add.missing.loci = FALSE,
-    keep.na = FALSE,
-    qs.rm = TRUE,
-    sex.rm = TRUE,
-    ignore.case = FALSE,
-    filter.allele = TRUE,
+    add_missing_loci = FALSE,
+    keep_na = FALSE,
+    qs_rm = TRUE,
+    sex_rm = TRUE,
+    ignore_case = FALSE,
+    filter_allele = TRUE,
     debug = FALSE
   )
 
@@ -911,8 +906,8 @@ test_that("filterProfile", {
   expect_true("FGA" %in% res$Marker)
 
   # Check result.
-  expect_that(ncol(res), equals(7))
-  expect_that(nrow(res), equals(31))
+  expect_equal(ncol(res), 7)
+  expect_equal(nrow(res), 31)
 
   # Check success of filtering.
   expect_false(all(c("Q") %in% res$Allele[res$Marker == "QS1"]))
