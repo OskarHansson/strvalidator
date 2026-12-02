@@ -398,17 +398,6 @@ plot_capillary_gui <- function(env = parent.frame(), savegui = NULL, debug = FAL
   grid3[2, 1] <- e3_y_min_edt <- gedit(text = "", width = 5, container = grid3)
   grid3[2, 2] <- e3_y_max_edt <- gedit(text = "", width = 5, container = grid3)
 
-  # FRAME 4 ###################################################################
-
-  #   e4 <- gexpandgroup(text="X labels",
-  #                      horizontal=FALSE,
-  #                      container = f1)
-  #
-  #   grid4 <- glayout(container = e4)
-  #
-  #   grid4[1,1] <- glabel(text="Text size (pts):", container=grid4)
-  #   grid4[1,2] <- e4_size_edt <- gedit(text="8", width=4, container=grid4)
-
   # FUNCTIONS #################################################################
 
 
@@ -423,7 +412,6 @@ plot_capillary_gui <- function(env = parent.frame(), savegui = NULL, debug = FAL
     val_alpha <- as.numeric(svalue(e2_alpha_spb))
     val_ymin <- as.numeric(svalue(e3_y_min_edt))
     val_ymax <- as.numeric(svalue(e3_y_max_edt))
-    # val_size <- as.numeric(svalue(e4_size_edt))
 
     if (debug) {
       print("val_titles")
@@ -444,8 +432,6 @@ plot_capillary_gui <- function(env = parent.frame(), savegui = NULL, debug = FAL
       print(val_ymin)
       print("val_ymax")
       print(val_ymax)
-      #       print("val_size")
-      #       print(val_size)
       print("str(.gData)")
       print(str(.gData))
     }
@@ -616,8 +602,7 @@ plot_capillary_gui <- function(env = parent.frame(), savegui = NULL, debug = FAL
     points_shape = e2_shape_spb,
     points_alpha = e2_alpha_spb,
     axes_y_min = e3_y_min_edt,
-    axes_y_max = e3_y_max_edt,
-    xlabel_size = e4_size_edt
+    axes_y_max = e3_y_max_edt
   )
 
   settings_key <- function(name) {

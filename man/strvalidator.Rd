@@ -21,6 +21,10 @@ versions of the functions available in the strvalidator package. It connects
 functions 'under the hood' to allow a degree of automation not available
 using the command based functions. In addition it provides a project based
 workflow.\cr\cr
+Save and share projects as data-only \code{.strv.json} files. Use Open to
+load a trusted legacy R workspace and Save As to create a new data-only copy.
+The project file stores a description and typed tables. Export plots separately.
+Local paths and GUI settings are kept out of the project file.\cr\cr
 Click \code{Index} at the bottom of the help page to see a complete list
 of functions.
 }

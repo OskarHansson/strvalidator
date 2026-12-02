@@ -1,7 +1,7 @@
 #' @title Calculate Precision
 #'
 #' @description
-#' GUI wrapper for the \code{\link{calculate_precision}} function.
+#' Check sizing variation and find expected alleles that are missing or unusable.
 #'
 #' @details
 #' Simplifies the use of \code{\link{calculate_precision}} by providing a
@@ -22,10 +22,18 @@
 #' frequent non-empty value is used to prefill the Plate ID field in the GUI.
 #' The user may override this value before running the analysis.
 #'
+#' Import or create a plate plan and verified profile in the Workspace, then
+#' select both tables in the Expected observations section. The plan needs
+#' one row per test well with \code{Run.Name} and \code{Cap}. The profile needs
+#' one row per distinct expected \code{Marker} and \code{Allele}. Leave both
+#' selections unset to see suggested counts based on the observed data.
+#' Suggested counts leave completeness unknown. See
+#' \code{\link{calculate_precision}} for the input format and validation references.
+#'
 #' The analysis is performed by calling \code{\link{calculate_precision}}.
 #' Results are saved as two separate data frames in \code{env}:
 #' \code{*_precision_within} (per-injection repeatability metrics) and
-#' \code{*_precision_across} (across-injection reproducibility metrics).
+#' \code{*_precision_across} (variation in injection averages).
 #'
 #' @param env environment in which to search for data frames and save results.
 #' @param savegui logical indicating if GUI settings should be saved in the environment.
@@ -34,6 +42,7 @@
 #'
 #' @return TRUE
 #' @seealso \code{\link{calculate_precision}}
+#' @md
 #' @export
 calculate_precision_gui <- function(env = parent.frame(), savegui = NULL,
                                     debug = FALSE, parent = NULL) {
@@ -66,6 +75,12 @@ calculate_precision_gui <- function(env = parent.frame(), savegui = NULL,
     STR_FRM_OPTIONS     = "Options",
     STR_LBL_PLATE_ID    = "Plate ID:",
     STR_CHK_LADDER      = "Include allelic ladder wells",
+    STR_FRM_EXPECTED    = "Expected observations",
+    STR_LBL_PLATE_PLAN  = "Plate plan:",
+    STR_LBL_PROFILE     = "Verified profile:",
+    STR_DRP_NOT_SET     = "<Not selected>",
+    STR_LBL_EXPECTED    = "Leave both unset to estimate counts from the observed data.",
+    STR_MSG_REVIEW      = "Review sizing observations",
     
     STR_FRM_SAVE        = "Save as",
     STR_LBL_SAVE_WITHIN = "Name for within table:",
@@ -188,6 +203,29 @@ calculate_precision_gui <- function(env = parent.frame(), savegui = NULL,
   
   f1g1 <- ggroup(container = f1, spacing = 1, expand = TRUE, fill = "x")
   include_ladder_chk <- gcheckbox(text = strings$STR_CHK_LADDER, checked = FALSE, container = f1g1)
+
+  expected_frame <- gframe(
+    text = strings$STR_FRM_EXPECTED, horizontal = FALSE, spacing = 1, container = gv
+  )
+  expected_items <- c(strings$STR_DRP_NOT_SET, dataset_list[-1L])
+  plan_row <- ggroup(container = expected_frame, spacing = 1, expand = TRUE, fill = "x")
+  glabel(text = strings$STR_LBL_PLATE_PLAN, container = plan_row)
+  plan_drp <- gcombobox(items = expected_items, selected = 1, container = plan_row, expand = TRUE)
+  profile_row <- ggroup(container = expected_frame, spacing = 1, expand = TRUE, fill = "x")
+  glabel(text = strings$STR_LBL_PROFILE, container = profile_row)
+  profile_drp <- gcombobox(items = expected_items, selected = 1, container = profile_row, expand = TRUE)
+  glabel(text = strings$STR_LBL_EXPECTED, container = expected_frame, anchor = c(-1, 0))
+
+  selected_expected_name <- function(widget) {
+    index <- svalue(widget, index = TRUE)
+    if (length(index) == 1L && !is.na(index) && index > 1L) {
+      expected_items[[index]]
+    }
+  }
+
+  selected_expected_table <- function(name) {
+    if (!is.null(name)) get(name, envir = env, inherits = FALSE)
+  }
   
   # FRAME 2: Save #############################################################
   
@@ -320,14 +358,23 @@ calculate_precision_gui <- function(env = parent.frame(), savegui = NULL,
       svalue(calc_btn) <- old_label
     }, add = TRUE)
     
-    kit_sizes <- get_kit(chosen_kit, what = "Size")
-    
+    plan_name <- selected_expected_name(plan_drp)
+    profile_name <- selected_expected_name(profile_drp)
+    review_messages <- character()
     res <- tryCatch(
-      calculate_precision(
-        data = .g_data,
-        kit_sizes = kit_sizes,
-        plate_id = plate_id,
-        include_ladder = include_ladder
+      withCallingHandlers(
+        calculate_precision(
+          data = .g_data,
+          kit_sizes = get_kit(chosen_kit, what = "Size"),
+          plate_id = plate_id,
+          include_ladder = include_ladder,
+          plate_plan = selected_expected_table(plan_name),
+          expected_profile = selected_expected_table(profile_name)
+        ),
+        warning = function(warning) {
+          review_messages <<- c(review_messages, conditionMessage(warning))
+          invokeRestart("muffleWarning")
+        }
       ),
       error = function(e) {
         gmessage(conditionMessage(e),
@@ -339,10 +386,15 @@ calculate_precision_gui <- function(env = parent.frame(), savegui = NULL,
     )
     
     if (is.null(res)) return(invisible(FALSE))
-    
+    if (length(review_messages)) {
+      gmessage(paste(review_messages, collapse = "\n"),
+        title = strings$STR_MSG_REVIEW, icon = "warning", parent = w
+      )
+    }
+
     settings <- list(
       data = .g_data_name, kit = chosen_kit, plate_id = plate_id,
-      include_ladder = include_ladder
+      include_ladder = include_ladder, plate_plan = plan_name, expected_profile = profile_name
     )
     for (name in names(res)) {
       res[[name]] <- audit_trail(
@@ -350,7 +402,6 @@ calculate_precision_gui <- function(env = parent.frame(), savegui = NULL,
         arguments = FALSE, package = "strvalidator"
       )
     }
-
     # Save as two separate data frames
     if (exists("saveObject", mode = "function", inherits = TRUE)) {
       save_object(name = out_within, object = res$within, parent = w, env = env)
