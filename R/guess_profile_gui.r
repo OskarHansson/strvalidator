@@ -231,7 +231,7 @@ guess_profile_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
         data = val_data,
         ratio = val_ratio,
         height = val_height,
-        na.rm = val_NA,
+        na_rm = val_NA,
         ol_rm = val_OL,
         debug = debug
       )

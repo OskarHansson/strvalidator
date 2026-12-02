@@ -1,6 +1,4 @@
-#' @title Deprecated camelCase aliases
-#' @description
-#' Backward-compatible wrappers for renamed snake_case functions.
+# Backward-compatible wrappers for renamed snake_case functions.
 
 .to_snake_arg_name <- function(x) {
   x <- gsub("\\.", "_", x)
@@ -91,7 +89,8 @@ addOrder <- function(...) {
 #' @keywords internal
 #'
 #' @description
-#' **Deprecated.** Use [add_size()] instead.
+#' **Deprecated.** Use [add_size()] instead. The alias accepts `ignore.case`
+#' for `ignore_case`. Its former `bins` argument is ignored.
 addSize <- function(...) {
   .Deprecated("add_size", package = "strvalidator")
   args <- .remap_legacy_args(as.list(match.call(expand.dots = FALSE)$...))
@@ -259,7 +258,7 @@ calculateMixture <- function(...) {
   .Deprecated("calculate_mixture", package = "strvalidator")
   args <- .remap_legacy_args(as.list(match.call(expand.dots = FALSE)$...))
   if (all(c("ref1", "ref2") %in% names(args))) {
-    refs <- list(quote(strvalidator:::legacy_mixture_references), args$ref1, args$ref2)
+    refs <- list(legacy_mixture_references, args$ref1, args$ref2)
     fallback <- args[intersect("ref_profiles_df", names(args))]
     args$ref_profiles_df <- as.call(c(refs, fallback))
   }

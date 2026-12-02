@@ -1,6 +1,4 @@
-#' @title Deprecated camelCase GUI aliases
-#' @description
-#' Backward-compatible wrappers for renamed snake_case GUI functions.
+# Backward-compatible wrappers for renamed snake_case GUI functions.
 
 .to_snake_arg_name <- function(x) {
   x <- gsub("\\.", "_", x)
