@@ -5,6 +5,13 @@ Version 2.5.0.9008
   criterion.
 * Update regression tests to use current testthat and STR-validator APIs.
   Check expected input coercion and account for known benchmark diagnostics.
+* Save and share projects as data-only .strv.json files. Opening a legacy
+  R workspace requires explicit trust confirmation. Use Save As to convert it.
+* Compare sizing observations against a plate plan and verified allele profile.
+  Report missing wells and unusable sizes. Without a plan, show suggested
+  counts from comparable injections and leave study completeness unknown.
+* Fix missing-value handling in text import and add a Markdown manual and
+  tutorial.
 
 Version 2.5.0.9007
 ------------------------------------------------------------------------------
