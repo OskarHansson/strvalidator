@@ -8,6 +8,20 @@ Version 2.5.0.9009
 * Keep existing analysis dialogs connected to the workspace when adding projects.
 * Repair named GeneMarker panel import, localized GUI strings, and legacy R
   argument handling. Regenerate help for the current public API.
+* Preserve peak-slot alignment when slimming and reject conflicting metadata
+  joins and ambiguous mixture contributors. Count absent expected mixture
+  loci in recovery and keep drop-ins out of mixture proportion estimates.
+* Correct word-boundary masking and tied-height AT2 estimates. Use the same
+  stochastic cutoff checks in the API and plotting dialog.
+* Use exact sample names and verify every requested marker for result subtypes.
+  Confirm before opening a project over a populated workspace.
+* Restore GeneMapper ID and ID-X kit import and preserve physical bins when
+  estimating offsets. Check the amount groups and variances used for AT6.
+* Apply pull-up ratio limits per peak and count distinct dyes in each spike
+  window. Preserve unrelated rows during spike and artefact removal.
+* Add regression tests for AT6, kit import, peak artefacts and the Windows
+  desktop workflow. Streamline dropout and stutter tests and compress the
+  bundled R datasets losslessly at build time.
 
 Version 2.5.0.9008
 ------------------------------------------------------------------------------

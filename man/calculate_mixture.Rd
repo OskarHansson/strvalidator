@@ -72,7 +72,9 @@ a drop-in.
 All reference sample names must be unique within and between the reference
 datasets. Each mixture sample must contain both reference names (as
 substrings) to be paired automatically. The first match in the mixture name
-is assumed to be the major component and the second the minor.
+is assumed to be the major component and the second the minor. Ambiguous
+or overlapping reference matches are rejected. Profile recovery includes
+loci expected for both references that have no observed calls.
 
 Mixture proportion is calculated according to:
 \cr Locus style (minor:MAJOR) | Mx

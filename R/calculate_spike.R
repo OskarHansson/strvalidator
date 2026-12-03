@@ -11,7 +11,7 @@
 #' method is faster because it uses the data.table package. The accurate method
 #' is slower because it uses nested loops - the first through each sample to
 #' calculate the distance between all peaks, and the second loops through the
-#' distance matrix to identify which peaks lies within the tolerance.
+#' distance matrix to count the distinct dyes within tolerance of each peak.
 #' NB! The quick method may not catch all spikes since two peaks can be
 #' separated by rounding e.g. 200.5 and 200.6 becomes 200 and 201 respectively.
 #'
@@ -21,8 +21,8 @@
 #' minus one to allow for one unlabeled peak).
 #' @param tolerance numeric tolerance for Size. For the quick and dirty
 #' rounding method e.g. 1.5 rounds Size to +/- 0.75 bp. For the slower but
-#' more accurate method the value is the maximum allowed difference between
-#' peaks in a spike.
+#' more accurate method the value is the maximum distance from the candidate
+#' peak to each neighbouring peak.
 #' @param kit string or numeric for the STR-kit used (NULL = auto detect).
 #' @param quick logical TRUE for the quick and dirty method. Default is FALSE
 #' which use a slower but more accurate method.
@@ -118,9 +118,13 @@ calculate_spike <- function(data, threshold = NULL, tolerance = 2, kit = NULL,
     DT <- add_color(data = DT, kit = kit, need = "Dye")
   }
 
+  if (!"File.Name" %in% names(DT)) {
+    DT[, "File.Name" := ""]
+  }
+
   # Add Id if not present.
   if (!"Id" %in% names(DT)) {
-    DT$Id <- paste(DT$Sample.Name, DT$File.Name)
+    DT$Id <- paste(DT$Sample.Name, DT$File.Name, recycle0 = TRUE)
   }
 
   # Analyse -------------------------------------------------------------------
@@ -149,7 +153,7 @@ calculate_spike <- function(data, threshold = NULL, tolerance = 2, kit = NULL,
     res <- DT[, "Peaks" := .N, by = c("Id", "Round")]
 
     # Count number of dyes of same size per sample.
-    res <- res[, "Dyes" := length(unique(Dye)), by = c("Id", "Round")]
+    res <- res[, "Dyes" := data.table::uniqueN(Dye, na.rm = TRUE), by = c("Id", "Round")]
 
     # Extract samples with at least 'threshold' peaks of the same size.
     res <- res[get(col3) >= threshold, ]
@@ -162,8 +166,9 @@ calculate_spike <- function(data, threshold = NULL, tolerance = 2, kit = NULL,
     # Add column for number of peaks within accepted distance.
     DT$Peaks <- as.numeric(NA)
 
-    # Add column for index of peaks within accepted distance.
+    # Add columns for the neighbouring peaks and their distinct dyes.
     DT$Dist <- as.character(NA)
+    DT$Dyes <- NA_integer_
 
     # Get unique Id's.
     id <- unique(DT$Id)
@@ -182,38 +187,22 @@ calculate_spike <- function(data, threshold = NULL, tolerance = 2, kit = NULL,
       # Select current sample.
       selected <- DT$Id == id[i]
 
-      # Calculate distance.
-      currentDist <- dist(DT[selected, ]$Size)
+      sample_dyes <- DT$Dye[selected]
+      currentMat <- as.matrix(dist(DT$Size[selected]))
+      currentDist <- character(nrow(currentMat))
+      currentPeaks <- numeric(nrow(currentMat))
+      currentDyes <- integer(nrow(currentMat))
 
-      # Check if result.
-      if (length(currentDist) != 0) {
-        currentMat <- as.matrix(currentDist)
-
-        # Get length of current matrix.
-        lenMat <- length(row.names(currentMat))
-
-        # Allocate vectors.
-        currentDist <- rep(as.character(NA), lenMat)
-        currentPeaks <- rep(as.numeric(NA), lenMat)
-
-        for (r in seq(from = 1, to = lenMat)) {
-          # Extract peaks whose difference is tolerated.
-          closePeaks <- which(currentMat[r, ] <= tolerance)
-          currentDist[r] <- paste(closePeaks, collapse = ",")
-          currentPeaks[r] <- length(closePeaks)
-        }
-
-        # Write result.
-        DT[selected, ]$Dist <- currentDist
-        DT[selected, ]$Peaks <- currentPeaks
+      for (r in seq_len(nrow(currentMat))) {
+        closePeaks <- which(currentMat[r, ] <= tolerance)
+        currentDist[r] <- paste(closePeaks, collapse = ",")
+        currentPeaks[r] <- length(closePeaks)
+        currentDyes[r] <- data.table::uniqueN(sample_dyes[closePeaks], na.rm = TRUE)
       }
+
+      DT[selected, c("Dist", "Peaks", "Dyes") := list(currentDist, currentPeaks, currentDyes)]
     }
-
-    # Count number of dyes of same size per sample.
-    res <- DT[, "Dyes" := length(unique(Dye)), by = c("Id", "Dist")]
-
-    # Extract samples with at least 'threshold' peaks of the same size.
-    res <- res["Dist" >= threshold, ]
+    res <- DT
   }
 
   # Remove 'false' spikes (multiple peaks in same dye).

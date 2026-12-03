@@ -34,6 +34,11 @@
 
 
 calculate_t <- function(data, log_model = FALSE, p_dropout = 0.01, pred_int = 0.95, debug = FALSE) {
+  fit_dropout_threshold(data, log_model, p_dropout, pred_int, debug)$estimates
+}
+
+fit_dropout_threshold <- function(data, log_model, p_dropout, pred_int, debug = FALSE,
+                                  include_predictions = FALSE) {
   message("Calculate point estimate for stochastic threshold.")
 
   # CHECK DATA ----------------------------------------------------------------
@@ -117,9 +122,10 @@ calculate_t <- function(data, log_model = FALSE, p_dropout = 0.01, pred_int = 0.
   n_obs <- sum(data$Dep == 0)
   res <- c(T = NA_real_, Tc = NA_real_, p = NA_real_, B0 = NA_real_, B1 = NA_real_,
            obs = n_obs, drop = n_drop)
+  result <- list(estimates = res, observations = data, predictions = NULL, model = NULL)
   if (n_drop == 0L || n_obs == 0L || length(unique(data$Exp)) < 2L) {
     message("Threshold unavailable. The fit needs both outcomes and variable peak heights.")
-    return(res)
+    return(result)
   }
 
   observed_range <- range(data$Exp)
@@ -139,10 +145,15 @@ calculate_t <- function(data, log_model = FALSE, p_dropout = 0.01, pred_int = 0.
   b0 <- coefficients[[1L]]
   b1 <- coefficients[[2L]]
   res[c("B0", "B1")] <- c(b0, b1)
-  if (!dropoutModel$converged || any(!is.finite(coefficients)) ||
-    b1 * diff(range(data$Exp)) >= -sqrt(.Machine$double.eps)) {
+  result$estimates <- res
+  if (!dropoutModel$converged || any(!is.finite(coefficients))) {
+    message("Threshold unavailable. The logistic fit did not yield finite, converged coefficients.")
+    return(result)
+  }
+  decreasing <- b1 * diff(range(data$Exp)) < -sqrt(.Machine$double.eps)
+  if (!decreasing) {
     message("Threshold unavailable. The fitted dropout risk must decrease with peak height.")
-    return(res)
+    if (!include_predictions) return(result)
   }
 
   hos <- tryCatch(
@@ -151,17 +162,27 @@ calculate_t <- function(data, log_model = FALSE, p_dropout = 0.01, pred_int = 0.
   )
   res["p"] <- hos
 
-  point <- (stats::qlogis(p_dropout) - b0) / b1
-  if (log_model) point <- exp(point)
-  if (p_dropout > 0 && p_dropout < 1 && is.finite(point) && point >= 0) res["T"] <- point
-
   # Use the existing 1 RFU grid and include the actual upper bound.
   xplot <- unique(c(seq(observed_range[1L], observed_range[2L]), observed_range[2L]))
   prediction <- predict(dropoutModel,
     data.frame(Exp = if (log_model) log(xplot) else xplot), type = "link", se.fit = TRUE
   )
-  upper_risk <- plogis(prediction$fit + qnorm(1 - pred_int_alpha) * prediction$se.fit)
-  unsafe <- which(is.na(upper_risk) | upper_risk >= p_dropout)
-  res["Tc"] <- xplot[max(c(0L, unsafe)) + 1L]
-  res
+  if (decreasing) {
+    point <- (stats::qlogis(p_dropout) - b0) / b1
+    if (log_model) point <- exp(point)
+    if (p_dropout > 0 && p_dropout < 1 && is.finite(point) && point >= 0) res["T"] <- point
+    upper_risk <- plogis(prediction$fit + qnorm(1 - pred_int_alpha) * prediction$se.fit)
+    unsafe <- which(is.na(upper_risk) | upper_risk >= p_dropout)
+    res["Tc"] <- xplot[max(c(0L, unsafe)) + 1L]
+  }
+  if (include_predictions) {
+    interval <- qnorm(1 - pred_int_alpha / 2) * prediction$se.fit
+    result$model <- dropoutModel
+    result$predictions <- data.frame(
+      Exp = xplot, Prob = plogis(prediction$fit),
+      ylower = plogis(prediction$fit - interval), yupper = plogis(prediction$fit + interval)
+    )
+  }
+  result$estimates <- res
+  result
 }

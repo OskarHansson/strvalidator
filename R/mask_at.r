@@ -322,7 +322,7 @@ mask_at <- function(data, ref = NULL, mask_height = TRUE, height = 500,
       ))
 
       # Select current reference sample.
-      selRef <- ref$Sample.Name == grepNames[r]
+      selRef <- ref$Sample.Name == refNames[r]
 
       # Get markers for current reference sample.
       marker <- unique(ref$Marker)

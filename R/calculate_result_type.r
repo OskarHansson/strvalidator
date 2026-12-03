@@ -105,10 +105,16 @@ calculate_result_type <- function(data, kit = NULL, add_missing_marker = TRUE,
     data <- add_marker(data = data, marker = markers, ignore_case = TRUE, debug = debug)
   }
 
-  if (!is.numeric(data$Height)) {
-    message("'Height' not numeric. Converting to numeric.")
-    data$Height <- as.numeric(data$Height)
+  if (!is.null(threshold)) {
+    if (!"Height" %in% names(data)) {
+      stop("'data' must contain 'Height' when a threshold is supplied.", call. = FALSE)
+    }
+    if (!is.numeric(data$Height)) data$Height <- as.numeric(as.character(data$Height))
   }
+  subset_markers <- if (is.null(marker_subset)) character() else {
+    trimws(strsplit(marker_subset, "|", fixed = TRUE)[[1L]])
+  }
+  subset_markers <- subset_markers[nzchar(subset_markers)]
 
   # CALCULATE -----------------------------------------------------------------
   # NB! Strings used for classification must be identical to the ones used to
@@ -131,7 +137,7 @@ calculate_result_type <- function(data, kit = NULL, add_missing_marker = TRUE,
     ))
 
     # Get current sample.
-    sampleData <- data[data$Sample == sampleNames[s], ]
+    sampleData <- data[which(data$Sample.Name == sampleNames[s]), , drop = FALSE]
 
     if (debug) {
       print("Current sample data:")
@@ -177,10 +183,9 @@ calculate_result_type <- function(data, kit = NULL, add_missing_marker = TRUE,
       res[s, ] <- c(sampleNames[s], "Partial", subtype)
 
       # Check for subset.
-      if (!is.null(marker_subset)) {
-        # Subset data.
-        selectedMarkers <- grepl(marker_subset, sampleData$Marker)
-        if (all(!is.na(sampleData$Allele[selectedMarkers]))) {
+      if (length(subset_markers)) {
+        called_markers <- unique(sampleData$Marker[!is.na(sampleData$Allele)])
+        if (all(subset_markers %in% called_markers)) {
           # Full subset profile.
           res[s, ] <- c(sampleNames[s], "Partial", paste("Complete", subset_name))
         }
@@ -190,7 +195,7 @@ calculate_result_type <- function(data, kit = NULL, add_missing_marker = TRUE,
       res[s, ] <- c(sampleNames[s], "Complete profile", "Complete profile")
 
       # Check against threshold.
-      if (!is.null(threshold) && all(sampleData$Height > threshold)) {
+      if (!is.null(threshold) && all(is.finite(sampleData$Height) & sampleData$Height > threshold)) {
         # Complete profile, all peaks > T.
         res[s, ] <- c(sampleNames[s], "Complete profile", paste("all peaks >", threshold))
       }

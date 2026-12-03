@@ -328,13 +328,18 @@ read_workspace_project <- function(path, confirm_legacy = function(path) FALSE) 
   list(objects = mget(keys, incoming, inherits = FALSE), description = description)
 }
 
-import_workspace_project <- function(path, workspace, add, confirm_legacy, confirm_replace) {
+import_workspace_project <- function(path, workspace, add, confirm_legacy, confirm_replace,
+                                     confirm_discard = function(objects) TRUE) {
+  current_names <- ls(workspace, all.names = TRUE)
+  local_settings <- startsWith(current_names, ".strvalidator_")
+  if (!add && any(!local_settings) && !isTRUE(confirm_discard(current_names[!local_settings]))) {
+    return(NULL)
+  }
   incoming <- read_workspace_project(path, confirm_legacy)
   if (is.null(incoming)) {
     return(NULL)
   }
 
-  current_names <- ls(workspace, all.names = TRUE)
   if (add) {
     collisions <- intersect(names(incoming$objects), current_names)
     if (length(collisions) && !isTRUE(confirm_replace(collisions))) {
@@ -350,7 +355,7 @@ import_workspace_project <- function(path, workspace, add, confirm_legacy, confi
     list2env(incoming$objects, envir = workspace)
     return(list(workspace = workspace, description = incoming$description))
   }
-  current_names <- current_names[startsWith(current_names, ".strvalidator_")]
+  current_names <- current_names[local_settings]
   staged <- list2env(mget(current_names, workspace, inherits = FALSE), parent = emptyenv())
   list2env(incoming$objects, envir = staged)
   list(workspace = staged, description = incoming$description)

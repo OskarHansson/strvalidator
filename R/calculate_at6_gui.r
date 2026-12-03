@@ -391,7 +391,7 @@ calculate_at6_gui <- function(env = parent.frame(), savegui = NULL,
       unblockHandlers(calculate_btn)
       enabled(calculate_btn) <- FALSE
 
-      datanew <- calculate_at6(
+      datanew <- tryCatch(calculate_at6(
         data = .gData,
         ref = .gRef,
         amount = .gAm,
@@ -399,7 +399,15 @@ calculate_at6_gui <- function(env = parent.frame(), savegui = NULL,
         alpha = val_alpha,
         ignore_case = val_ignore_case,
         debug = debug
-      )
+      ), error = function(error) {
+        gmessage(conditionMessage(error), title = "Calculation error", icon = "error", parent = w)
+        NULL
+      })
+      if (is.null(datanew)) {
+        svalue(calculate_btn) <- strings$STR_BTN_CALCULATE
+        enabled(calculate_btn) <- TRUE
+        return(invisible(NULL))
+      }
 
       # Update audit trail.
       datanew <- audit_trail(

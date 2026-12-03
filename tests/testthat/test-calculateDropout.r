@@ -64,7 +64,7 @@ test_that("calculateDropout", {
   # Get sample.
   testSample <- set4[set4$Sample.Name == "37-F2.8", ]
 
-  res <- calculate_dropout(data = testSample, ref = ref4, ignore_case = TRUE)
+  res <- calculate_dropout(data = testSample, ref = ref4, kit = "ESX17", ignore_case = TRUE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -110,7 +110,7 @@ test_that("calculateDropout", {
   # Get sample.
   testSample <- set4[set4$Sample.Name == "09-BC8", ]
 
-  res <- calculate_dropout(data = testSample, ref = ref4, ignore_case = TRUE)
+  res <- calculate_dropout(data = testSample, ref = ref4, kit = "ESX17", ignore_case = TRUE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -157,7 +157,7 @@ test_that("calculateDropout", {
   # Get sample.
   testSample <- set4[set4$Sample.Name == "09-BC8", ]
 
-  res <- calculate_dropout(data = testSample, ref = ref4, ignore_case = FALSE)
+  res <- calculate_dropout(data = testSample, ref = ref4, kit = "ESX17", ignore_case = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -180,7 +180,7 @@ test_that("calculateDropout", {
   # Get samples.
   testSample <- set4[set4$Sample.Name == "09-BC8" | set4$Sample.Name == "10-bc9", ]
 
-  res <- calculate_dropout(data = testSample, ref = ref4, ignore_case = TRUE)
+  res <- calculate_dropout(data = testSample, ref = ref4, kit = "ESX17", ignore_case = TRUE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -227,7 +227,7 @@ test_that("calculateDropout", {
   # Get samples.
   testSample <- set4[set4$Sample.Name == "09-BC8" | set4$Sample.Name == "10-bc9", ]
 
-  res <- calculate_dropout(data = testSample, ref = ref4, ignore_case = FALSE)
+  res <- calculate_dropout(data = testSample, ref = ref4, kit = "ESX17", ignore_case = FALSE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -275,7 +275,7 @@ test_that("calculateDropout", {
   # Remove all rows without an allele.
   testSample <- testSample[!is.na(testSample$Allele), ]
 
-  res <- calculate_dropout(data = testSample, ref = ref4, ignore_case = TRUE)
+  res <- calculate_dropout(data = testSample, ref = ref4, kit = "ESX17", ignore_case = TRUE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -320,7 +320,7 @@ test_that("calculateDropout", {
   # Get samples.
   testSample <- set4[set4$Sample.Name == "03-A2.1", ]
 
-  res <- calculate_dropout(data = testSample, ref = ref4, ignore_case = TRUE)
+  res <- calculate_dropout(data = testSample, ref = ref4, kit = "ESX17", ignore_case = TRUE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))
@@ -371,7 +371,7 @@ test_that("calculateDropout", {
   testRef <- ref4
   testRef[testRef$Sample.Name == "F2", ]$Sample.Name <- "A2B"
 
-  res <- calculate_dropout(data = testSample, ref = testRef, ignore_case = TRUE)
+  res <- calculate_dropout(data = testSample, ref = testRef, kit = "ESX17", ignore_case = TRUE)
 
   # Check return class.
   expect_match(class(res), class(data.frame()))

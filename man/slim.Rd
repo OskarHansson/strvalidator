@@ -13,7 +13,8 @@ slim(data, fix = NULL, stack = NULL, keep_na = TRUE, debug = FALSE, ...)
 
 \item{stack}{vector of strings with column names to slim.}
 
-\item{keep_na}{logical, keep a row even if no data.}
+\item{keep_na}{logical, preserve one empty output row for each input row
+with no observed fields in any peak slot.}
 
 \item{debug}{logical indicating printing debug information.}
 
@@ -27,6 +28,8 @@ Slim data frames with repeated columns.
 }
 \details{
 Stack repeated columns into single columns.
+All stacked fields stay aligned by their numbered peak slot. A slot with
+any observed field is retained, including slots with some missing fields.
 For example, the following data frame:
  Sample.Name|Marker|Allele.1|Allele.2|Size.1|Size.2|Data.Point..
 using this command:

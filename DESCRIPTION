@@ -17,6 +17,7 @@ Imports: ggplot2 (>= 2.0.0), gWidgets2, gWidgets2tcltk (> 1.0.6),
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
+BuildResaveData: best
 Description: An open source platform for validation and process control.
     Tools to analyze data from internal validation of forensic short tandem
     repeat (STR) kits are provided. The tools are developed to provide

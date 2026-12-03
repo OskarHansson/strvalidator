@@ -116,9 +116,7 @@ read_gene_mapper_kit <- function(bin_files = NULL, panel_files = NULL,
       }
     )
 
-    # Detect GeneMapper version
-    gm_version <- detect_gm_version(file_content)
-    bin_schema <- bin_schema[[gm_version]]
+    detect_gm_version(file_content)
 
     split_content <- strsplit(file_content, delimiter)
 
@@ -129,6 +127,10 @@ read_gene_mapper_kit <- function(bin_files = NULL, panel_files = NULL,
     # Loop over all rows
     for (current_row in split_content) {
       current_tag <- current_row[1]
+      if (is.na(current_tag) || !nzchar(trimws(current_tag)) ||
+          startsWith(trimws(current_tag), "#")) {
+        next
+      }
 
       if (current_tag == key_panel) {
         panel_name <- current_row[2]
@@ -148,15 +150,8 @@ read_gene_mapper_kit <- function(bin_files = NULL, panel_files = NULL,
         allele_min <- as.numeric(current_row[3])
         allele_max <- as.numeric(current_row[4])
 
-        allele_virtual <- 0L # Default to physical allele fragment
-        if (bin_schema$has_virtual &&
-          length(current_row) >= 5 &&
-          grepl(bin_schema$virtual_value,
-            current_row[5],
-            ignore.case = TRUE
-          )) {
-          allele_virtual <- 1L # Virtual allele bin
-        }
+        # Both GeneMapper formats mark virtual alleles in the fifth field.
+        allele_virtual <- as.integer(tolower(trimws(current_row[5])) %in% "virtual")
 
         results[[length(results) + 1]] <- data.frame(
           Panel = panel_name,
@@ -197,9 +192,7 @@ read_gene_mapper_kit <- function(bin_files = NULL, panel_files = NULL,
       }
     )
 
-    # Detect GeneMapper version
-    gm_version <- detect_gm_version(file_content)
-    panel_schema <- panel_schema[[gm_version]]
+    detect_gm_version(file_content)
 
     split_content <- strsplit(file_content, delimiter)
 
@@ -209,6 +202,10 @@ read_gene_mapper_kit <- function(bin_files = NULL, panel_files = NULL,
     for (row in seq_along(split_content)) {
       current_row <- split_content[[row]]
       current_tag <- current_row[1]
+      if (is.na(current_tag) || !nzchar(trimws(current_tag)) ||
+          startsWith(trimws(current_tag), "#")) {
+        next
+      }
 
       if (current_tag == key_panel) {
         panel_name <- current_row[2]
@@ -216,13 +213,13 @@ read_gene_mapper_kit <- function(bin_files = NULL, panel_files = NULL,
         next
       }
 
-      if (!is.null(panel_name) && !grepl("#", current_tag, fixed = TRUE)) {
+      if (!is.null(panel_name)) {
         marker_name <- current_row[1]
         color_name <- tolower(current_row[2])
         range_min <- as.numeric(current_row[3])
         range_max <- as.numeric(current_row[4])
 
-        repeat_unit <- as.numeric(current_row[panel_schema$repeat_col])
+        repeat_unit <- as.numeric(current_row[6])
 
         results[[length(results) + 1]] <- data.frame(
           Panel = panel_name,
@@ -466,7 +463,8 @@ combine_bins_and_panels <- function(bin, panel) {
       sel_marker <- kit$Marker == marker[m]
 
       # Get smallest physical (non-virtual) ladder fragment
-      fragments <- kit$Size[sel_panel & sel_marker & kit$Virtual == 0]
+      physical <- sel_panel & sel_marker & kit$Virtual == 0
+      fragments <- kit$Size[physical]
 
       if (length(fragments) == 0) {
         kit$Offset[sel_panel & sel_marker] <- NA_real_
@@ -476,9 +474,8 @@ combine_bins_and_panels <- function(bin, panel) {
       min_fragment <- min(fragments)
 
       # Get corresponding allele(s)
-      alleles <- kit$Allele[
-        sel_panel & sel_marker & kit$Size == min_fragment
-      ]
+      smallest <- physical & kit$Size == min_fragment
+      alleles <- kit$Allele[smallest]
       alleles <- unique(alleles)
 
       if (length(alleles) != 1) {
@@ -499,9 +496,7 @@ combine_bins_and_panels <- function(bin, panel) {
       }
 
       # Get the repeat unit
-      repeat_unit <- unique(
-        kit$Repeat[sel_panel & sel_marker & kit$Size == min_fragment]
-      )
+      repeat_unit <- unique(kit$Repeat[smallest])
 
       if (length(repeat_unit) != 1 || is.na(repeat_unit)) {
         kit$Offset[sel_panel & sel_marker] <- NA_real_

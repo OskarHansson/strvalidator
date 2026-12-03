@@ -10,7 +10,9 @@
 #' recommended in the reference by analyzing the background signal (noise).
 #' In addition method 7, a log-normal version of method 1 has been implemented.
 #' Method 1: The average signal + 'k' * the standard deviation.
-#' Method 2: The percentile rank method. The percentage of noise peaks below 'rank_t'.
+#' Method 2: The lowest height whose empirical cumulative fraction exceeds
+#' 'rank_t'. Tied heights share their cumulative fraction. At rank 1 the
+#' maximum observed height is returned.
 #' Method 4: Utilize the mean and standard deviation and the critical value obtained
 #' from the t-distribution for confidence interval 'alpha' (one-sided) and observed
 #' peaks analyzed (i.e. not masked) minus one as degrees of freedom, and the number
@@ -226,8 +228,9 @@ calculate_at <- function(data, ref = NULL, mask_height = TRUE, height = 500,
     )
   }
 
-  if (!is.numeric(rank_t)) {
-    stop("'rank_t' must be numeric",
+  if (!is.numeric(rank_t) || length(rank_t) != 1L || !is.finite(rank_t) ||
+    rank_t < 0 || rank_t > 1) {
+    stop("'rank_t' must be a probability between 0 and 1",
       call. = TRUE
     )
   }
@@ -280,10 +283,15 @@ calculate_at <- function(data, ref = NULL, mask_height = TRUE, height = 500,
   # Internal functions --------------------------------------------------------
 
   # Function to calculate the percentile rank .
-  percentileRank <- function(x) trunc(rank(x)) / length(x)
+  percentileRank <- function(x) rank(x, ties.method = "max") / length(x)
 
   # Function to get height above a percentile.
-  rankThreshold <- function(x, t) min(x[percentileRank(x) > t])
+  rankThreshold <- function(x, t) {
+    x <- sort(x[is.finite(x)])
+    if (!length(x)) return(NA_real_)
+    index <- which(seq_along(x) / length(x) > t)[1L]
+    x[if (is.na(index)) length(x) else index]
+  }
 
   # Convert -------------------------------------------------------------------
 
@@ -447,10 +455,11 @@ calculate_at <- function(data, ref = NULL, mask_height = TRUE, height = 500,
   # Analyse2 ------------------------------------------------------------------
 
   # Calculate complete percentile rank list.
+  ranked_heights <- sort(dt$Height[is.finite(dt$Height)])
   res2 <- data.frame(
-    Height = unique(sort(dt$Height)),
-    Rank = unique(percentileRank(sort(dt$Height))),
-    Observations = as.numeric(table(dt$Height))
+    Height = unique(ranked_heights),
+    Rank = unique(percentileRank(ranked_heights)),
+    Observations = rle(ranked_heights)$lengths
   )
 
   # Masked data ---------------------------------------------------------------
