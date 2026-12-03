@@ -15,6 +15,13 @@ Version 2.5.0.9009
   stochastic cutoff checks in the API and plotting dialog.
 * Use exact sample names and verify every requested marker for result subtypes.
   Confirm before opening a project over a populated workspace.
+* Restore GeneMapper ID and ID-X kit import and preserve physical bins when
+  estimating offsets. Check the amount groups and variances used for AT6.
+* Apply pull-up ratio limits per peak and count distinct dyes in each spike
+  window. Preserve unrelated rows during spike and artefact removal.
+* Add regression tests for AT6, kit import, peak artefacts and the Windows
+  desktop workflow. Streamline dropout and stutter tests and compress the
+  bundled R datasets losslessly at build time.
 
 Version 2.5.0.9008
 ------------------------------------------------------------------------------

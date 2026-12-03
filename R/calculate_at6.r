@@ -11,6 +11,8 @@
 #' and the average peak height is calculated. Linear regression or
 #' Weighted linear regression with amount of DNA as the predictor for
 #' the peak height is performed.
+#' Both fits require at least three distinct finite amounts. The weighted fit
+#' also requires positive finite peak-height variance at each amount.
 #' Method 6: A simplified version of the upper limit approach.
 #' AT6 = y-intercept + t-statistic * standard error of the regression.
 #' Assumes the y-intercept is not different from the mean blank signal.
@@ -33,7 +35,7 @@
 #' and 'Allele'.
 #' @param amount data.frame containing at least columns 'Sample.Name' and 'Amount'.
 #' If NULL 'data' must contain a column 'Amount'.
-#' @param weighted logical to calculate weighted linear regression (weight=1/se^2).
+#' @param weighted logical to calculate weighted linear regression (weight=1/sd^2).
 #' @param alpha numeric [0,1] significance level for the t-statistic.
 #' @param ignore_case logical to indicate if sample matching should ignore case.
 #' @param debug logical to indicate if debug information should be printed.
@@ -221,10 +223,18 @@ calculate_at6 <- function(data, ref, amount = NULL, weighted = TRUE, alpha = 0.0
 
   # Get number of data points.
   n <- nrow(dfSd)
+  if (n < 3L || any(!is.finite(dfSd$Amount))) {
+    stop("AT6 requires at least three distinct, finite DNA amounts.", call. = FALSE)
+  }
 
   if (weighted) {
     # Calculate weights.
     weight <- 1 / dfSd$Sd^2
+    if (any(!is.finite(weight) | weight <= 0)) {
+      stop("Weighted AT6 requires a positive, finite height variance at every amount.",
+        call. = FALSE
+      )
+    }
 
     # Perform weighted linear regression.
     fit <- lm(dfSd$H ~ dfSd$Amount, weights = weight)

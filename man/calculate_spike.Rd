@@ -23,8 +23,8 @@ minus one to allow for one unlabeled peak).}
 
 \item{tolerance}{numeric tolerance for Size. For the quick and dirty
 rounding method e.g. 1.5 rounds Size to +/- 0.75 bp. For the slower but
-more accurate method the value is the maximum allowed difference between
-peaks in a spike.}
+more accurate method the value is the maximum distance from the candidate
+peak to each neighbouring peak.}
 
 \item{kit}{string or numeric for the STR-kit used (NULL = auto detect).}
 
@@ -50,7 +50,7 @@ rounds the size and then group peaks with identical size. The rounding
 method is faster because it uses the data.table package. The accurate method
 is slower because it uses nested loops - the first through each sample to
 calculate the distance between all peaks, and the second loops through the
-distance matrix to identify which peaks lies within the tolerance.
+distance matrix to count the distinct dyes within tolerance of each peak.
 NB! The quick method may not catch all spikes since two peaks can be
 separated by rounding e.g. 200.5 and 200.6 becomes 200 and 201 respectively.
 }

@@ -136,7 +136,7 @@ remove_artefact <- function(data, artefact = NULL, marker = NULL, allele = NULL,
     message("Extracting artefacts observed with a proportion >=", threshold)
 
     # Extract artefacts passing threshold.
-    artefact <- artefact[artefact$Allele.Proportion >= threshold, ]
+    artefact <- artefact[which(artefact$Allele.Proportion >= threshold), , drop = FALSE]
 
     message(nrow(artefact), " artefacts passing 'threshold'.")
   }
@@ -169,7 +169,8 @@ remove_artefact <- function(data, artefact = NULL, marker = NULL, allele = NULL,
     n1 <- nrow(data)
 
     # Remove all matching alleles for the current marker, while preserving 'NA' rows.
-    data <- data[is.na(data$Allele) | !(data$Marker == marker[m] & data$Allele == allele[m]), ]
+    matches <- data$Marker == marker[m] & data$Allele == allele[m]
+    data <- data[!matches %in% TRUE, , drop = FALSE]
 
     # Save number of rows.
     n2 <- nrow(data)

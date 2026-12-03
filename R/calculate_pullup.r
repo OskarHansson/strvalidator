@@ -391,9 +391,8 @@ calculate_pullup <- function(data, ref, pullup_range = 6, block_range = 12,
 
   if (discard) {
     # Discard alleles with no pull-up peaks from the result table.
-    res <- res[!is.na(res$Ratio), ]
     n1 <- nrow(res)
-    res <- res[res$Ratio <= limit || is.na(res$Ratio), ]
+    res <- res[!is.na(res$Ratio), ]
     n2 <- nrow(res)
     message("Removed ", n1 - n2, " alleles with no detected pull-up.")
   }

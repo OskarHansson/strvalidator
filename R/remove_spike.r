@@ -61,8 +61,8 @@ remove_spike <- function(data, spike, invert = FALSE, debug = FALSE) {
     )
   }
 
-  if (!"File.Name" %in% names(data)) {
-    stop("'data' must contain a column 'File.Name'",
+  if (!"Size" %in% names(data)) {
+    stop("'data' must contain a column 'Size'",
       call. = TRUE
     )
   }
@@ -82,6 +82,9 @@ remove_spike <- function(data, spike, invert = FALSE, debug = FALSE) {
     stop("'spike' must contain a column 'Allele'",
       call. = TRUE
     )
+  }
+  if (!"Size" %in% names(spike)) {
+    stop("'spike' must contain a column 'Size'", call. = TRUE)
   }
 
   if (sum(grepl("Allele", names(data))) > 1) {
@@ -117,22 +120,22 @@ remove_spike <- function(data, spike, invert = FALSE, debug = FALSE) {
     message("The column 'Remove' will be overwritten!")
   }
   # Add new flag column and initialise.
-  if (invert) {
-    data$Remove <- TRUE
-  } else {
-    data$Remove <- FALSE
-  }
+  data$Remove <- rep(invert, nrow(data))
 
   # Check if column exist.
   if (!"Id" %in% names(data)) {
-    # Create id from sample name and file name.
-    data$Id <- paste(data$Sample.Name, data$File.Name)
+    file <- if ("File.Name" %in% names(data)) data$File.Name else ""
+    data$Id <- paste(data$Sample.Name, file, recycle0 = TRUE)
 
     message("'Id' column created.")
   }
+  if (!"Id" %in% names(spike)) {
+    file <- if ("File.Name" %in% names(spike)) spike$File.Name else ""
+    spike$Id <- paste(spike$Sample.Name, file, recycle0 = TRUE)
+  }
 
   # Get id's from filter list.
-  ids <- unique(spike$Id)
+  ids <- unique(spike$Id[!is.na(spike$Id)])
 
   # Loop over id's
   for (i in seq(along = ids)) {
@@ -143,7 +146,9 @@ remove_spike <- function(data, spike, invert = FALSE, debug = FALSE) {
     selS <- data$Id == ids[i]
 
     # Get markers for current id.
-    marker <- unique(spike[spike$Id == ids[i], ]$Marker)
+    sel_spike <- spike$Id == ids[i]
+    marker <- unique(spike$Marker[which(sel_spike)])
+    marker <- marker[!is.na(marker)]
 
     # Loop through the markers.
     for (m in seq(along = marker)) {
@@ -151,7 +156,8 @@ remove_spike <- function(data, spike, invert = FALSE, debug = FALSE) {
       selM <- data$Marker == marker[m]
 
       # Get size.
-      size <- unique(spike[spike$Id == ids[i] & spike$Marker == marker[m], ]$Size)
+      size <- unique(spike$Size[which(sel_spike & spike$Marker == marker[m])])
+      size <- size[!is.na(size)]
 
       # Loop through size.
       for (b in seq(along = size)) {
@@ -159,7 +165,7 @@ remove_spike <- function(data, spike, invert = FALSE, debug = FALSE) {
         selB <- data$Size == size[b]
 
         # Combine all matches.
-        selection <- selS & selM & selB
+        selection <- which(selS & selM & selB)
 
         # Set flag.
         if (invert) {
