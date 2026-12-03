@@ -30,7 +30,8 @@
 #' (see \code{\link{filterProfile}}).
 #' @param option character: 'prop' for proportional Lb, 'norm' for normalized
 #' LB, 'cent' for centred Lb, 'marker' for the min and max marker peak height ratio,
-#' .and 'peak' for the min and max peak height ratio.
+#' and 'peak' for the ratio of the minimum to maximum per-copy peak height.
+#' Peak mode requires a reference or a 'Copies' column in 'data'.
 #' @param by_dye logical. Default is FALSE for global Lb, if TRUE Lb is calculated
 #' within each dye channel.
 #' @param ol_rm logical. Default is TRUE indicating that off-ladder 'OL' alleles
@@ -179,6 +180,10 @@ calculate_lb <- function(data, ref = NULL, option = "prop", by_dye = FALSE,
 
   if (!is.logical(exact)) {
     stop("'exact' must be logical!")
+  }
+
+  if (option == "peak" && is.null(ref) && !"Copies" %in% names(data)) {
+    stop("Peak-mode locus balance requires a reference or a 'Copies' column.", call. = FALSE)
   }
 
   # Prepare -------------------------------------------------------------------

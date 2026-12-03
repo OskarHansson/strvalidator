@@ -68,6 +68,7 @@ list_objects <- function(env = parent.frame(), obj_class = NULL,
     # Return all objects.
     res <- wsObj
   }
+  res <- unique(res)
 
   # Check if sorting is requested.
   if (!is.null(sort)) {
@@ -108,6 +109,7 @@ list_objects <- function(env = parent.frame(), obj_class = NULL,
     }
 
     if (sort == "size") {
+      new.order <- numeric(length(res))
       # Loop over objects and retrieve attribute.
       for (o in seq(along = res)) {
         new.order[o] <- object.size(x = get(x = res[o], envir = env))

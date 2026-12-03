@@ -31,7 +31,8 @@ If provided alleles matching 'ref' will be extracted from 'data'
 
 \item{option}{character: 'prop' for proportional Lb, 'norm' for normalized
 LB, 'cent' for centred Lb, 'marker' for the min and max marker peak height ratio,
-.and 'peak' for the min and max peak height ratio.}
+and 'peak' for the ratio of the minimum to maximum per-copy peak height.
+Peak mode requires a reference or a 'Copies' column in 'data'.}
 
 \item{by_dye}{logical. Default is FALSE for global Lb, if TRUE Lb is calculated
 within each dye channel.}

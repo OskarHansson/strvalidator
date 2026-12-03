@@ -29,6 +29,7 @@ used for all groups.}
 \value{
 data.frame with with columns 'Sample.Name', 'Kit', 'Group', 'Slope',
 'Error', 'Peaks', 'Lower', and 'Upper'.
+The GeneMapper UD1 column is included if present in the input.
 }
 \description{
 Calculate profile slope for samples.
@@ -48,5 +49,7 @@ so 'kit' must be a vector of equal length as the number of groups, and in
 the same order. If not the first 'kit' will be recycled for all groups.
 
 Data will be filtered using the reference profiles.
+The GeneMapper user-defined column UD1 is retained when its nonmissing
+values agree within a result group. Conflicting values are reported as NA.
 }
 \keyword{internal}

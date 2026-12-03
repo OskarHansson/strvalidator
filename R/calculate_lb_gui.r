@@ -516,7 +516,7 @@ calculate_lb_gui <- function(env = parent.frame(), savegui = NULL,
         unblockHandlers(calculate_btn)
         enabled(calculate_btn) <- FALSE
 
-        datanew <- calculate_lb(
+        datanew <- tryCatch(calculate_lb(
           data = val_data,
           ref = val_ref,
           option = val_option,
@@ -530,7 +530,14 @@ calculate_lb_gui <- function(env = parent.frame(), savegui = NULL,
           word = val_word,
           exact = val_exact,
           debug = debug
-        )
+        ), error = function(error) {
+          svalue(calculate_btn) <- strings$STR_BTN_CALCULATE
+          enabled(calculate_btn) <- TRUE
+          gmessage(conditionMessage(error), title = strings$STR_MSG_TITLE_ERROR,
+            icon = "error", parent = w)
+          NULL
+        })
+        if (is.null(datanew)) return(invisible(NULL))
 
         # Add attributes to result.
         attr(datanew, which = "kit") <- val_kit
@@ -565,7 +572,7 @@ calculate_lb_gui <- function(env = parent.frame(), savegui = NULL,
             na_replace = 0, add = FALSE,
             exclude = val_exclude, sex_rm = val_sex,
             qs_rm = val_qs, kit = val_kit,
-            ignore_case = val_ignore, exact = FALSE,
+            ignore_case = val_ignore, exact = val_exact, word = val_word,
             debug = debug
           )
 

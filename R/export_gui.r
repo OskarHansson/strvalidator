@@ -62,7 +62,7 @@ export_gui <- function(obj = list_objects(env = env, obj_class = c("data.frame",
     STR_BTN_OPEN            = "Open",
     STR_BTN_EXPORT          = "Export",
     STR_BTN_PROCESSING      = "Processing...",
-    STR_MSG_OBJECT          = "At least one object must be selected.\nFile name and path must be provided.\n\nThis error may also occur the first time the function is used.\nPlease locate the folder using the 'Open' button.",
+    STR_MSG_OBJECT          = "Select at least one object, provide a file name, and choose an existing directory.",
     STR_MSG_TITLE_ERROR     = "Error",
     STR_MSG_FAILED          = "\nThe following objects were not saved because the file names existed.\nMake sure to exit the last edited cell before continuing.",
     STR_MSG_TITLE_FAILED    = "Export failed!",
@@ -216,13 +216,15 @@ export_gui <- function(obj = list_objects(env = env, obj_class = c("data.frame",
 
   glabel(text = strings$STR_LBL_LOCATION, container = path_grp, anchor = c(-1, 0))
 
-  # NB! text = getwd() does not always work (e.g. when 'Documents' are localized).
-  # https://stackoverflow.com/questions/45231928/initiate-gfilebrowse-with-a-valid-path-gwidgets2
-  # Unable to find a solution other then using the "Open" button to browse...
-  save_brw <- gfilebrowse(
-    text = getwd(), quote = FALSE, type = "selectdir",
-    initial.dir = getwd(), expand = TRUE, container = path_grp
-  )
+  path_row <- ggroup(container = path_grp, expand = TRUE, fill = "x")
+  save_brw <- gedit(text = getwd(), container = path_row, expand = TRUE, fill = "x")
+  browse_btn <- gbutton(text = strings$STR_BTN_OPEN, container = path_row)
+  addHandlerClicked(browse_btn, handler = function(h, ...) {
+    initial_dir <- path.expand(svalue(save_brw))
+    if (length(initial_dir) != 1L || !dir.exists(initial_dir)) initial_dir <- getwd()
+    folder <- gfile(type = "selectdir", initial.dir = initial_dir)
+    if (length(folder) == 1L && !is.na(folder) && dir.exists(folder)) svalue(save_brw) <- folder
+  })
 
   # BUTTON ####################################################################
 
@@ -266,7 +268,7 @@ export_gui <- function(obj = list_objects(env = env, obj_class = c("data.frame",
     val_w <- as.numeric(svalue(width_edt))
     val_h <- as.numeric(svalue(height_edt))
     val_r <- as.numeric(svalue(res_edt))
-    val_path <- svalue(save_brw)
+    val_path <- path.expand(svalue(save_brw))
 
     # Assign a delimiter character.
     if (val_del == 1) {
@@ -283,9 +285,7 @@ export_gui <- function(obj = list_objects(env = env, obj_class = c("data.frame",
     }
 
     # Check path.
-    if (length(val_path) == 0) {
-      val_path <- NA
-    }
+    valid_path <- length(val_path) == 1L && dir.exists(val_path)
 
     if (debug) {
       print("val_object")
@@ -310,7 +310,7 @@ export_gui <- function(obj = list_objects(env = env, obj_class = c("data.frame",
 
     # Check for file name and path.
     ok <- val_use_obj || !is.na(val_name)
-    ok <- ok && !is.na(val_path)
+    ok <- ok && valid_path
 
     # Check if any objects have been selected.
     if (length(val_object) == 0) {

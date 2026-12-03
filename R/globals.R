@@ -25,6 +25,7 @@ if (base::getRversion() >= "2.15.1") {
   # data.table and calculation globals (used across multiple functions)
   # -----------------------------------------------------------------------
   utils::globalVariables(c(
+    ".SD",
     "Allele", "Allele.Frequency", "Allele.Proportion", "Amount",
     "Axis", "By", "Copies", "Delta", "Dye", "Error", "Expected",
     "Group", "H", "Hb", "Height", "HMW", "Id", "Kit", "Large",

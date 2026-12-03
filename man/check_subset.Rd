@@ -27,9 +27,9 @@ otherwise a string is returned.}
 
 \item{ignore_case}{logical; if \code{TRUE}, case-insensitive matching is used.}
 
-\item{word}{logical; if \code{TRUE}, only word matching (regex word boundaries).}
+\item{word}{logical; if \code{TRUE}, apply regex word boundaries when \code{exact} is FALSE.}
 
-\item{exact}{logical; if \code{TRUE}, requires an exact match.}
+\item{exact}{logical; if \code{TRUE}, match complete literal sample names.}
 
 \item{reverse}{logical; if \code{TRUE}, reverses direction to dataÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ref matching.}
 
