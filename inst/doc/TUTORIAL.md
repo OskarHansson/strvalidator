@@ -62,6 +62,8 @@ The GUI workspace and the R console each have their own result objects. Use the 
 
 Use `set3` with its additional peaks intact. In **Stutter → Calculate**, choose `set3` and `ref3`, click **Check subsetting** and select `ESX17`. Set two backward and one forward stutter positions and select **no overlap between stutters and alleles**. For this exercise, clear the replacement flags in the **Replace 'false' stutters** table to keep the original offsets. Save the result as `set3_stutter`.
 
+The three interference choices control which overlapping peaks the calculation can use. For this exercise, keep the first choice. The **Plot** dialog provides two views of the calculated ratios, by parent allele and by peak height.
+
 In **Stutter → Plot**, select the result and plot the ratio by parent allele or peak height. In **Stutter → Statistics** beside **Calculate summary statistics by marker and stutter type**, select `Ratio`, group by `Marker` and `Type`, and use quantile `0.95`. Sort the resulting table by `Ratio.Perc.95` and check the count for each group.
 
 ```r

@@ -34,5 +34,9 @@ Calculates the ILS inter capillary balance.
 \details{
 Calculates the inter capillary balance for the internal lane standard (ILS).
 Require information from both the 'samples_table' and the 'plot_table'.
+The injection mapping supports GeneMapper ABI3500 and ABI3130 exports
+with 96-well plate positions A01 through H12. Both tables must be from
+the same run and use a single size standard and instrument type.
+The bundled ILS definition is for CC5_ILS_500_IDX.
 }
 \keyword{internal}

@@ -25,9 +25,9 @@
 
 import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, parent = NULL) {
   # Define variables.
-  .default_file_dir <- NA
-  .default_file_name <- NA
-  .default_dir <- NA
+  .default_file_dir <- NA_character_
+  .default_file_name <- NA_character_
+  .default_dir <- NA_character_
 
   .selectedFile <- NULL
   .selectedFolder <- NULL
@@ -137,11 +137,8 @@ import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pare
   tooltip(select_file) <- strings$STR_TIP_FILE
 
   addHandlerClicked(select_file, handler = function(h, ...) {
-    # Set batch import flag.
-    .batchImport <<- FALSE
-
     # Check if last location is available.
-    if (!is.na(.default_file_dir) && !is.na(.default_file_name)) {
+    if (dir.exists(.default_file_dir)) {
       m_file_dir <- .default_file_dir
       message("Last used file directory: ", m_file_dir)
       m_filename <- .default_file_name
@@ -154,17 +151,19 @@ import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pare
     }
 
     # Open file selector.
-    .selectedFile <<- gfile(
+    selected <- gfile(
       text = strings$STR_MSG_FILE, type = "open",
       initial.filename = m_filename,
       initial.dir = m_file_dir
     )
 
     # Save last used filename and directory.
-    if (length(.selectedFile) > 0) {
-      .default_file_name <<- basename(.selectedFile)
-      .default_file_dir <<- dirname(.selectedFile)
-    }
+    if (length(selected) != 1L || is.na(selected) || !file.exists(selected)) return(invisible(NULL))
+    .batchImport <<- FALSE
+    .selectedFile <<- selected
+    .default_file_name <<- basename(selected)
+    .default_file_dir <<- dirname(selected)
+    .saveImportPaths()
 
     # Update current selection.
     svalue(selected_lbl) <- paste0(c(strings$STR_LBL_SELECTED, .selectedFile))
@@ -177,11 +176,8 @@ import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pare
   tooltip(select_folder) <- strings$STR_TIP_FOLDER
 
   addHandlerClicked(select_folder, handler = function(h, ...) {
-    # Set import from folder flag.
-    .batchImport <<- TRUE
-
     # Check if last location is available.
-    if (!is.na(.default_dir)) {
+    if (dir.exists(.default_dir)) {
       m_dir <- .default_dir
       message("Last used batch directory: ", m_dir)
     } else {
@@ -191,15 +187,17 @@ import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pare
     }
 
     # Open folder selector.
-    .selectedFolder <<- gfile(
+    selected <- gfile(
       text = strings$STR_MSG_FOLDER, type = "selectdir",
       initial.dir = m_dir
     )
 
     # Save last used directory.
-    if (length(.selectedFolder) > 0) {
-      .default_dir <<- .selectedFolder
-    }
+    if (length(selected) != 1L || is.na(selected) || !dir.exists(selected)) return(invisible(NULL))
+    .batchImport <<- TRUE
+    .selectedFolder <<- selected
+    .default_dir <<- selected
+    .saveImportPaths()
 
     # Update current selection.
     svalue(selected_lbl) <- paste0(c(strings$STR_LBL_SELECTED, .selectedFolder))
@@ -575,6 +573,14 @@ import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pare
     NULL
   }
 
+  .saveImportPaths <- function() {
+    if (isTRUE(svalue(savegui_chk))) {
+      assign(settings_key("file_dir"), .default_file_dir, envir = env)
+      assign(settings_key("file_name"), .default_file_name, envir = env)
+      assign(settings_key("folder_dir"), .default_dir, envir = env)
+    }
+  }
+
   .loadSavedSettings <- function() {
     # First check status of save flag.
     if (!is.null(savegui)) {
@@ -599,6 +605,15 @@ import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pare
 
     # Then load settings if true.
     if (isTRUE(svalue(savegui_chk))) {
+      file_dir <- get_saved_setting("file_dir")
+      if (is.character(file_dir) && length(file_dir) == 1L && dir.exists(file_dir)) {
+        .default_file_dir <<- file_dir
+        .default_file_name <<- get_saved_setting("file_name")
+      }
+      folder_dir <- get_saved_setting("folder_dir")
+      if (is.character(folder_dir) && length(folder_dir) == 1L && dir.exists(folder_dir)) {
+        .default_dir <<- folder_dir
+      }
       for (name in names(settings_widgets)) {
         value <- get_saved_setting(name)
         if (!is.null(value)) {
@@ -618,8 +633,9 @@ import_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pare
       for (name in names(settings_widgets)) {
         assign(x = settings_key(name), value = svalue(settings_widgets[[name]]), envir = env)
       }
+      .saveImportPaths()
     } else { # or remove all saved values if false.
-      for (name in c("savegui", names(settings_widgets))) {
+      for (name in c("savegui", names(settings_widgets), "file_dir", "file_name", "folder_dir")) {
         key <- settings_key(name)
         if (exists(key, envir = env, inherits = FALSE)) {
           remove(key, envir = env)

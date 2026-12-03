@@ -15,8 +15,8 @@
 #' @param console logical; if \code{TRUE}, result is printed to the console,
 #' otherwise a string is returned.
 #' @param ignore_case logical; if \code{TRUE}, case-insensitive matching is used.
-#' @param word logical; if \code{TRUE}, only word matching (regex word boundaries).
-#' @param exact logical; if \code{TRUE}, requires an exact match.
+#' @param word logical; if \code{TRUE}, apply regex word boundaries when \code{exact} is FALSE.
+#' @param exact logical; if \code{TRUE}, match complete literal sample names.
 #' @param reverse logical; if \code{TRUE}, reverses direction to dataÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ref matching.
 #' @param debug logical indicating printing of debug information.
 #'
@@ -73,31 +73,22 @@ check_subset <- function(data, ref, console = TRUE, ignore_case = TRUE,
     return(invisible(NULL))
   }
   
-  # ---- Pattern helper ----
-  make_pattern <- function(x) {
-    if (word)  x <- paste0("\\b", x, "\\b")
-    if (exact) x <- paste0("^", x, "$")
-    x
-  }
-  
   # ---- Matching direction ----
   if (!reverse) {
     # normal direction: which data samples match each reference name?
     for (n in seq_along(ref_names)) {
-      cRef <- make_pattern(ref_names[n])
-      cSamples <- grep(cRef, samples, value = TRUE, ignore.case = ignore_case)
+      cSamples <- samples[sample_name_matches(ref_names[n], samples, ignore_case, exact, word)]
       matched <- if (length(cSamples) == 0) "<none>" else paste(cSamples, collapse = ", ")
       res[n] <- paste("Reference name: ", ref_names[n], "\n",
                       "Matched samples: ", matched, "\n\n", sep = "")
-      if (debug) print(list(ref = cRef, matched_samples = cSamples))
+      if (debug) print(list(ref = ref_names[n], matched_samples = cSamples))
     }
   } else {
     # reversed direction: which reference names are found in each data sample?
     for (n in seq_along(samples)) {
       matched_refs <- c()
       for (r in ref_names) {
-        pattern <- make_pattern(r)
-        if (length(grep(pattern, samples[n], ignore.case = ignore_case)) > 0) {
+        if (sample_name_matches(r, samples[n], ignore_case, exact, word)) {
           matched_refs <- c(matched_refs, r)
         }
       }
@@ -111,5 +102,20 @@ check_subset <- function(data, ref, console = TRUE, ignore_case = TRUE,
   # ---- Output ----
   txt <- paste(unlist(res), collapse = "")
   if (console) cat(txt, sep = "\n") else return(txt)
+}
+
+sample_name_matches <- function(reference, samples, ignore_case, exact, word) {
+  if (is.na(reference)) return(rep(FALSE, length(samples)))
+  if (exact) {
+    reference <- as.character(reference)
+    samples <- as.character(samples)
+    if (ignore_case) {
+      reference <- tolower(reference)
+      samples <- tolower(samples)
+    }
+    return(!is.na(samples) & samples == reference)
+  }
+  if (word) reference <- paste0("\\b", reference, "\\b")
+  grepl(reference, samples, ignore.case = ignore_case)
 }
 

@@ -44,6 +44,10 @@ The function calls \code{\link{calculateT}} repeatedly to estimate the
 stochastic threshold using different models. The output is a data.frame
 summarizing the result. Use the \code{\link{modelDropout_gui}} to plot
 individual models.
+These methods use heterozygous observations and exclude rows scored as
+homozygous, including single-allele Y loci. Removing sex markers can also
+leave a Y-only dataset with no usable observations. In either case an
+empty fit returns missing thresholds and zero observation counts.
 
 Explanation of the result:
 Explanatory_variable - Drop-out is the dependent variable.

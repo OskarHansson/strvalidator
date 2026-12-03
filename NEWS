@@ -22,6 +22,13 @@ Version 2.5.0.9009
 * Add regression tests for AT6, kit import, peak artefacts and the Windows
   desktop workflow. Streamline dropout and stutter tests and compress the
   bundled R datasets losslessly at build time.
+* Match exact sample names literally in profile filtering and its preview.
+  Report the reference or copy-count requirement for peak-mode locus balance.
+* Retain unambiguous GeneMapper UD1 values in slope summaries and fit imported
+  sizes as numeric values. Document empty stochastic-threshold fits and the
+  supported capillary plate layouts.
+* Keep workspace object names unique and sort object sizes numerically. Remember
+  valid import directories and initialize the export directory field.
 
 Version 2.5.0.9008
 ------------------------------------------------------------------------------

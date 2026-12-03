@@ -18,6 +18,8 @@
 #' the same order. If not the first 'kit' will be recycled for all groups.
 #'
 #' Data will be filtered using the reference profiles.
+#' The GeneMapper user-defined column UD1 is retained when its nonmissing
+#' values agree within a result group. Conflicting values are reported as NA.
 #'
 #' @param data data.frame with at least columns 'Sample.Name', 'Marker', and
 #' 'Height'.
@@ -34,6 +36,7 @@
 #'
 #' @return data.frame with with columns 'Sample.Name', 'Kit', 'Group', 'Slope',
 #' 'Error', 'Peaks', 'Lower', and 'Upper'.
+#' The GeneMapper UD1 column is included if present in the input.
 #'
 #' @importFrom utils str
 #' @importFrom data.table data.table
@@ -118,6 +121,9 @@ calculate_slope <- function(data, ref, conf = 0.975, kit = NULL, debug = FALSE, 
   if (!is.numeric(conf)) {
     stop("'conf' must be numeric.")
   }
+  if (!is.null(kit) && (!(is.character(kit) || is.numeric(kit)) || !length(kit))) {
+    stop("'kit' must be NULL or contain kit names or indices.", call. = FALSE)
+  }
 
   # PREPARE -----------------------------------------------------------------
 
@@ -200,6 +206,11 @@ calculate_slope <- function(data, ref, conf = 0.975, kit = NULL, debug = FALSE, 
     data <- data.new
   }
 
+  # Text imports preserve column values as character strings.
+  if (!is.numeric(data$Size)) {
+    data$Size <- as.numeric(as.character(data$Size))
+  }
+
   # Check if NA in Size column.
   if (any(is.na(data$Size))) {
     row1 <- nrow(data)
@@ -228,13 +239,18 @@ calculate_slope <- function(data, ref, conf = 0.975, kit = NULL, debug = FALSE, 
 
   # Convert to data table for performance.
   DT <- data.table(data)
+  column_ids <- tolower(gsub("[^[:alnum:]]", "", names(data)))
+  ud1_columns <- names(data)[column_ids %in% c("ud1", "userdefined1", "userdefinedcolumn1")]
 
   # Calculate slope.
-  DT <- DT[, list(
-    Slope = summary(lm(log(Height) ~ Size))$coefficients[2],
-    Error = summary(lm(log(Height) ~ Size))$coefficients[4],
-    Peaks = .N
-  ), by = list(Sample.Name, Group, Kit)]
+  DT <- DT[, {
+    coefficients <- summary(lm(log(Height) ~ Size))$coefficients
+    metadata <- lapply(.SD[, ud1_columns, with = FALSE], function(values) {
+      observed <- unique(values[!is.na(values) & nzchar(as.character(values))])
+      if (length(observed) == 1L) observed else values[NA_integer_]
+    })
+    c(list(Slope = coefficients[2], Error = coefficients[4], Peaks = .N), metadata)
+  }, by = list(Sample.Name, Group, Kit)]
 
   # Calculate confidence interval.
   DT[, Lower := Slope - Error * qt(conf, Peaks - 2), by = Sample.Name]
@@ -244,7 +260,7 @@ calculate_slope <- function(data, ref, conf = 0.975, kit = NULL, debug = FALSE, 
   res <- as.data.frame(DT)
 
   # Add attributes to result.
-  attr(data, which = "kit") <- kit
+  attr(res, which = "kit") <- kit
 
   # Update audit trail.
   res <- audit_trail(obj = res, f_call = match.call(), package = "strvalidator")

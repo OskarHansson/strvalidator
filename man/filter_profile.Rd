@@ -34,9 +34,9 @@ TRUE keep loci/sample even if no matching allele.}
 
 \item{ignore_case}{logical TRUE ignore case.}
 
-\item{exact}{logical TRUE use exact matching of sample names.}
+\item{exact}{logical TRUE matches complete literal sample names.}
 
-\item{word}{logical TRUE adds word boundaries when matching sample names.}
+\item{word}{logical TRUE adds regex word boundaries when 'exact' is FALSE.}
 
 \item{invert}{logical TRUE filter peaks NOT matching the reference.}
 

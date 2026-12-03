@@ -1,5 +1,3 @@
-# TODO: Hard-coded plate/injection information, should be put in a text file instead.
-
 #' @title Calculate Capillary Balance
 #'
 #' @description
@@ -8,6 +6,10 @@
 #' @details
 #' Calculates the inter capillary balance for the internal lane standard (ILS).
 #' Require information from both the 'samples_table' and the 'plot_table'.
+#' The injection mapping supports GeneMapper ABI3500 and ABI3130 exports
+#' with 96-well plate positions A01 through H12. Both tables must be from
+#' the same run and use a single size standard and instrument type.
+#' The bundled ILS definition is for CC5_ILS_500_IDX.
 #'
 #' @param samples_table data frame containing at least the columns
 #'  'Sample.File', 'Sample.Name', 'Size.Standard', 'Instrument.Type',
@@ -86,22 +88,13 @@ calculate_capillary <- function(samples_table, plot_table, sq = 0, run = "", deb
 
   # Read size standard --------------------------------------------------------
 
-  .separator <- .Platform$file.sep # Platform dependent path separator.
-
   ilsName <- unique(samples_table$Size.Standard)
 
-  if (!is.null(ilsName) && length(ilsName) == 1) {
-    # Get package path.
-    packagePath <- path.package("strvalidator", quiet = FALSE)
-    subFolder <- "extdata"
-    fileName <- "ils.txt"
-
-    filePath <- paste(packagePath, subFolder, fileName, sep = .separator)
-
-    ils <- read.delim(
-      file = filePath, header = TRUE, sep = "\t", quote = "\"",
-      dec = ".", fill = TRUE, stringsAsFactors = FALSE
-    )
+  if (length(ilsName) == 1L && !is.na(ilsName)) {
+    filePath <- system.file("extdata", "ils.txt", package = "strvalidator", mustWork = TRUE)
+    ils <- read.delim(filePath, stringsAsFactors = FALSE)
+    sizes <- ils$sizeStdDefinition[ils$sizeStandardName == ilsName]
+    if (!length(sizes)) stop("Unknown size standard: ", ilsName, call. = FALSE)
 
     if (debug) {
       print(paste("ILS definition loaded from", filePath))
@@ -159,38 +152,26 @@ calculate_capillary <- function(samples_table, plot_table, sq = 0, run = "", deb
   # Add information -----------------------------------------------------------
 
   # Get instrument type.
-  instrType <- unique(df$Instrument.Type)
-  instrument <- ifelse(length(instrType) == 1, instrType, NA)
-
-  if (debug) {
-    print("Instrument type:")
-    print(instrument)
+  instrument <- unique(df$Instrument.Type)
+  if (length(instrument) != 1L || is.na(instrument)) {
+    stop("The matched data must contain exactly one instrument type.", call. = FALSE)
+  }
+  capillary_count <- switch(instrument, ABI3500 = 24L, ABI3130 = 16L)
+  if (is.null(capillary_count)) {
+    stop("Specific information not available for instrument of type: ", instrument, call. = FALSE)
   }
 
-  # Get specific information for the instrument type.
-  # NB! Hard-coded information, should be put in a text file instead.
-
-  # Lane number (plate position) and well is plate specific (her only 96-well).
-  lane <- c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96)
-  well <- c("A01", "B01", "C01", "D01", "E01", "F01", "G01", "H01", "A02", "B02", "C02", "D02", "E02", "F02", "G02", "H02", "A03", "B03", "C03", "D03", "E03", "F03", "G03", "H03", "A04", "B04", "C04", "D04", "E04", "F04", "G04", "H04", "A05", "B05", "C05", "D05", "E05", "F05", "G05", "H05", "A06", "B06", "C06", "D06", "E06", "F06", "G06", "H06", "A07", "B07", "C07", "D07", "E07", "F07", "G07", "H07", "A08", "B08", "C08", "D08", "E08", "F08", "G08", "H08", "A09", "B09", "C09", "D09", "E09", "F09", "G09", "H09", "A10", "B10", "C10", "D10", "E10", "F10", "G10", "H10", "A11", "B11", "C11", "D11", "E11", "F11", "G11", "H11", "A12", "B12", "C12", "D12", "E12", "F12", "G12", "H12")
-
-  # Capillary and injection is instrument dependent.
-  if (instrument == "ABI3500") {
-    capillary <- c(1, 4, 7, 10, 13, 16, 19, 22, 2, 5, 8, 11, 14, 17, 20, 23, 3, 6, 9, 12, 15, 18, 21, 24, 1, 4, 7, 10, 13, 16, 19, 22, 2, 5, 8, 11, 14, 17, 20, 23, 3, 6, 9, 12, 15, 18, 21, 24, 1, 4, 7, 10, 13, 16, 19, 22, 2, 5, 8, 11, 14, 17, 20, 23, 3, 6, 9, 12, 15, 18, 21, 24, 1, 4, 7, 10, 13, 16, 19, 22, 2, 5, 8, 11, 14, 17, 20, 23, 3, 6, 9, 12, 15, 18, 21, 24)
-    injection <- c(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4)
-  } else if (instrument == "ABI3130") {
-    capillary <- c(1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16, 1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16, 1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16, 1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16, 1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16, 1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16)
-    injection <- c(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6)
-  } else {
-    stop(paste("Specific information not available for instrument of type:", instrument))
-  }
-
-  # Add extra information by looping over each well.
-  for (w in seq(along = well)) {
-    df$Injection[df$Well == well[w]] <- injection[w] # This is the important information.
-    df$Lane[df$Well == well[w]] <- lane[w] # Equals the well number when reading in column order (1-12).
-    # df$Capillary[df$Well == well[w]] <- capillary[w] # Can be used for checking, should be identical with 'Cap'.
-  }
+  # GeneMapper exports the capillary number. Map the 96-well plate positions
+  # to injections and use the same layout to label missing observations.
+  well <- sprintf("%s%02d", rep(LETTERS[1:8], 12L), rep(seq_len(12L), each = 8L))
+  lane <- match(df$Well, well)
+  if (anyNA(lane)) stop("Expected 96-well plate positions A01 through H12.", call. = FALSE)
+  injection <- rep(seq_len(96L / capillary_count), each = capillary_count)
+  capillary <- rep(
+    as.vector(t(matrix(seq_len(capillary_count), nrow = capillary_count / 8L))),
+    times = 96L / capillary_count
+  )
+  df$Injection <- injection[lane]
 
   if (debug) {
     print("Extra information added:")
@@ -275,7 +256,7 @@ calculate_capillary <- function(samples_table, plot_table, sq = 0, run = "", deb
           }
 
           # Filter peak heights not in ILS.
-          ph <- ph[pz %in% ils$sizeStdDefinition]
+          ph <- ph[pz %in% sizes]
 
           if (debug) {
             print("Filtered peak heights:")
@@ -310,7 +291,8 @@ calculate_capillary <- function(samples_table, plot_table, sq = 0, run = "", deb
         vecSQ[r] <- NA
         vecInj[r] <- inj[i]
         vecCap[r] <- cap[c]
-        vecWell[r] <- well[r]
+        expected <- capillary == as.integer(cap[c]) & injection == inj[i]
+        vecWell[r] <- well[which(expected)[1L]]
         vecCom[r] <- "Missing"
       }
 

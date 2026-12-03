@@ -411,7 +411,7 @@ calculate_hb_gui <- function(env = parent.frame(), savegui = NULL,
           data = val_data, ref = val_ref, na_replace = 0,
           add = FALSE, exclude = "OL", sex_rm = val_sex,
           qs_rm = val_qs, kit = val_kit,
-          ignore_case = val_ignore, exact = val_exact,
+          ignore_case = val_ignore, exact = val_exact, word = val_word,
           debug = debug
         )
 

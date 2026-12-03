@@ -21,8 +21,8 @@
 #' @param add_missing_loci logical. TRUE add loci present in ref but not in data.
 #' Overrides keep_na=FALSE.
 #' @param ignore_case logical TRUE ignore case.
-#' @param word logical TRUE adds word boundaries when matching sample names.
-#' @param exact logical TRUE use exact matching of sample names.
+#' @param word logical TRUE adds regex word boundaries when 'exact' is FALSE.
+#' @param exact logical TRUE matches complete literal sample names.
 #' @param invert logical TRUE filter peaks NOT matching the reference.
 #' @param sex_rm logical TRUE removes sex markers defined by 'kit'.
 #' @param qs_rm logical TRUE removes quality sensors defined by 'kit'.
@@ -333,17 +333,6 @@ filter_profile <- function(data, ref = NULL, add_missing_loci = FALSE, keep_na =
         refSampleNames <- unique(data$Sample.Name)
       }
 
-      if (word) {
-        refSampleNames <- paste("\\b", refSampleNames, "\\b", sep = "")
-        message("Word boundaries applied to reference dataset.")
-      }
-
-      # Add regex for exact or word matching.
-      if (exact) {
-        refSampleNames <- paste("^", refSampleNames, "$", sep = "")
-        message("Exact matching applied to reference dataset.")
-      }
-
       if (debug) {
         print("ref samples:")
         print(refSampleNames)
@@ -352,7 +341,7 @@ filter_profile <- function(data, ref = NULL, add_missing_loci = FALSE, keep_na =
       }
 
       # Initiate boolean match vector to FALSE.
-      matchingData <- is.na(data$Sample.Name)
+      matchingData <- !exact & is.na(data$Sample.Name)
 
       # Get reference sample i.e. use one reference for all samples.
       # NB! only used if no 'Sample.Name' column in ref.
@@ -362,16 +351,12 @@ filter_profile <- function(data, ref = NULL, add_missing_loci = FALSE, keep_na =
       for (s in seq(along = refSampleNames)) {
         if ("Sample.Name" %in% names(ref)) {
           # Get current reference subset.
-          selection <- grepl(refSampleNames[s], ref$Sample.Name,
-            ignore.case = ignore_case
-          )
+          selection <- sample_name_matches(refSampleNames[s], ref$Sample.Name, ignore_case, exact, word)
           currentRef <- ref[selection, ]
         }
 
         # Select matching samples.
-        selectedSamples <- grepl(refSampleNames[s], data$Sample.Name,
-          ignore.case = ignore_case
-        )
+        selectedSamples <- sample_name_matches(refSampleNames[s], data$Sample.Name, ignore_case, exact, word)
 
         if (debug) {
           print("Current ref:")
@@ -433,15 +418,6 @@ filter_profile <- function(data, ref = NULL, add_missing_loci = FALSE, keep_na =
         refSampleNames <- unique(data$Sample.Name)
       }
 
-      # Add regex for exact or word matching.
-      if (exact) {
-        refSampleNames <- paste("^", refSampleNames, "$", sep = "")
-        message("Exact matching applied to reference dataset.")
-      } else if (word) {
-        refSampleNames <- paste("\\b", refSampleNames, "\\b", sep = "")
-        message("Word boundaries applied to reference dataset.")
-      }
-
       # Get reference sample i.e. use one reference for all samples.
       # NB! only used if no 'Sample.Name' column in ref.
       currentRef <- ref
@@ -450,16 +426,12 @@ filter_profile <- function(data, ref = NULL, add_missing_loci = FALSE, keep_na =
       for (r in seq(along = refSampleNames)) {
         if ("Sample.Name" %in% names(ref)) {
           # Get current reference subset.
-          selection <- grepl(refSampleNames[r], ref$Sample.Name,
-            ignore.case = ignore_case
-          )
+          selection <- sample_name_matches(refSampleNames[r], ref$Sample.Name, ignore_case, exact, word)
           currentRef <- ref[selection, ]
         }
 
         # Select matching samples.
-        selectedSamples <- grepl(refSampleNames[r], data$Sample.Name,
-          ignore.case = ignore_case
-        )
+        selectedSamples <- sample_name_matches(refSampleNames[r], data$Sample.Name, ignore_case, exact, word)
 
         if (debug) {
           print("Current ref:")
