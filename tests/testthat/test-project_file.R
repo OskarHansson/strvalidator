@@ -118,6 +118,22 @@ test_that("adding to protected workspace bindings leaves the workspace intact", 
   expect_identical(current$samples$Allele, "001")
 })
 
+test_that("opening a project can be cancelled before replacing a populated workspace", {
+  current <- list2env(list(unsaved = data.frame(Height = 100), .strvalidator_setting = TRUE))
+  path <- tempfile(fileext = project_extension)
+  expect_true(write_workspace_project(path, list2env(list(imported = data.frame(Height = 200))), "", stop))
+  expect_null(import_workspace_project(path, current, FALSE, stop, stop, function(objects) {
+    expect_identical(objects, "unsaved")
+    FALSE
+  }))
+  expect_equal(current$unsaved$Height, 100)
+  expect_null(current$imported)
+  opened <- import_workspace_project(path, current, FALSE, stop, stop, function(objects) TRUE)
+  expect_equal(opened$workspace$imported$Height, 200)
+  expect_identical(opened$workspace$.strvalidator_setting, TRUE)
+  expect_null(opened$workspace$unsaved)
+})
+
 test_that("Save preserves the prior file when omitted objects or invalid data are rejected", {
   path <- tempfile(fileext = project_extension)
   workspace <- list2env(list(samples = data.frame(Allele = "001")))

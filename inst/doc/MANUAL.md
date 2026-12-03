@@ -135,9 +135,11 @@ Use one amount unit throughout. Grey cells indicate pairs with no finite value. 
 
 An analytical threshold (AT) is a peak-height cutoff in relative fluorescence units (RFU) used to distinguish signal from baseline noise. A stochastic threshold is estimated from dropout risk and is available in the **Dropout** tab. STR-validator calculates four direct estimates from baseline peaks together and provides a separate dilution-regression method.
 
+Use these methods to compare estimates during validation. Document the selected method, settings, and intended workflow before applying a threshold to casework. SWGDAM recommends deriving the analytical and stochastic thresholds from the laboratory's sensitivity study. [SWGDAM 2026, §3](https://www.swgdam.org/_files/ugd/c380e4_d26decb4e4d44c4cb51e3ed45f9b9eea.pdf#page=4)
+
 ### Direct methods AT1, AT2, AT4 and AT7
 
-**Study data.** Use low-threshold exports from representative run blanks, extraction negatives, PCR negatives or samples with verified profiles, including positive controls where relevant. A run blank containing formamide and internal lane standard (ILS) captures instrument background. Extraction and PCR controls include background from their respective processes. DNA-containing samples can add stutter and dye bleed-through, so choose masking and grouping to match the question you are studying.
+**Study data.** For a SWGDAM sensitivity study, estimate analytical thresholds from baseline regions in samples near the laboratory's amplification target range. Exclude alleles, stutter and other non-noise artefacts. SWGDAM advises against using amplification negatives or reagent blanks for this estimate. Run blanks, extraction negatives and PCR negatives can help characterize background in their respective processes. [SWGDAM 2026, §§3.1.2 and 3.2.3](https://www.swgdam.org/_files/ugd/c380e4_d26decb4e4d44c4cb51e3ed45f9b9eea.pdf#page=4)
 
 **GeneMapper ID-X export**
 
@@ -156,7 +158,7 @@ An analytical threshold (AT) is a peak-height cutoff in relative fluorescence un
 | Method | Calculation in STR-validator |
 | --- | --- |
 | AT1 | Mean RFU plus `k × SD`, using the sample standard deviation of retained noise heights. |
-| AT2 | Smallest observed height whose rank fraction is strictly greater than the chosen cutoff. The implementation averages ranks for ties, truncates to an integer and divides by the number of retained heights. Use a cutoff below 1 and check whether any rank meets it. |
+| AT2 | Smallest observed height whose empirical cumulative fraction is strictly greater than the chosen cutoff. Tied heights share the fraction at the end of the tie. At a cutoff of 1, AT2 reports the maximum observed height. |
 | AT4 | Mean RFU plus `abs(qt(alpha, m - 1)) × sqrt(1 + 1/n) × SD`, where `m` is the retained peak count for the group. The pooled all-dye estimate uses the total number of sample files for `n`. The sample, sample-by-dye and pooled-by-dye estimates use `n = 1`. |
 | AT7 | `exp(mean(log(Height)) + k × sd(log(Height)))`, using positive RFU heights and the standard deviation on the natural-log scale. |
 

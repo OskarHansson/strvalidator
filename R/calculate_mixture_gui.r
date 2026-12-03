@@ -407,7 +407,7 @@ calculate_mixture_gui <- function(env = parent.frame(), savegui = NULL,
       unblockHandlers(calculate_btn)
       enabled(calculate_btn) <- FALSE
 
-      datanew <- calculate_mixture(
+      datanew <- tryCatch(calculate_mixture(
         data = val_data,
         ref_profiles_df = val_ref,
         threshold = val_at,
@@ -418,7 +418,15 @@ calculate_mixture_gui <- function(env = parent.frame(), savegui = NULL,
         ol_str = val_ol_str,
         auto_minor_from_mx = val_auto_minor,
         output_level = val_scope
-      )
+      ), error = function(error) {
+        gmessage(conditionMessage(error), title = "Calculation error", icon = "error", parent = w)
+        NULL
+      })
+      if (is.null(datanew)) {
+        svalue(calculate_btn) <- strings$STR_BTN_CALCULATE
+        enabled(calculate_btn) <- TRUE
+        return(invisible(NULL))
+      }
       
       # Update audit trail.
       datanew <- audit_trail(

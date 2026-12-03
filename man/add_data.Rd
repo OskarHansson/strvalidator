@@ -25,9 +25,10 @@ add_data(
 
 \item{then_by_col}{character, secondary key column.}
 
-\item{exact}{logical, TRUE matches keys exact.}
+\item{exact}{logical, TRUE matches entire keys. FALSE matches each lookup
+key as a literal substring of the corresponding destination key.}
 
-\item{ignore_case}{logical, TRUE ignore case.}
+\item{ignore_case}{logical, TRUE ignores case for substring matching.}
 
 \item{what}{character vector defining columns to add. Default is all new columns.}
 
@@ -45,6 +46,8 @@ Adds values from columns in 'new_data' to 'data' by keys.
 Information in columns in data frame 'new_data' is added to data frame
 'data' based on primary key value in column 'by_col', and optionally on
 secondary key values in column 'then_by_col'.
+Each matching lookup must yield one set of values. Conflicting matches
+are rejected, and repeated identical values can be added to multiple rows.
 }
 \examples{
 # Get marker names and alleles for Promega PowerPlex ESX 17.

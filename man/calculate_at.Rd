@@ -78,7 +78,9 @@ Calculate the analytical threshold (AT) according to method 1, 2, and 4 as
 recommended in the reference by analyzing the background signal (noise).
 In addition method 7, a log-normal version of method 1 has been implemented.
 Method 1: The average signal + 'k' * the standard deviation.
-Method 2: The percentile rank method. The percentage of noise peaks below 'rank_t'.
+Method 2: The lowest height whose empirical cumulative fraction exceeds
+'rank_t'. Tied heights share their cumulative fraction. At rank 1 the
+maximum observed height is returned.
 Method 4: Utilize the mean and standard deviation and the critical value obtained
 from the t-distribution for confidence interval 'alpha' (one-sided) and observed
 peaks analyzed (i.e. not masked) minus one as degrees of freedom, and the number

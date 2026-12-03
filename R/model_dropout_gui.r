@@ -200,6 +200,7 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
     STR_LBL_HOSMER          = "\nHosmer-Lemeshow test: p = ",
     STR_MSG_DATASET         = "A dataset must be selected.",
     STR_MSG_TITLE_DATASET   = "Dataset not selected",
+    STR_MSG_FIT_UNAVAILABLE = "The selected data could not support a dropout model.",
     STR_MSG_NULL            = "Data frame is NULL or NA!",
     STR_MSG_TITLE_ERROR     = "Error",
     STR_MSG_INCOMPLETE1     = "Dataset is ok for drop-out analysis.\nHowever, additional columns are required for this analysis:\n",
@@ -852,16 +853,6 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
       obsData$Exp <- .gData$H
     }
 
-    # Check if numeric.
-    if (!is.numeric(obsData$Dep)) {
-      obsData$Dep <- as.numeric(obsData$Dep)
-      message("Dependent variable converted to numeric.")
-    }
-    if (!is.numeric(obsData$Exp)) {
-      obsData$Exp <- as.numeric(obsData$Exp)
-      message("Exploratory variable converted to numeric.")
-    }
-
     # Clean -------------------------------------------------------------------
 
     message("Model drop-out for dataset with:")
@@ -870,7 +861,7 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
     # Remove homozygous loci
     if ("Heterozygous" %in% names(obsData)) {
       n0 <- nrow(obsData)
-      obsData <- obsData[obsData$Heterozygous == 1, ]
+      obsData <- obsData[is.na(obsData$Heterozygous) | obsData$Heterozygous == 1, , drop = FALSE]
       n1 <- nrow(obsData)
       message(paste(n1, " rows after removing ", n0 - n1, " homozygous rows.", sep = ""))
     }
@@ -879,7 +870,7 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
     # Therefore we cannot use the 'Dropout' column.
     if ("Dep" %in% names(obsData)) {
       n0 <- nrow(obsData)
-      obsData <- obsData[obsData$Dep != 2, ]
+      obsData <- obsData[!obsData$Dep %in% 2, , drop = FALSE]
       n1 <- nrow(obsData)
       message(paste(n1, " rows after removing ", n0 - n1, " locus drop-out rows.", sep = ""))
     }
@@ -895,70 +886,34 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
       message(paste(n1, " rows after removing ", n0 - n1, " sex marker rows.", sep = ""))
     }
 
-    # Remove NA Explanatory.
-    if (any(is.na(obsData$Exp))) {
-      n0 <- nrow(obsData)
-      obsData <- obsData[!is.na(obsData$Exp), ]
-      n1 <- nrow(obsData)
-      message(paste(n1, " rows after removing ", n0 - n1, " NA rows in explanatory column.", sep = ""))
+    fit <- tryCatch(
+      fit_dropout_threshold(obsData, logModel, val_p_dropout, val_predint, debug,
+                            include_predictions = TRUE),
+      error = function(error) {
+        gmessage(conditionMessage(error), title = strings$STR_MSG_TITLE_ERROR,
+                 icon = "error", parent = w)
+        NULL
+      }
+    )
+    .gPlot <<- NULL
+    enabled(f5_save_btn) <- FALSE
+    if (is.null(fit)) return(invisible(NULL))
+    if (is.null(fit$predictions)) {
+      gmessage(strings$STR_MSG_FIT_UNAVAILABLE, title = strings$STR_MSG_TITLE_ERROR,
+               icon = "error", parent = w)
+      return(invisible(NULL))
     }
 
-    # Remove NA Dependent.
-    if (any(is.na(obsData$Dep))) {
-      n0 <- nrow(obsData)
-      obsData <- obsData[!is.na(obsData$Dep), ]
-      n1 <- nrow(obsData)
-      message(paste(n1, " rows after removing ", n0 - n1, " NA rows in dependent column.", sep = ""))
-    }
-
-    message(paste(nrow(obsData), " rows in total for analysis.", sep = ""))
-
-    if (debug) {
-      print("After cleaning:")
-      print(str(obsData))
-      print("NA in Exp/Dep:")
-      print(any(is.na(obsData$Exp)))
-      print(any(is.na(obsData$Dep)))
-    }
-
-    # Model -------------------------------------------------------------------
-
-    # Build prediction range for smoother curve.
-    val_pred_xmin <- min(obsData$Exp)
-    val_pred_xmax <- max(obsData$Exp)
-    xplot <- seq(val_pred_xmin, val_pred_xmax)
-    predRange <- data.frame(Exp = xplot)
-
-    # Create data for modeling.
-    modData <- obsData
-
-    # Dump model input data.
+    obsData <- fit$observations
     if (val_dump) {
-      sel_col_names <- c(
+      columns <- intersect(names(obsData), c(
         "Sample.Name", "Marker", "Allele", "TPH", "H", "Peaks",
         "Expected", "Proportion", "Dep", "Exp"
-      )
-      selected <- names(modData) %in% sel_col_names
-      save_object(name = "model_data_dump", object = modData[, selected], parent = w, env = env)
+      ))
+      save_object(name = "model_data_dump", object = obsData[, columns, drop = FALSE],
+                  parent = w, env = env)
     }
-
-    # Convert to log values.
-    if (logModel) {
-      modData$Exp <- log(obsData$Exp)
-      predRange$Exp <- log(predRange$Exp)
-    }
-
-    # Perform logistic regression on the selected column.
-    dropoutModel <- glm(Dep ~ Exp, family = binomial("logit"), data = modData)
-    sumfit <- summary(dropoutModel)
-
-    # Calculate model score.
-    hosOk <- FALSE
-    if (requireNamespace("ResourceSelection", quietly = TRUE)) {
-      # p-value <0.05 rejects the model.
-      hos <- ResourceSelection::hoslem.test(dropoutModel$y, fitted(dropoutModel))
-      hosOk <- TRUE
-    }
+    if (debug) print(summary(fit$model))
 
     # Titles.
     if (val_titles) {
@@ -976,85 +931,15 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
       yTitle <- strings$STR_LBL_Y_TITLE
     }
 
-    # Extract model parameters.
-    b0 <- sumfit$coefficients[1]
-    b1 <- sumfit$coefficients[2]
-
-    if (debug) {
-      print("Model summary:")
-      print(sumfit)
+    predictionDf <- fit$predictions
+    estimates <- fit$estimates
+    t_dropout <- estimates[["T"]]
+    t_dropout_cons <- estimates[["Tc"]]
+    legendModel <- paste0(strings$STR_LBL_LEGEND, " \u03B20=", round(estimates[["B0"]], 3),
+                          ", \u03B21=", round(estimates[["B1"]], 3))
+    if (is.finite(estimates[["p"]])) {
+      legendModel <- paste0(legendModel, strings$STR_LBL_HOSMER, round(estimates[["p"]], 4))
     }
-
-
-    if (debug) {
-      print("b0")
-      print(b0)
-      print("b1")
-      print(b1)
-    }
-
-    # Calculate probabilities for the prediction range.
-    ypred <- predict(dropoutModel, predRange, type = "link", se.fit = TRUE)
-
-    # Calculate the prediction interval.
-    ylower <- plogis(ypred$fit - qnorm(1 - val_pi_alpha / 2) * ypred$se) # Lower confidence limit.
-    yupper <- plogis(ypred$fit + qnorm(1 - val_pi_alpha / 2) * ypred$se) # Upper confidence limit.
-
-    # Calculate conservative prediction curve.
-    yconservative <- plogis(ypred$fit + qnorm(1 - val_pi_alpha) * ypred$se)
-
-    # Calculate y values for plot.
-    yplot <- plogis(ypred$fit)
-
-    # Create legend text.
-    legendModel <- paste(strings$STR_LBL_LEGEND, " \u03B20=", round(b0, 3),
-      ", \u03B21=", round(b1, 3),
-      sep = ""
-    )
-
-    if (hosOk) {
-      # Add Hosmer-Lemeshow test.
-      legendModel <- paste(legendModel,
-        strings$STR_LBL_HOSMER, round(hos$p.value, 4),
-        sep = ""
-      )
-    } else {
-      message("Package 'ResourceSelection' is required for Hosmer-Lemeshow test.")
-    }
-
-    # Save prediction in a dataframe.
-    predictionDf <- data.frame(Exp = xplot, Prob = yplot, yupper = yupper, ylower = ylower)
-
-    if (debug) {
-      print("predictionDf:")
-      print(head(predictionDf, 100))
-      print(str(predictionDf))
-    }
-
-    # Calculate dropout threshold T.
-    if (logModel) {
-      drop_py <- log(val_p_dropout) - log(1 - val_p_dropout)
-      t_dropout <- exp((drop_py - b0) / b1)
-    } else {
-      t_dropout <- (log(val_p_dropout / (1 - val_p_dropout)) - b0) / b1
-    }
-
-    if (debug) {
-      print(paste("t_dropout =", t_dropout))
-    }
-
-    if (!logModel) {
-      if (t_dropout < 0) {
-        if (debug) {
-          print("t_dropout < 0 -> NA")
-        }
-        t_dropout <- NA # Can't handle negative values.
-      }
-    }
-
-    # Calculate conservative threshold at P(D).
-    t_dropout_cons <- xplot[min(which(yconservative < val_p_dropout))]
-    # rfu1 <- predrange[min(which( yupper <val_p_dropout))] #too conservative?
 
     # PLOT ####################################################################
 
@@ -1088,104 +973,33 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
         )
       }
 
-      # Dropout threshold.
-      if (val_threshold) {
-        # Initiate.
-        thresholdLegend <- ""
-
-        # Create threshold label.
-        thresholdLegend <- paste("P(dropout|T=",
-          round(t_dropout, 0),
-          ")=",
-          round(val_p_dropout, 3),
-          sep = ""
+      if (val_threshold && is.finite(t_dropout)) {
+        threshold_legend <- paste0("P(dropout|T=", round(t_dropout, 0), ")=",
+                                   round(val_p_dropout, 3))
+        if (val_prediction_print && is.finite(t_dropout_cons)) {
+          threshold_legend <- paste0(threshold_legend, "\nP(dropout>", round(val_p_dropout, 3),
+                                     "|T=", round(t_dropout_cons, 0), ")<",
+                                     val_pi_alpha * 100, "%")
+        }
+        threshold_label <- data.frame(
+          Exp = t_dropout, Prob = val_p_dropout, label = threshold_legend
         )
-
-        # Add prediction interval.
-        if (val_prediction_print) {
-          thresholdLegend <- paste(thresholdLegend,
-            "\n P(dropout>", round(val_p_dropout, 3),
-            "|T=",
-            round(t_dropout_cons, 0),
-            ")<",
-            val_pi_alpha * 100, "%",
-            sep = ""
-          )
-        }
-
-        # Make data frame.
-        if (is.na(t_dropout)) {
-          t_height <- 0
-        } else {
-          t_height <- t_dropout
-        }
-        thresholdLabel <- data.frame(
-          Exp = t_height,
-          Prob = val_p_dropout,
-          label = thresholdLegend
+        x_start <- if (all(is.finite(c(val_xmin, val_xmax)))) val_xmin else 0
+        y_start <- if (all(is.finite(c(val_ymin, val_ymax)))) val_ymin else 0
+        gp <- gp + geom_segment(
+          data = threshold_label,
+          aes(y = .data$Prob, xend = .data$Exp, yend = .data$Prob),
+          x = x_start, color = val_predcol, linetype = val_predline
+        ) + geom_segment(
+          data = threshold_label,
+          aes(x = .data$Exp, xend = .data$Exp, yend = .data$Prob),
+          y = y_start, color = val_predcol, linetype = val_predline
         )
-
-        if (debug) {
-          print("thresholdLabel")
-          print(thresholdLabel)
-        }
-
-        if (!is.na(t_dropout)) {
-          if (debug) {
-            print("Mark threshold")
-          }
-
-          # Horizontal threshold line.
-          if (!is.na(val_xmin) && !is.na(val_xmax)) {
-            xtemp <- val_xmin
-          } else {
-            xtemp <- 0
-          }
-
-          # Add horizontal threshold line.
-          gp <- gp + geom_segment(
-            data = thresholdLabel,
-            aes(y = .data$Prob, xend = .data$Exp, yend = .data$Prob),
-            x = xtemp,
-            color = val_predcol,
-            linetype = val_predline
-          )
-
-          if (debug) {
-            print("Horizontal line added")
-          }
-
-          # Vertical threshold line.
-          if (!is.na(val_ymin) && !is.na(val_ymax)) {
-            ytemp <- val_ymin
-          } else {
-            ytemp <- 0
-          }
-
-          # Add vertical threshold line.
-          gp <- gp + geom_segment(
-            data = thresholdLabel,
-            aes(x = .data$Exp, xend = .data$Exp, yend = .data$Prob),
-            y = ytemp,
-            color = val_predcol,
-            linetype = val_predline
-          )
-
-          if (debug) {
-            print("Vertical line added")
-          }
-        }
-
-        # Print threshold label.
         if (val_threshold_print) {
           gp <- gp + geom_text(
-            data = thresholdLabel,
-            aes(x = .data$Exp, y = .data$Prob, label = .data$label),
+            data = threshold_label, aes(x = .data$Exp, y = .data$Prob, label = .data$label),
             hjust = 0, vjust = 0
           )
-          if (debug) {
-            print("Threshold printed")
-          }
         }
       }
 
@@ -1197,10 +1011,9 @@ model_dropout_gui <- function(env = parent.frame(), savegui = NULL, debug = FALS
 
         # Create data frame.
         modelLabel <- data.frame(
-          Exp = t_dropout,
+          Exp = max(predictionDf$Exp),
           Prob = val_p_dropout,
-          label = legendModel,
-          xmax = val_pred_xmax
+          label = legendModel
         )
         # Add model text.
         gp <- gp + geom_text(

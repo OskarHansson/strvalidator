@@ -412,7 +412,7 @@ add_data_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pa
       unblockHandlers(add_btn)
       enabled(add_btn) <- FALSE
 
-      datanew <- add_data(
+      datanew <- tryCatch(add_data(
         data = .gDataDest,
         new_data = .gDataSource,
         exact = val_exact,
@@ -420,7 +420,15 @@ add_data_gui <- function(env = parent.frame(), savegui = NULL, debug = FALSE, pa
         then_by_col = val_key2,
         what = val_what,
         ignore_case = val_ignore
-      )
+      ), error = function(error) {
+        gmessage(conditionMessage(error), title = "Calculation error", icon = "error", parent = w)
+        NULL
+      })
+      if (is.null(datanew)) {
+        svalue(add_btn) <- strings$STR_BTN_ADD
+        enabled(add_btn) <- TRUE
+        return(invisible(NULL))
+      }
 
       # Update audit trail.
       datanew <- audit_trail(

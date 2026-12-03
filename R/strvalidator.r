@@ -294,6 +294,7 @@ strvalidator <- function(debug = FALSE) {
       "Use Save As to create a data-only copy."
     ),
     STR_MSG_REPLACE_OBJECTS = "Replace these objects in the current workspace?",
+    STR_MSG_DISCARD_FOR_OPEN = "Open the selected project and discard the current workspace? Unsaved changes will be lost.",
     STR_MSG_SKIP_OBJECTS = paste(
       "These objects cannot be saved in a data-only project.",
       "Export any plots separately. Save without these objects?"
@@ -3205,7 +3206,8 @@ strvalidator <- function(debug = FALSE) {
       import_workspace_project(
         path, .strvalidator_env, add = add,
         confirm_legacy = function(path) .confirm_project_action(strings$STR_MSG_TRUST_PROJECT, path),
-        confirm_replace = function(objects) .confirm_project_action(strings$STR_MSG_REPLACE_OBJECTS, objects)
+        confirm_replace = function(objects) .confirm_project_action(strings$STR_MSG_REPLACE_OBJECTS, objects),
+        confirm_discard = function(objects) .confirm_project_action(strings$STR_MSG_DISCARD_FOR_OPEN, objects)
       ),
       error = .show_project_error
     )

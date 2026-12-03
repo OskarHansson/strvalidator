@@ -13,7 +13,9 @@
 #' All reference sample names must be unique within and between the reference
 #' datasets. Each mixture sample must contain both reference names (as
 #' substrings) to be paired automatically. The first match in the mixture name
-#' is assumed to be the major component and the second the minor.
+#' is assumed to be the major component and the second the minor. Ambiguous
+#' or overlapping reference matches are rejected. Profile recovery includes
+#' loci expected for both references that have no observed calls.
 #'
 #' Mixture proportion is calculated according to:
 #' \cr Locus style (minor:MAJOR) | Mx
@@ -93,20 +95,18 @@ calculate_mixture <- function(
   if (length(missing) > 0) stop("Missing required columns in 'ref_profiles_df': ", paste(missing, collapse = ", "))
 
   # Preserve names and determine order
-  marker_order <- unique(data$Marker)
-  data$Marker_orig <- data$Marker
+  marker_order <- unique(c(as.character(data$Marker), as.character(ref_profiles_df$Marker)))
   data$Sample_orig <- data$Sample.Name
 
   # Prepare lowercase versions for internal matching
   lc <- function(x) if (match_case) x else tolower(x)
   data$Sample.Name_lc <- lc(data$Sample.Name)
   data$Marker_lc <- lc(data$Marker)
-  ref_profiles_df$Sample_lc <- lc(ref_profiles_df$Sample.Name)
   ref_profiles_df$Marker_lc <- lc(ref_profiles_df$Marker)
 
-  # Ensure numeric height
-  data$Height <- suppressWarnings(as.numeric(data$Height))
-  data$Height[is.na(data$Height)] <- 0
+  sample_names <- unique(data$Sample.Name_lc[!is.na(data$Sample.Name_lc) & nzchar(data$Sample.Name_lc)])
+  sample_labels <- as.character(data$Sample_orig[match(sample_names, data$Sample.Name_lc)])
+  if (!is.numeric(data$Height)) data$Height <- suppressWarnings(as.numeric(as.character(data$Height)))
 
   # Remove off-ladder alleles if requested
   if (ol_rm) {
@@ -125,36 +125,22 @@ calculate_mixture <- function(
   # --- Build reference profiles (correct legacy structure) ---
   ref_profiles <- split(ref_profiles_df, lc(ref_profiles_df$Sample.Name))
   ref_profiles <- lapply(ref_profiles, function(df) {
-    split(as.character(df$Allele), lc(df$Marker))
+    allele <- trimws(as.character(df$Allele))
+    called <- !is.na(allele) & nzchar(allele)
+    split(allele[called], df$Marker_lc[called])
   })
-  ref_names <- names(ref_profiles)
+  ref_names <- as.character(names(ref_profiles))
 
   # --- Marker-level processor -----------------------------------------------
-    process_sample <- function(sample_id, ref_major, ref_minor, data_sub) {
-      sample_data <- dplyr::filter(
-        data_sub,
-        .data$Sample.Name_lc == sample_id,
-        .data$Height >= threshold
-      )
-      if (nrow(sample_data) == 0) {
-        return(list(marker = tibble::tibble()))
-      }
-      
-      obs_alleles <- sample_data |>
-        dplyr::group_by(.data$Marker_lc) |>
-        dplyr::summarise(Alleles = list(unique(.data$Allele)), .groups = "drop")
-
+  process_sample <- function(sample_id, sample_label, ref_major, ref_minor) {
+    sample_data <- dplyr::filter(data,
+      .data$Sample.Name_lc == sample_id, is.finite(.data$Height), .data$Height >= threshold
+    )
     rows <- list()
-    total_minor <- total_minor_obs <- total_dropin <- 0
-
-    for (locus in unique(sample_data$Marker_lc)) {
-      alleles <- sample_data[sample_data$Marker_lc == locus, , drop = FALSE]
-      major_a <- ref_major[[locus]]
-      minor_a <- ref_minor[[locus]]
-      if (is.null(major_a) || is.null(minor_a)) next
-
-      ref1a <- stringr::str_trim(as.character(major_a))
-      ref2a <- stringr::str_trim(as.character(minor_a))
+    for (locus in intersect(names(ref_major), names(ref_minor))) {
+      alleles <- sample_data[which(sample_data$Marker_lc == locus), , drop = FALSE]
+      ref1a <- ref_major[[locus]]
+      ref2a <- ref_minor[[locus]]
       shared <- intersect(unique(ref1a), unique(ref2a))
       unshared_major <- setdiff(ref1a, ref2a)
       unshared_minor <- setdiff(ref2a, ref1a)
@@ -172,17 +158,14 @@ calculate_mixture <- function(
           ignore_case = !match_case
         )
       )
-      obs_alleles_for_mx <- obs_alleles[!ol_mask]
-      obs_heights_for_mx <- obs_heights[!ol_mask]
+      assigned <- !ol_mask & obs_alleles %in% exp_alleles
+      obs_alleles_for_mx <- obs_alleles[assigned]
+      obs_heights_for_mx <- obs_heights[assigned]
 
       # Then compute obs_minor, dropin etc.
       obs_minor <- sum(unshared_minor %in% obs_alleles_for_mx)
       dropin <- setdiff(obs_alleles, exp_alleles)
       dropin_n <- length(dropin)
-
-      total_dropin <- total_dropin + dropin_n
-      total_minor <- total_minor + length(unshared_minor)
-      total_minor_obs <- total_minor_obs + obs_minor
 
       style <- NA_character_
       mx <- NA_real_
@@ -197,7 +180,9 @@ calculate_mixture <- function(
         message("include_dropout = ", include_dropout)
       }
 
-      if (include_dropout || all(exp_alleles %in% obs_alleles)) {
+      if (!length(obs_alleles_for_mx)) {
+        style <- "Dropout"
+      } else if (include_dropout || all(exp_alleles %in% obs_alleles_for_mx)) {
         if (total_unshared > 0) {
           if (length(shared) == 0) {
             # AA:BB | AB:CC | AB:CD
@@ -267,8 +252,8 @@ calculate_mixture <- function(
       }
 
       rows[[locus]] <- dplyr::tibble(
-        Sample.Name = unique(alleles$Sample_orig),
-        Marker = unique(alleles$Marker_orig),
+        Sample.Name = sample_label,
+        Marker = marker_order[match(locus, lc(marker_order))],
         Style = style,
         Mx = mx,
         Observed = obs_minor,
@@ -282,7 +267,8 @@ calculate_mixture <- function(
       return(list(marker = tibble()))
     }
 
-    avg_mx <- mean(df$Mx[!is.na(df$Mx) & df$Style != "Dropout"], na.rm = TRUE)
+    valid_mx <- is.finite(df$Mx)
+    avg_mx <- if (any(valid_mx)) mean(df$Mx[valid_mx]) else NA_real_
     valid <- df$Expected > 0
     profile_percent <- if (sum(valid) > 0) {
       (sum(df$Observed[valid]) / sum(df$Expected[valid])) * 100
@@ -299,25 +285,30 @@ calculate_mixture <- function(
   }
 
   # --- Identify reference pairs ---------------------------------------------
-  all_samples <- unique(data$Sample.Name_lc)
   out_list <- list()
 
-  for (s in all_samples) {
-    locations <- stringr::str_locate(s, stringr::fixed(ref_names))[, "start"]
-    matches <- ref_names[order(locations, na.last = NA)]
-
-    if (length(matches) < 2) {
+  for (i in seq_along(sample_names)) {
+    s <- sample_names[i]
+    if (!length(ref_names)) break
+    locations <- stringr::str_locate(s, stringr::fixed(ref_names))
+    matches <- order(locations[, "start"], na.last = NA)
+    if (length(matches) > 2L ||
+      (length(matches) == 2L && locations[matches[1L], "end"] >= locations[matches[2L], "start"])) {
+      stop("Ambiguous contributors for mixture '", sample_labels[i], "': ",
+           paste(ref_names[matches], collapse = ", "), call. = FALSE)
+    }
+    if (length(matches) < 2L) {
       message("Skipping sample (no matching references): ", s)
       next
     } else {
       message("Processing sample: ", s)
     }
 
-    ref_major <- ref_profiles[[matches[1]]]
-    ref_minor <- ref_profiles[[matches[2]]]
-    out <- process_sample(s, ref_major, ref_minor, data)
-    if (auto_minor_from_mx && mean(out$marker$Mx, na.rm = TRUE) > 0.5) {
-      out <- process_sample(s, ref_minor, ref_major, data)
+    ref_major <- ref_profiles[[matches[1L]]]
+    ref_minor <- ref_profiles[[matches[2L]]]
+    out <- process_sample(s, sample_labels[i], ref_major, ref_minor)
+    if (auto_minor_from_mx && nrow(out$marker) && isTRUE(out$marker$Average[1L] > 0.5)) {
+      out <- process_sample(s, sample_labels[i], ref_minor, ref_major)
     }
     out_list[[s]] <- out$marker
   }
