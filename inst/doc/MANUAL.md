@@ -41,6 +41,10 @@ On Windows, to start STR-validator from a shortcut, save the launch commands in 
 
 The **Welcome** tab links to support, source code and video tutorials. **Help** opens the help topic for the main window or the current dialog. **Save GUI settings** carries dialog choices forward, and **Print debug info to console** logs additional information for troubleshooting.
 
+The screenshot shows the Welcome tab from the development checkout used for these guides.
+
+![STR-validator Welcome tab with the Manual and Tutorial buttons](strvalidator-welcome.jpg)
+
 STR-validator is distributed under GPL-2. [License at the documented revision](https://github.com/OskarHansson/strvalidator/blob/1aaccf0e4d134191851f29ca688c5a78a4b707a3/COPYING)
 
 Click **Index** on the package help page or use `help(package = "strvalidator")` to browse functions. New R code should use exported snake_case names such as `calculate_at()` and `filter_profile()`. Many older names remain deprecated compatibility wrappers. Some installed help topics still use their older names, for example `help("calculateAT", package = "strvalidator")`. Check `args(calculate_at)` for the current argument names. Most `*_gui()` functions can also be opened independently. They typically take an `env` argument for the environment holding the input and result objects.
@@ -73,6 +77,8 @@ To convert a trusted legacy `.RData` or `.rda` project, choose **Open**, confirm
 3. In **Tools → Trim**, set patterns for samples or columns and check the direction of the operation. For example, invert the GUI's sample selection to remove names matching `pos|neg|ladder`. Clear that checkbox to keep the matching controls or ladders. Empty and all-missing columns can also be removed.
 4. In **Tools → Slim**, keep identifiers such as `Sample.Name`, `Marker` and `Dye` fixed and stack matching numbered columns such as `Allele.1`, `Height.1`, `Size.1` and their later positions. Each row in the long format represents one peak or a placeholder for a locus with no call. Keep empty loci when a downstream analysis counts missing loci or samples.
 5. Use **Workspace → View** to review the sample count, headers, allele strings, numeric fields and missing values. Preserve allele labels such as `9.3`, `X`, `Y` and `OL` as text.
+
+![Import dialog for set3.txt with tab separation, inverted sample trimming, and column slimming](strvalidator-import.jpg)
 
 To import a single tab-delimited export in R, use `import()`. Its `na_strings` option controls the text values to treat as missing. See the [tutorial setup](TUTORIAL.md#1-prepare-the-example-data) for tested trim and slim settings.
 
@@ -115,7 +121,7 @@ Each module provides an analysis dialog and, where available, plot and **Statist
 | **Concordance** | Compare allele calls across datasets. Check sample and marker matching, allele notation and missing calls before interpreting discordances. |
 | **Dropout** | **Score** compares peaks with a verified profile at the specified analytical threshold. Score relative to the low-molecular-weight allele, high-molecular-weight allele, random allele or locus. Keep **Calculate average peak height** selected to obtain `H` for the threshold dialog. **Calculate** then takes the scored result and estimates stochastic thresholds at the selected dropout risk. **Model** fits and plots a chosen logistic model. **Plot** shows empirical distributions, dotplots or dropout heat maps. Inspect model fit and surviving peaks with a missing partner. Record the scoring threshold, risk, predictor, sex-marker exclusions and settings. |
 | **Mixture** | Compare a mixture to known contributors and inspect observed and expected alleles, contributor or mixture metrics, dropout and additional peaks. Confirm contributor matching and the selected settings. |
-| **Result → Result types** | Classify results as no result, mixture, partial or complete and optionally define subtypes. A mixture is classified when a marker has more than two rows in the prepared per-peak input, so review repeated calls and artefacts. A complete result requires a call at each represented locus. Keep or add all required loci and filter to a known profile if the study measures recovery of expected calls. |
+| **Result → Result types** | Classify results as `No result`, `Mixture`, `Partial` or `Complete profile` and optionally define subtypes. A mixture is classified when a marker has more than two rows in the prepared per-peak input, so review repeated calls and artefacts. `Complete profile` requires a called allele in every retained row for the sample. Keep or add all required loci and filter to a known profile if the study measures recovery of expected calls. |
 | **Result → Number of peaks** | Count calls per sample or marker and group totals by cutoffs. Use filtered peaks when the goal is to count expected alleles. |
 | **Result → Summary statistics** | Calculate generic statistics or peak-height metrics. `calculate_height()` reports total peak height and observed peaks. With a reference it also provides expected observations, allele-copy counts, average peak height `H` and profile proportion. |
 | **Result → Distributions, Drop-in tools, Profile slope** | Inspect distributions or groupwise cumulative plots, explore or filter candidate spikes and artefacts, plot contamination, or assess signal change with fragment size. Confirm candidates against the original data. |
@@ -155,6 +161,8 @@ Use these methods to compare estimates during validation. Document the selected 
 3. Click **Prepare and mask**, select representative samples and compare the flagged peaks with the original EPGs. Adjust and preview again as needed. The masking windows are in data points. The kit selector is used for shading the preview.
 4. Specify `k`, the AT2 rank cutoff and the one-sided AT4 alpha. Click **Calculate**. Review all three outputs and preserve them with the chosen settings. In R use `mask_at()` for the preparation step and `calculate_at()` for the direct estimates.
 
+![Direct analytical thresholds for synthetic noise_peaks with 200 RFU high-peak masking and a five-data-point ILS window](strvalidator-analytical-thresholds.jpg)
+
 | Method | Calculation in STR-validator |
 | --- | --- |
 | AT1 | Mean RFU plus `k × SD`, using the sample standard deviation of retained noise heights. |
@@ -192,6 +200,8 @@ To assess the number of candidate noise peaks per profile, review `Sample.Peaks`
 3. Open **AT → Calculate** beside **Calculate analytical threshold (AT6)**. Select the peak and reference tables. Select the amount table if the peak data lack `Amount`. Check subsetting, select linear or weighted linear regression, choose a significance level and click **Calculate**.
 4. Inspect the `_at6` table and choose **AT → Plot → Plot AT6** to review the fitted line and observations. The table gives one row per amount with `Height` (mean `H`), `Sd`, `Weight`, `N`, `Alpha`, `Lower`, `Intercept`, `AT6`, `Std.Error` and `Slope`.
 
+![AT6 linear regression with the synthetic peak, reference and amount tables selected and significance level 0.05](strvalidator-at6.jpg)
+
 The function fits mean `H` against amount after grouping by distinct amounts. Weighted fitting uses `1 / Sd^2`, so each amount needs usable replication with nonzero dispersion. The displayed upper estimate is `intercept + qt(1 - alpha, n - 1) × residual SD`, where `n` is the number of fitted amounts. `Lower` subtracts the same term. This indirect estimate assumes a suitable linear fit and that the measured blank mean falls within the lower and upper bounds. Compare the result with directly measured baseline noise and assess individual dyes and preparation conditions as appropriate to the study. In R use `calculate_at6()`. [Bregu et al.](https://pubmed.ncbi.nlm.nih.gov/23130820/)
 
 ## Sizing precision
@@ -203,6 +213,8 @@ The function fits mean `H` against amount after grouping by distinct amounts. We
 - The **Plot** row in the **Precision** tab also opens the sizing calculation dialog. To inspect ladder-style boxplots, call `plot_precision_gui()` from R and choose the preparation environment.
 - For descriptive ladder summaries, use the **Statistics** rows for `Size`, `Data.Point` or `Height` by `Marker` and `Allele`. These pooled summaries and their sample SD answer a different question from within- and across-injection sizing precision.
 
+![Precision statistics dialog summarizing ladder_peaks by Marker and Allele with Size as the target](strvalidator-precision.jpg)
+
 ### Expected observations
 
 Select both tables in **Precision → Calculate → Expected observations** to compare against a known study design:
@@ -212,6 +224,8 @@ Select both tables in **Precision → Calculate → Expected observations** to c
 | **Plate plan** | One row per planned test well with `Run.Name` and `Cap`. Use the same identifiers as in the peak export. |
 | **Verified profile** | One row per distinct `Marker` and `Allele` expected in the material. List a homozygous allele once and preserve microvariants as text. |
 
+![Sizing precision for the synthetic ESX17 peaks with the plate plan and verified profile selected](strvalidator-sizing-precision.jpg)
+
 For multiple test profiles, put a matching `Profile.ID` on both tables. For example, on a plate with one true ladder and 23 wells containing the same test material, list the 23 planned test wells and supply that material's profile once. The calculation distinguishes absent expected calls from observed wells with unusable sizes, including duplicate calls for the same allele in a well. Review `Missing.Caps`, `Unusable.Caps`, `N.Usable.Alleles` and `Obs.Complete` along with the sizing statistics.
 
 With neither table selected, the calculation suggests the highest usable capillary count observed for each allele across comparable injections. It reports shortfalls from that suggestion and leaves planned study completeness unknown. Compare sizing against the measured allelic ladder separately when assessing a measured ladder window.
@@ -220,7 +234,9 @@ With neither table selected, the calculation suggests the highest usable capilla
 
 Plot dialogs can expose theme, faceting, point size or shape, transparency, jitter, scale or axis limits, and label angle and justification. Axis limits often require both endpoints. Set a positive lower axis limit when displaying a logarithmic scale. Verify the chosen kit and marker order before interpreting a chart. **Save as object** keeps a ggplot in the workspace for later viewing or editing. **Save as image** opens the image export options.
 
-For a batch export, select the result objects in **Workspace**, then click **Export**. Use **Use object names** for distinct filenames, choose the destination folder and select the appropriate extension or **auto**. Open the exported files to check delimiters, decimal signs, missing values and plot dimensions. A text export contains table values. Preserve the project or save an R object separately if the analysis record needs R attributes such as the audit trail.
+For a batch export, select the result objects in **Workspace**, then click **Export**. Select **Use object names as file names** for distinct filenames, choose the destination folder and select the appropriate extension or **auto**. Clear **Overwrite existing files** to keep earlier exports. Open the exported files to check delimiters, decimal signs, missing values and plot dimensions. A text export contains table values. Preserve the project or save an R object separately if the analysis record needs R attributes such as the audit trail.
+
+![Batch export with two tutorial tables selected, automatic file extensions, TAB delimiter and overwriting disabled](strvalidator-export.jpg)
 
 ## Package files and troubleshooting
 
