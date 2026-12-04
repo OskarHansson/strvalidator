@@ -51,14 +51,18 @@ options(guiToolkit = "tcltk")
 strvalidator()
 ```
 
-![STR-validator Welcome tab with the Manual and Tutorial buttons](strvalidator-welcome.jpg)
+<a href="strvalidator-welcome.jpg">
+  <img src="strvalidator-welcome.jpg" alt="STR-validator Welcome tab with the Manual and Tutorial buttons" width="680">
+</a>
 
 1. Find the example folder by running `system.file("extdata", package = "strvalidator")` in the R console. Go to **Workspace → Import → Select file** and choose `set3.txt` from that folder. Leave the delimiter at **TAB** and enable **Auto trim samples** with `pos|neg|ladder` and **Invert** checked. Keep **Auto slim repeated columns** and **Keep all fixed** checked. Import as `set3`.
 2. Repeat for `ref3.txt` with **Auto trim samples** cleared and **Auto slim repeated columns** checked. Import as `ref3`. Select `set3` in **Workspace** and click **View** to check the sample count and columns.
 3. Choose **Save As**, select a folder and enter `esx17_tutorial` as the project name. This creates `esx17_tutorial.strv.json`.
 4. Use **Save** as you add results. To resume later, use **Workspace → Open** or select the file in **Projects** and click **Open**. Open legacy R workspace files from sources you trust.
 
-![Import dialog for set3.txt with tab separation, inverted sample trimming, and column slimming](strvalidator-import.jpg)
+<a href="strvalidator-import.jpg">
+  <img src="strvalidator-import.jpg" alt="Import dialog for set3.txt with tab separation, inverted sample trimming, and column slimming" width="520">
+</a>
 
 The GUI workspace and the R console each have their own result objects. Use the GUI directions or run the R examples. To reuse a console result in a later GUI exercise, load it from the R workspace dropdown.
 
@@ -66,7 +70,9 @@ The GUI workspace and the R console each have their own result objects. Use the 
 
 Use `set3` with its additional peaks intact. In **Stutter → Calculate**, choose `set3` and `ref3`, click **Check subsetting**, and select `ESX17` manually if the dialog proposes `ESX17Fast`. Set two backward and one forward stutter positions and select **no overlap between stutters and alleles**. To keep the original offsets in this exercise, set every value in the **Replace** column to `FALSE`. The screenshot shows the default values. Save the result as `set3_stutter`.
 
-![Stutter ratio calculation for set3 and ref3 with ESX17, two backward positions and one forward position, showing the default Replace values](strvalidator-stutter.jpg)
+<a href="strvalidator-stutter.jpg">
+  <img src="strvalidator-stutter.jpg" alt="Stutter ratio calculation for set3 and ref3 with ESX17, two backward positions and one forward position, showing the default Replace values" width="520">
+</a>
 
 In **Stutter → Plot**, select the result and plot the ratio by parent allele or peak height. In **Stutter → Statistics** beside **Calculate summary statistics by marker and stutter type**, select `Ratio`, group by `Marker` and `Type`, and use quantile `0.95`. Sort the resulting table by `Ratio.Perc.95` and check the count for each group.
 
@@ -87,7 +93,9 @@ The example returns **284** stutter observations. The ratio is the stutter heigh
 2. In that group's **Statistics** row for marker summaries, select `Hb` as the target, `Marker` as the grouping column and `0.05` as the quantile. Sort the results by `Hb.Perc.5` to inspect the lower tail.
 3. In **Balance → Profile balance (inter-locus) → Calculate**, use the same sample, reference and kit. Choose **Proportional locus balance** and save as `set3_lb`. Use **Plot → Lb vs. Marker** to compare the proportion of profile peak height contributed by each locus.
 
-![Heterozygote balance for set3 and ref3 using the smaller-to-larger peak ratio, with sex markers and quality sensors removed](strvalidator-heterozygote-balance.jpg)
+<a href="strvalidator-heterozygote-balance.jpg">
+  <img src="strvalidator-heterozygote-balance.jpg" alt="Heterozygote balance for set3 and ref3 using the smaller-to-larger peak ratio, with sex markers and quality sensors removed" width="520">
+</a>
 
 ```r
 set3_hb <- calculate_hb(set3, ref3, hb = 3, kit = kit, sex_rm = TRUE, qs_rm = TRUE)
@@ -107,7 +115,9 @@ With these settings, **vWA** has the lowest fifth percentile of Hb, about **0.26
 3. In **Dropout → Model**, select `set3_dropout`, choose the low-molecular-weight allele model with surviving-allele height, exclude sex markers and turn on **Print model** and **Draw prediction interval**. Click **Plot predicted drop-out probability**. Try x-axis limits of 0 and 1,500 RFU. To inspect the lower tail on a log scale, set positive y-axis limits such as 0.001 and 1. Review the curve, observed events and fit statistic.
 4. In **Dropout → Plot**, try **ecdp** for the empirical cumulative distribution of surviving heights, **Dotplot** for individual observations, and **Average peak height** for a dropout heat map by marker. **Amount** and **Concentration** require the corresponding sample data. These plots show scored dropout observations. The separate **Dropout → Heatmap** added in PR #42 shows stochastic threshold estimates by dilution.
 
-![Stochastic threshold calculation for set3_dropout with a dropout probability of 0.01 and conservative risk of 0.05](strvalidator-stochastic-threshold.jpg)
+<a href="strvalidator-stochastic-threshold.jpg">
+  <img src="strvalidator-stochastic-threshold.jpg" alt="Stochastic threshold calculation for set3_dropout with a dropout probability of 0.01 and conservative risk of 0.05" width="520">
+</a>
 
 ```r
 set.seed(42)
@@ -139,7 +149,9 @@ Check for a **622 RFU** surviving allele at **D19S433**. The low-molecular-weigh
 2. In **Result → Result types → Calculate**, use `set3_filter` and `ESX17`. Leave **Add missing markers** off because the filtering step already added them. Define partial-profile cutoffs of `4,8,16`, and select **SGMPlus** if you want to identify partial profiles that cover the SGM Plus marker subset. Leave mixture subtypes blank. Use **Plot** and clear **Plot proportion** to see counts.
 3. In **Result → Number of peaks → Calculate**, use `set3_filter` and enter cutoffs `0,10` with labels `No peaks,Ten peaks or less,More than ten peaks`. Plot the result with **Number of peaks → Plot**.
 
-![Result type calculation for set3_filter using ESX17, partial-profile cutoffs of 4, 8 and 16, and the SGMPlus marker subset](strvalidator-result-type.jpg)
+<a href="strvalidator-result-type.jpg">
+  <img src="strvalidator-result-type.jpg" alt="Result type calculation for set3_filter using ESX17, partial-profile cutoffs of 4, 8 and 16, and the SGMPlus marker subset" width="520">
+</a>
 
 ```r
 set3_filter <- filter_profile(set3, ref3, kit = kit, add_missing_loci = TRUE,
@@ -183,7 +195,9 @@ ggplot2::ggplot(vwa, ggplot2::aes(Allele, Size)) +
 
 The three ladders give the largest sample SD at **vWA allele 16**, about **0.091 bp**. To reproduce the summary in the GUI, load `ladder_peaks` and use **Precision → Statistics** beside the size summary, grouping by `Marker` and `Allele`.
 
-![Precision statistics dialog summarizing ladder_peaks by Marker and Allele with Size as the target](strvalidator-precision.jpg)
+<a href="strvalidator-precision.jpg">
+  <img src="strvalidator-precision.jpg" alt="Precision statistics dialog summarizing ladder_peaks by Marker and Allele with Size as the target" width="520">
+</a>
 
 ### Calculate within- and across-injection precision
 
@@ -216,7 +230,9 @@ planned$within[c("Run.Name", "N.Expected.Alleles",
 
 The screenshot shows the four-row example with both expected-observation tables selected.
 
-![Sizing precision for the synthetic ESX17 peaks with the plate plan and verified profile selected](strvalidator-sizing-precision.jpg)
+<a href="strvalidator-sizing-precision.jpg">
+  <img src="strvalidator-sizing-precision.jpg" alt="Sizing precision for the synthetic ESX17 peaks with the plate plan and verified profile selected" width="520">
+</a>
 
 ## 7. Add and edit data
 
@@ -245,7 +261,9 @@ The bundled Genotypes table lacks the low-RFU Sizing Table export used for direc
 2. In the exercise below, `blank_a.fsa` has only high peaks in the blue channel. Create `noise_peaks` by running the example and load it into **Workspace**. Open the first **AT → Calculate** dialog, select the table and mask heights above **200 RFU**. Leave sample-allele masking off for these blanks. Enable ILS masking with a range of **5 data points**.
 3. Click **Prepare and mask** and select a sample to check the flagged peaks. Use `k = 3`, rank cutoff `0.90`, and alpha `0.01`, then click **Calculate**. This creates threshold, rank and masked raw-data tables. For real DNA-containing samples, also supply the verified reference and check the allele and cross-dye windows against the original EPGs.
 
-![Direct analytical thresholds for synthetic noise_peaks with 200 RFU high-peak masking and a five-data-point ILS window](strvalidator-analytical-thresholds.jpg)
+<a href="strvalidator-analytical-thresholds.jpg">
+  <img src="strvalidator-analytical-thresholds.jpg" alt="Direct analytical thresholds for synthetic noise_peaks with 200 RFU high-peak masking and a five-data-point ILS window" width="550">
+</a>
 
 ```r
 noise_peaks <- data.frame(
@@ -296,7 +314,9 @@ at6_result[c("Amount", "Height", "Sd", "Lower", "Intercept", "AT6")]
 
 In the GUI, load `at6_peaks`, `at6_ref` and `at6_amount`. Use the second **AT → Calculate** dialog. Select all three tables, **Linear regression** and significance level **0.05**, then click **Calculate**. Use **AT → Plot → Plot AT6** to see the height-versus-amount plot. The four rows repeat the intercept of **2.5 RFU** and the AT6 estimate of about **10.57 RFU**. You can also try **Weighted linear regression** because the example has a nonzero SD at each amount. Compare a real AT6 estimate with measured blank noise and review the fitted relationship before interpreting the estimate.
 
-![AT6 linear regression with the synthetic peak, reference and amount tables selected and significance level 0.05](strvalidator-at6.jpg)
+<a href="strvalidator-at6.jpg">
+  <img src="strvalidator-at6.jpg" alt="AT6 linear regression with the synthetic peak, reference and amount tables selected and significance level 0.05" width="520">
+</a>
 
 ## 9. Plot serial-dilution heatmaps
 
@@ -323,17 +343,23 @@ print(threshold_heatmap)
 
 For the first plot, load `balance_by_amount` into the GUI and use **Balance → Heterozygote balance (intra-locus) → Heatmap**. Select `Amount` as **Dilution amount column** and click **Plot**. At 0.125 ng, TH01 has a median of **0.60** and vWA has a grey cell because that pair has no observation.
 
-![Median heterozygote balance by dilution amount, with a grey cell for vWA at 0.125 ng](tutorial-balance-heatmap.png)
+<a href="tutorial-balance-heatmap.png">
+  <img src="tutorial-balance-heatmap.png" alt="Median heterozygote balance by dilution amount, with a grey cell for vWA at 0.125 ng" width="680">
+</a>
 
 For the second, load `threshold_by_amount`, use **Dropout → Heatmap**, choose `Amount` and `P(dropout)=0.01@T`, and click **Plot**. Use **Save as object** to keep each plot.
 
-![Stochastic threshold heatmap showing 60 RFU at 0.125 ng and 44 RFU at 0.25 ng](tutorial-threshold-heatmap.png)
+<a href="tutorial-threshold-heatmap.png">
+  <img src="tutorial-threshold-heatmap.png" alt="Stochastic threshold heatmap showing 60 RFU at 0.125 ng and 44 RFU at 0.25 ng" width="680">
+</a>
 
 ## 10. Save and export
 
 In the GUI, save the project. Select tables and plots in **Workspace**, then click **Export**. For example, select the stutter summary, dropout estimates, threshold results and saved heatmaps. Choose **Use object names as file names**, **auto** for the extension and your output folder. Clear **Overwrite existing files** to keep earlier exports. Check that you can open the resulting tables and images.
 
-![Batch export with two tutorial tables selected, automatic file extensions, TAB delimiter and overwriting disabled](strvalidator-export.jpg)
+<a href="strvalidator-export.jpg">
+  <img src="strvalidator-export.jpg" alt="Batch export with two tutorial tables selected, automatic file extensions, TAB delimiter and overwriting disabled" width="550">
+</a>
 
 From R, write a tab-delimited table and save a plot with explicit dimensions. This example writes to a temporary directory. To keep the files after closing R, set `output_dir` to a folder you control.
 

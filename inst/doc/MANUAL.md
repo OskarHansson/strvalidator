@@ -43,7 +43,9 @@ The **Welcome** tab links to support, source code and video tutorials. **Help** 
 
 The screenshot shows the Welcome tab from the development checkout used for these guides.
 
-![STR-validator Welcome tab with the Manual and Tutorial buttons](strvalidator-welcome.jpg)
+<a href="strvalidator-welcome.jpg">
+  <img src="strvalidator-welcome.jpg" alt="STR-validator Welcome tab with the Manual and Tutorial buttons" width="680">
+</a>
 
 STR-validator is distributed under GPL-2. [License at the documented revision](https://github.com/OskarHansson/strvalidator/blob/1aaccf0e4d134191851f29ca688c5a78a4b707a3/COPYING)
 
@@ -78,7 +80,9 @@ To convert a trusted legacy `.RData` or `.rda` project, choose **Open**, confirm
 4. In **Tools → Slim**, keep identifiers such as `Sample.Name`, `Marker` and `Dye` fixed and stack matching numbered columns such as `Allele.1`, `Height.1`, `Size.1` and their later positions. Each row in the long format represents one peak or a placeholder for a locus with no call. Keep empty loci when a downstream analysis counts missing loci or samples.
 5. Use **Workspace → View** to review the sample count, headers, allele strings, numeric fields and missing values. Preserve allele labels such as `9.3`, `X`, `Y` and `OL` as text.
 
-![Import dialog for set3.txt with tab separation, inverted sample trimming, and column slimming](strvalidator-import.jpg)
+<a href="strvalidator-import.jpg">
+  <img src="strvalidator-import.jpg" alt="Import dialog for set3.txt with tab separation, inverted sample trimming, and column slimming" width="520">
+</a>
 
 To import a single tab-delimited export in R, use `import()`. Its `na_strings` option controls the text values to treat as missing. See the [tutorial setup](TUTORIAL.md#1-prepare-the-example-data) for tested trim and slim settings.
 
@@ -161,7 +165,9 @@ Use these methods to compare estimates during validation. Document the selected 
 3. Click **Prepare and mask**, select representative samples and compare the flagged peaks with the original EPGs. Adjust and preview again as needed. The masking windows are in data points. The kit selector is used for shading the preview.
 4. Specify `k`, the AT2 rank cutoff and the one-sided AT4 alpha. Click **Calculate**. Review all three outputs and preserve them with the chosen settings. In R use `mask_at()` for the preparation step and `calculate_at()` for the direct estimates.
 
-![Direct analytical thresholds for synthetic noise_peaks with 200 RFU high-peak masking and a five-data-point ILS window](strvalidator-analytical-thresholds.jpg)
+<a href="strvalidator-analytical-thresholds.jpg">
+  <img src="strvalidator-analytical-thresholds.jpg" alt="Direct analytical thresholds for synthetic noise_peaks with 200 RFU high-peak masking and a five-data-point ILS window" width="550">
+</a>
 
 | Method | Calculation in STR-validator |
 | --- | --- |
@@ -200,7 +206,9 @@ To assess the number of candidate noise peaks per profile, review `Sample.Peaks`
 3. Open **AT → Calculate** beside **Calculate analytical threshold (AT6)**. Select the peak and reference tables. Select the amount table if the peak data lack `Amount`. Check subsetting, select linear or weighted linear regression, choose a significance level and click **Calculate**.
 4. Inspect the `_at6` table and choose **AT → Plot → Plot AT6** to review the fitted line and observations. The table gives one row per amount with `Height` (mean `H`), `Sd`, `Weight`, `N`, `Alpha`, `Lower`, `Intercept`, `AT6`, `Std.Error` and `Slope`.
 
-![AT6 linear regression with the synthetic peak, reference and amount tables selected and significance level 0.05](strvalidator-at6.jpg)
+<a href="strvalidator-at6.jpg">
+  <img src="strvalidator-at6.jpg" alt="AT6 linear regression with the synthetic peak, reference and amount tables selected and significance level 0.05" width="520">
+</a>
 
 The function fits mean `H` against amount after grouping by distinct amounts. Weighted fitting uses `1 / Sd^2`, so each amount needs usable replication with nonzero dispersion. The displayed upper estimate is `intercept + qt(1 - alpha, n - 1) × residual SD`, where `n` is the number of fitted amounts. `Lower` subtracts the same term. This indirect estimate assumes a suitable linear fit and that the measured blank mean falls within the lower and upper bounds. Compare the result with directly measured baseline noise and assess individual dyes and preparation conditions as appropriate to the study. In R use `calculate_at6()`. [Bregu et al.](https://pubmed.ncbi.nlm.nih.gov/23130820/)
 
@@ -213,7 +221,9 @@ The function fits mean `H` against amount after grouping by distinct amounts. We
 - The **Plot** row in the **Precision** tab also opens the sizing calculation dialog. To inspect ladder-style boxplots, call `plot_precision_gui()` from R and choose the preparation environment.
 - For descriptive ladder summaries, use the **Statistics** rows for `Size`, `Data.Point` or `Height` by `Marker` and `Allele`. These pooled summaries and their sample SD answer a different question from within- and across-injection sizing precision.
 
-![Precision statistics dialog summarizing ladder_peaks by Marker and Allele with Size as the target](strvalidator-precision.jpg)
+<a href="strvalidator-precision.jpg">
+  <img src="strvalidator-precision.jpg" alt="Precision statistics dialog summarizing ladder_peaks by Marker and Allele with Size as the target" width="520">
+</a>
 
 ### Expected observations
 
@@ -224,7 +234,9 @@ Select both tables in **Precision → Calculate → Expected observations** to c
 | **Plate plan** | One row per planned test well with `Run.Name` and `Cap`. Use the same identifiers as in the peak export. |
 | **Verified profile** | One row per distinct `Marker` and `Allele` expected in the material. List a homozygous allele once and preserve microvariants as text. |
 
-![Sizing precision for the synthetic ESX17 peaks with the plate plan and verified profile selected](strvalidator-sizing-precision.jpg)
+<a href="strvalidator-sizing-precision.jpg">
+  <img src="strvalidator-sizing-precision.jpg" alt="Sizing precision for the synthetic ESX17 peaks with the plate plan and verified profile selected" width="520">
+</a>
 
 For multiple test profiles, put a matching `Profile.ID` on both tables. For example, on a plate with one true ladder and 23 wells containing the same test material, list the 23 planned test wells and supply that material's profile once. The calculation distinguishes absent expected calls from observed wells with unusable sizes, including duplicate calls for the same allele in a well. Review `Missing.Caps`, `Unusable.Caps`, `N.Usable.Alleles` and `Obs.Complete` along with the sizing statistics.
 
@@ -236,7 +248,9 @@ Plot dialogs can expose theme, faceting, point size or shape, transparency, jitt
 
 For a batch export, select the result objects in **Workspace**, then click **Export**. Select **Use object names as file names** for distinct filenames, choose the destination folder and select the appropriate extension or **auto**. Clear **Overwrite existing files** to keep earlier exports. Open the exported files to check delimiters, decimal signs, missing values and plot dimensions. A text export contains table values. Preserve the project or save an R object separately if the analysis record needs R attributes such as the audit trail.
 
-![Batch export with two tutorial tables selected, automatic file extensions, TAB delimiter and overwriting disabled](strvalidator-export.jpg)
+<a href="strvalidator-export.jpg">
+  <img src="strvalidator-export.jpg" alt="Batch export with two tutorial tables selected, automatic file extensions, TAB delimiter and overwriting disabled" width="550">
+</a>
 
 ## Package files and troubleshooting
 
