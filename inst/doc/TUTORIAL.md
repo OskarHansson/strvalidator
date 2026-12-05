@@ -1,6 +1,6 @@
 # STR-validator tutorial
 
-Work through the PowerPlex ESX 17 serial-dilution example bundled with STR-validator. You will prepare the peaks and reference profiles, compare stutter and balance, score dropout, classify profiles, and inspect sizing variation. The final exercises use made-up inputs to demonstrate analytical thresholds and the serial-dilution heatmaps without requiring another instrument export.
+Work through the PowerPlex ESX 17 serial-dilution example bundled with STR-validator. You will prepare the peaks and reference profiles, compare stutter and balance, score dropout, classify profiles, and inspect sizing variation. The final exercises use made-up inputs to demonstrate analytical thresholds and the serial-dilution heatmaps.
 
 Use a source build of the development version. GUI directions refer to the English Tcl/Tk interface. [Installation instructions](MANUAL.md#install-and-launch)
 
