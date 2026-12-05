@@ -596,6 +596,7 @@ edit_data_gui <- function(env = parent.frame(), savegui = NULL, data = NULL,
 
     # Then load settings if true.
     if (isTRUE(svalue(savegui_chk))) {
+      .hideMsg <<- isTRUE(get_saved_setting("hide"))
       for (name in names(settings_widgets)) {
         value <- get_saved_setting(name)
         if (!is.null(value)) {
@@ -612,14 +613,15 @@ edit_data_gui <- function(env = parent.frame(), savegui = NULL, data = NULL,
     # Then save settings if true.
     if (isTRUE(svalue(savegui_chk))) {
       assign(x = settings_key("savegui"), value = svalue(savegui_chk), envir = env)
+      assign(x = settings_key("hide"), value = .hideMsg, envir = env)
       for (name in names(settings_widgets)) {
         assign(x = settings_key(name), value = svalue(settings_widgets[[name]]), envir = env)
       }
     } else { # or remove all saved values if false.
-      for (name in c("savegui", names(settings_widgets))) {
+      for (name in c("savegui", "hide", names(settings_widgets))) {
         key <- settings_key(name)
         if (exists(key, envir = env, inherits = FALSE)) {
-          remove(key, envir = env)
+          remove(list = key, envir = env)
         }
       }
 
