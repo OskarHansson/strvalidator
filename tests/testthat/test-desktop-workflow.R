@@ -53,10 +53,54 @@ test_that("the Windows desktop imports, analyses, saves and reopens a project", 
   click(analysis$calculate_btn)
   expect_identical(as.character(workspace$peaks_type$Type), c("Complete profile", "No result"))
 
-  path <- tempfile(fileext = ".strv.json")
-  main$.choose_project_destination <- function() path
+  chosen_path <- tempfile("project results ")
+  path <- paste0(chosen_path, project_extension)
+  on.exit(unlink(path), add = TRUE)
+  # Stub the native chooser while exercising the real Save As handler.
+  tcltk::tcl("rename", "tk_getSaveFile", "strvalidator_test_getSaveFile")
+  on.exit({
+    tcltk::tcl("rename", "tk_getSaveFile", "")
+    tcltk::tcl("rename", "strvalidator_test_getSaveFile", "tk_getSaveFile")
+    tcltk::tcl("unset", "-nocomplain", "::strvalidator_test_save_path", "::strvalidator_test_save_args")
+  }, add = TRUE)
+  tcltk::tcl("proc", "tk_getSaveFile", "args", "
+    set ::strvalidator_test_save_args $args
+    return $::strvalidator_test_save_path
+  ")
+  save_option <- function(option) {
+    args <- tcltk::tcl("set", "::strvalidator_test_save_args")
+    tcltk::tclvalue(tcltk::tcl("dict", "get", args, option))
+  }
+
+  tcltk::tcl("set", "::strvalidator_test_save_path", "")
+  click(main$ws_saveas_btn)
+  expect_null(main$.workspace_project_path)
+  expect_identical(save_option("-initialdir"), getwd())
+  expect_identical(save_option("-initialfile"), "")
+  expect_identical(save_option("-defaultextension"), project_extension)
+  main$.workspace_project_path <- file.path(dirname(chosen_path), "legacy project.RData")
+  click(main$ws_saveas_btn)
+  expect_identical(save_option("-initialfile"), "legacy project.strv.json")
+  main$.workspace_project_path <- NULL
+
+  tcltk::tcl("set", "::strvalidator_test_save_path", chosen_path)
   click(main$ws_saveas_btn)
   expect_true(file.exists(path))
+
+  overwrite_path <- NULL
+  environment(strvalidator)$gconfirm <- function(msg, ...) {
+    overwrite_path <<- msg
+    FALSE
+  }
+  original_checksum <- tools::md5sum(path)
+  original_peaks <- workspace$peaks
+  workspace$peaks$Height[1L] <- 200
+  click(main$ws_saveas_btn)
+  expect_match(overwrite_path, basename(path), fixed = TRUE)
+  expect_identical(tools::md5sum(path), original_checksum)
+  expect_identical(save_option("-initialdir"), dirname(main$.workspace_project_path))
+  expect_identical(save_option("-initialfile"), basename(path))
+  workspace$peaks <- original_peaks
 
   main$.choose_project_file <- function() path
   workspace$peaks_type <- NULL
@@ -134,4 +178,44 @@ test_that("the dataset NA warning preference survives reopening a project", {
   open_and_close(reopened, FALSE)
   expect_identical(warnings_shown, 2L)
   expect_false(exists(".strvalidator_editData_gui_hide", envir = reopened, inherits = FALSE))
+})
+
+test_that("the Tcl/Tk dataset table fits headers and visible values in both modes", {
+  skip_on_cran()
+  skip_if(.Platform$OS.type != "windows", "Windows desktop smoke test")
+  skip_if_not(capabilities("tcltk"), "Tcl/Tk is unavailable")
+
+  old_options <- options(guiToolkit = "tcltk")
+  on.exit(options(old_options), add = TRUE)
+
+  viewer <- edit_data_gui
+  body(viewer) <- as.call(c(as.list(body(viewer)), list(quote(environment()))))
+  long_value <- strrep("W", 45)
+  heading <- "Ratio.Very.Long.Percentile.Name"
+  stats <- setNames(data.frame(ratio = c(1, 2), label = c("a", long_value)), c(heading, "Label"))
+  workspace <- list2env(list(stats = stats))
+
+  check_widths <- function(edit) {
+    dialog <- viewer(env = workspace, savegui = FALSE, edit = edit)
+    on.exit(gWidgets2::dispose(dialog$w))
+    drop_down <- gWidgets2::getToolkitWidget(dialog$dataset_drp)
+    tree <- gWidgets2::getToolkitWidget(dialog$data_tbl)
+    width <- function(column) as.integer(tcltk::tcl(tree, "column", column, "-width"))
+    measure <- function(font, text) as.integer(tcltk::tcl("font", "measure", font, text))
+
+    gWidgets2::svalue(dialog$dataset_drp) <- "stats"
+    tcltk::tkevent.generate(drop_down, "<<ComboboxSelected>>")
+    expect_gte(width("#1"), measure("TkHeadingFont", heading))
+    expect_gte(width("#2"), measure("TkDefaultFont", long_value))
+    expect_lt(as.numeric(tcltk::tcl(tree, "xview"))[2], 1)
+
+    full_width <- width("#2")
+    gWidgets2::svalue(dialog$f1_max_edt) <- "1"
+    tcltk::tcl(gWidgets2::getToolkitWidget(dialog$f1_limit_chk), "invoke")
+    expect_gte(width("#1"), measure("TkHeadingFont", heading))
+    expect_lt(width("#2"), full_width)
+  }
+
+  check_widths(edit = FALSE)
+  check_widths(edit = TRUE)
 })

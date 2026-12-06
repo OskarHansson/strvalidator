@@ -299,7 +299,6 @@ strvalidator <- function(debug = FALSE) {
       "These objects cannot be saved in a data-only project.",
       "Export any plots separately. Save without these objects?"
     ),
-    STR_MSG_INVALID_PROJECT_NAME = "Enter a project name without path separators.",
     
     # Messages -------------------------------------------------------------
     STR_MSG_TITLE_ERROR      = "Error",
@@ -314,15 +313,13 @@ strvalidator <- function(debug = FALSE) {
     
     STR_MSG_FILE_NAME_MISSING = "A file name must be provided",
     STR_MSG_FILE_NAME_REQUIRED = "File name required",
-    STR_MSG_INPUT_PROJECT  = "Input project name",
     STR_MSG_NEW            = "Are you sure you want to create a new project?\\nAny changes to current project since last save will be lost!",
     STR_MSG_NOT_FOUND      = "The workspace file was not found",
     STR_MSG_NO_OBJECT_SELECTED = "No object selected!",
-    STR_MSG_OVERWRITE      = "\\nalready exist!\\n\\n Overwrite?",
+    STR_MSG_OVERWRITE      = "\nalready exists.\n\nReplace it?",
     STR_MSG_PROJECT_NOT_SAVED = "Project was not saved!",
     STR_MSG_PROPERTY_NOT_FOUND = "Property not found",
     STR_MSG_RENAME         = "Currently you can only rename one object at a time!",
-    STR_MSG_SELECT_DIR_SAVE = "Select a directory to save project in",
     STR_MSG_SELECT_OBJECT  = "Please select an object!",
     STR_MSG_SELECT_WORKSPACE = "Select a saved workspace or dataset",
     STR_MSG_TITLE_DIR_NOT_FOUND = "Directory not found",
@@ -3126,33 +3123,48 @@ strvalidator <- function(debug = FALSE) {
   .choose_project_destination <- function() {
     blockHandlers(w)
     on.exit(unblockHandlers(w))
-    folder <- gfile(text = strings$STR_MSG_SELECT_DIR_SAVE, type = "selectdir", multi = FALSE)
-    if (!is_project_text(folder) || !nzchar(folder)) {
-      return(NULL)
-    }
 
     current <- .workspace_project_path
-    default_name <- if (is.null(current)) {
-      ""
+    folder <- .ws_last_open_dir
+    name <- ""
+    if (!is.null(current)) {
+      folder <- dirname(current)
+      name <- basename(current)
+      if (is_legacy_project(name)) {
+        name <- paste0(sub(project_file_pattern, "", name, ignore.case = TRUE), project_extension)
+      }
+    }
+    if (!dir.exists(folder)) {
+      folder <- getwd()
+    }
+
+    pattern <- paste0("*", project_extension)
+    is_tcltk <- gtoolkit() == "tcltk"
+    if (is_tcltk) {
+      # The Tcl/Tk gfile save method ignores the initial directory and filter.
+      parent <- tcltk::tkwinfo("toplevel", getToolkitWidget(w))
+      filetypes <- tcltk::tcl("list", tcltk::tcl("list", "STR-validator projects", pattern))
+      path <- tcltk::tclvalue(tcltk::tkgetSaveFile(
+        title = strings$STR_MSG_TITLE_SAVE_AS, parent = parent,
+        initialdir = folder, initialfile = name, filetypes = filetypes,
+        defaultextension = project_extension
+      ))
     } else {
-      sub(project_file_pattern, "", basename(current), ignore.case = TRUE)
+      path <- gfile(
+        text = strings$STR_MSG_TITLE_SAVE_AS, type = "save", initial.dir = folder,
+        initial.filename = if (nzchar(name)) name else NULL,
+        filter = list("STR-validator projects" = list(patterns = pattern))
+      )
     }
-    name <- ginput(
-      msg = strings$STR_MSG_INPUT_PROJECT, text = default_name,
-      title = strings$STR_MSG_TITLE_SAVE_AS, icon = "info", parent = w
-    )
-    if (!is_project_text(name) || !nzchar(name)) {
+    if (!is_project_text(path) || !nzchar(path)) {
       return(NULL)
     }
-    if (grepl("[/\\:]", name) || name %in% c(".", "..")) {
-      gmessage(msg = strings$STR_MSG_INVALID_PROJECT_NAME, icon = "error", parent = w)
-      return(NULL)
+    # The chooser checks its returned path. Check again if adding the suffix changes it.
+    has_extension <- is_project_file(path)
+    if (!has_extension) {
+      path <- paste0(path, project_extension)
     }
-    if (!is_project_file(name)) {
-      name <- paste0(name, project_extension)
-    }
-    path <- file.path(normalizePath(folder, winslash = "/"), name)
-    if (file.exists(path) && !isTRUE(gconfirm(
+    if ((!is_tcltk || !has_extension) && file.exists(path) && !isTRUE(gconfirm(
       msg = paste(path, strings$STR_MSG_OVERWRITE),
       title = strings$STR_MSG_TITLE_CONFIRM, icon = "question", parent = w
     ))) {

@@ -57,7 +57,7 @@ strvalidator()
 
 1. Find the example folder by running `system.file("extdata", package = "strvalidator")` in the R console. Go to **Workspace → Import → Select file** and choose `set3.txt` from that folder. Leave the delimiter at **TAB** and enable **Auto trim samples** with `pos|neg|ladder` and **Invert** checked. Keep **Auto slim repeated columns** and **Keep all fixed** checked. Import as `set3`.
 2. Repeat for `ref3.txt` with **Auto trim samples** cleared and **Auto slim repeated columns** checked. Import as `ref3`. Select `set3` in **Workspace** and click **View** to check the sample count and columns.
-3. Choose **Save As**, select a folder and enter `esx17_tutorial` as the project name. This creates `esx17_tutorial.strv.json`.
+3. Choose **Save As**. In the file dialog, navigate to the folder, enter `esx17_tutorial` as the file name and click **Save**. This creates `esx17_tutorial.strv.json`.
 4. Use **Save** as you add results. To resume later, use **Workspace → Open** or select the file in **Projects** and click **Open**. Open legacy R workspace files from sources you trust.
 
 <a href="strvalidator-import.jpg">

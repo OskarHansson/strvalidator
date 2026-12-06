@@ -60,7 +60,7 @@ The **Workspace** tab holds the current project's datasets and plots.
 | Control | Use |
 | --- | --- |
 | **New**, **Open**, **Add** | Start a project, open a saved project, or merge a saved project into the workspace. |
-| **Save As**, **Save** | Choose a folder and name for the first save. Use **Save** for subsequent changes and **Save As** for a new location or copy. |
+| **Save As**, **Save** | Choose a folder and enter a project name in the **Save As** dialog. Use **Save** for subsequent changes and **Save As** for a new location or copy. |
 | **Import**, **Export** | Bring in delimited tables or export selected datasets and plots. |
 | **Refresh**, **View** | Refresh the object list and open the selected table or plot. The interactive table viewer supports sorting, searching and export. |
 | **Rename**, **Delete** | Change the selected object's name or remove it from the workspace. |

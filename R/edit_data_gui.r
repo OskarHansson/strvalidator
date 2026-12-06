@@ -503,7 +503,8 @@ edit_data_gui <- function(env = parent.frame(), savegui = NULL, data = NULL,
       data_to_show <- .gData
       .gDataDisplay <<- NULL
 
-      if (gtoolkit() == "tcltk") {
+      is_tcltk <- gtoolkit() == "tcltk"
+      if (is_tcltk) {
         # tcltk struggles with NA in gtable/gdf; show a character view instead
         if (any(is.na(data_to_show))) {
           
@@ -545,6 +546,9 @@ edit_data_gui <- function(env = parent.frame(), savegui = NULL, data = NULL,
       } else {
         data_tbl[] <<- data_to_show
         message("Showing all data.")
+      }
+      if (is_tcltk) {
+        fit_tcltk_table_columns(data_tbl)
       }
       
     } else {
@@ -647,4 +651,40 @@ edit_data_gui <- function(env = parent.frame(), savegui = NULL, data = NULL,
   # Show GUI.
   visible(w) <- TRUE
   focus(w)
+}
+
+fit_tcltk_table_columns <- function(table) {
+  tree <- gWidgets2::getToolkitWidget(table)
+  # Measure the rendered strings in Tk so the widths match the active theme.
+  script <- r"(
+    set style [$tree cget -style]
+    if {$style eq ""} { set style Treeview }
+    set cellFont [ttk::style lookup $style -font]
+    if {$cellFont eq ""} { set cellFont TkDefaultFont }
+    set headingFont [ttk::style lookup $style.Heading -font]
+    if {$headingFont eq ""} { set headingFont TkHeadingFont }
+    set padding [winfo pixels $tree 4m]
+
+    set widths {}
+    set columnCount [llength [$tree cget -columns]]
+    for {set i 1} {$i <= $columnCount} {incr i} {
+      lappend widths [font measure $headingFont [$tree heading #$i -text]]
+    }
+    foreach row [$tree children {}] {
+      set i 0
+      foreach value [$tree item $row -values] {
+        set width [font measure $cellFont $value]
+        if {$width > [lindex $widths $i]} { lset widths $i $width }
+        incr i
+      }
+    }
+    set i 0
+    foreach width $widths {
+      incr i
+      set minimum [$tree column #$i -minwidth]
+      $tree column #$i -width [expr {max($minimum, $width + $padding)}] -stretch false
+    }
+  )"
+  tcltk::tcl("apply", tcltk::tcl("list", "tree", script), tree)
+  invisible(NULL)
 }
