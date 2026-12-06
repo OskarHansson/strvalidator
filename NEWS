@@ -1,3 +1,9 @@
+Version 2.5.0.9010
+------------------------------------------------------------------------------
+* Choose the folder and project filename in one Save As dialog.
+* Fit Tcl/Tk dataset columns to their headers and displayed values in view and
+  edit modes.
+
 Version 2.5.0.9009
 ------------------------------------------------------------------------------
 * Report unavailable stochastic thresholds when dropout risk does not decrease

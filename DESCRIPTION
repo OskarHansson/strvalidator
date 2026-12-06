@@ -1,7 +1,7 @@
 Package: strvalidator
 Type: Package
 Title: Process Control and Validation of Forensic STR Kits
-Version: 2.5.0.9009
+Version: 2.5.0.9010
 Authors@R: person(given = "Oskar",
                     family = "Hansson",
                     role = c("aut", "cre"),
@@ -13,7 +13,7 @@ Imports: ggplot2 (>= 2.0.0), gWidgets2, gWidgets2tcltk (> 1.0.6),
         gridExtra, grid, gtable, plyr, scales, data.table, DT, dplyr,
         plotly, grDevices, graphics, stats, utils, MASS, magrittr, xml2,
         ResourceSelection, tibble, stringr, tidyr, htmlwidgets, rlang,
-        rprojroot, jsonlite
+        rprojroot, jsonlite, tcltk
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
